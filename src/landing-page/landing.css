@@ -1194,10 +1194,7 @@
 }
 
 .vm-footer-tagline {
-  background: linear-gradient(90deg, #00cfe8 0%, #ffc928 100%);
-  -webkit-background-clip: text;
-  background-clip: text;
-  color: transparent;
+  color: #ffffff;
   font-weight: 600;
 }
 
