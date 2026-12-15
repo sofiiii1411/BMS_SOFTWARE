@@ -38,24 +38,6 @@ export const BuildingStructureSection: React.FC = () => {
           </p>
         </div>
 
-        <div className="vm-floor-tabs" role="tablist" aria-label="Floor selector">
-          {[1, 2, 3, 4, 5].map((f) => (
-            <button
-              key={f}
-              type="button"
-              role="tab"
-              aria-selected={selectedFloor === f}
-              className={`vm-floor-tab ${selectedFloor === f ? 'is-active' : ''}`}
-              onClick={() => handleSelectFloor(f)}
-            >
-              <span>{f}F</span>
-              <span style={{ opacity: 0.72, fontWeight: 500, fontSize: 12 }}>
-                {f}01–{f}10
-              </span>
-            </button>
-          ))}
-        </div>
-
         <div className="vm-explore-wrap">
           <div className="vm-building-schematic" aria-label="Five-floor architectural schematic">
             <div className="vm-levels-stack">
