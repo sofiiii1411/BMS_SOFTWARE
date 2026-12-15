@@ -398,11 +398,10 @@
 
 .vm-hero-desc {
   margin-top: 16px;
-  font-size: 17px;
+  font-size: 16.5px;
   line-height: 1.68;
   color: var(--vm-dark-grey);
-  max-width: 470px;
-  text-align: justify;
+  max-width: 500px;
 }
 
 .vm-hero-actions {
@@ -612,10 +611,6 @@
   grid-template-columns: minmax(0, 0.92fr) minmax(0, 1.08fr);
   gap: 56px;
   align-items: center;
-}
-
-.vm-about-grid .vm-lead {
-  text-align: justify;
 }
 
 .vm-about-metrics {
