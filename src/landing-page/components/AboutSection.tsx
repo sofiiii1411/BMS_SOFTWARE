@@ -1,0 +1,49 @@
+import React from 'react';
+
+export const AboutSection: React.FC = () => {
+  return (
+    <section id="overview" className="vm-sec-cyan-peach">
+      <div className="vm-container vm-reveal">
+        <div className="vm-about-grid">
+          <div>
+            <span className="vm-kicker vm-t-cyan">About SENTINEL AI-X</span>
+            <h2 className="vm-h2">
+              One Building. <span className="vm-t-blue">One Intelligent</span>{' '}
+              <span className="vm-t-violet">System.</span>
+            </h2>
+            <p className="vm-lead">
+              BMS SENTINELAI-X connects building infrastructure, rooms, devices and operations
+              through centralized intelligent management.
+            </p>
+
+            <div className="vm-about-metrics">
+              <div className="vm-about-metric">
+                <strong className="vm-t-blue">5 Floors</strong>
+                <span>Connected levels 1F–5F</span>
+              </div>
+              <div className="vm-about-metric">
+                <strong className="vm-t-violet">50 Suites</strong>
+                <span>10 private rooms per floor</span>
+              </div>
+              <div className="vm-about-metric">
+                <strong className="vm-t-orange">60 Roles</strong>
+                <span>Verified role-based access</span>
+              </div>
+            </div>
+          </div>
+
+          <div className="vm-about-frame">
+            <img
+              src="/images/building-day.jpg"
+              alt="Architectural perspective of SENTINEL AI-X building and courtyard"
+            />
+            <div className="vm-about-caption">
+              <strong>Architectural Elevation</strong>
+              <span className="vm-mono">Central Atrium · Twin Curved Glass Wings</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  );
+};

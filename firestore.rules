@@ -1,0 +1,854 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // ===============================================================
+    // Assumed Data Model — BMS SENTINELAI-X Smart Building Management System
+    // ===============================================================
+    //
+    // Collection: users
+    // Document ID: {uid} (Firebase Auth UID)
+    // Fields:
+    //   - uid: string (required, immutable, must equal {uid}, 1..128 chars)
+    //   - email: string (required, valid email, 5..160 chars)
+    //   - displayName: string (required, 1..80 chars)
+    //   - role: string (required, enum: 'super_admin' | 'building_manager' |
+    //       'floor_manager' | 'security' | 'maintenance' | 'reception' | 'room_user')
+    //   - assignedFloor: int 1..5 or null (required; int 1..5 for floor_manager;
+    //       matching floor or null for room_user; null for building-wide roles)
+    //   - assignedRoom: int 101..510 or null (required; valid room 101..510 for
+    //       room_user; null for all other roles)
+    //   - active: bool (required)
+    //   - createdAt: timestamp or ISO-8601 date string (required, immutable)
+    //
+    // Collection: floors
+    // Document ID: {floorId} ("1" .. "5")
+    // Fields:
+    //   - floor: int (required, immutable, 1..5, must equal int(floorId))
+    //   - code: string (optional, 1..10 chars, e.g. '1F'..'5F')
+    //   - title: string (optional, 1..100 chars)
+    //   - zone: string (optional, 1..40 chars)
+    //   - elevationM: number (optional, 0..500)
+    //   - department: string (optional, 1..80 chars)
+    //   - hvacMode: string (optional, 'Auto Eco' | 'Cooling' | 'Ventilation')
+    //   - lightState: string (optional, 'on' | 'dimmed' | 'off')
+    //   - targetTempC: number (optional, 15..30)
+    //   - avgTempC: number (optional, -10..60)
+    //   - totalPowerKw: number (optional, 0..5000)
+    //   - occupancyCount: int (optional, 0..1000)
+    //   - status: string (optional, 'normal' | 'eco' | 'alert' | 'maintenance')
+    //   - notes: string (optional, 0..500 chars)
+    //   - updatedAt: timestamp or ISO-8601 date string (optional)
+    //   - updatedBy: string (optional, 1..128 chars)
+    //
+    // Collection: rooms
+    // Document ID: {roomId} ("101" .. "510", 10 suites per floor: x01..x10)
+    // Fields:
+    //   - roomNumber: int (required, immutable, valid suite 101..510, equals int(roomId))
+    //   - floor: int (required, immutable, 1..5, matches roomNumber / 100)
+    //   - id: int (optional, immutable, must equal roomNumber)
+    //   - suiteName: string (optional, 1..80 chars)
+    //   - department: string (optional, 1..80 chars)
+    //   - wing: string (optional, 'left' | 'right')
+    //   - areaSqFt: number (optional, 100..20000)
+    //   - occupancy: string (optional, 'Occupied' | 'Active' | 'Standby')
+    //   - occupants: int (optional, 0..200)
+    //   - temperatureC: number (optional, -10..60)
+    //   - setpointC: number (optional, 16..30) [room_user permitted control]
+    //   - co2Ppm: number (optional, 300..5000)
+    //   - powerKw: number (optional, 0..500)
+    //   - lightState: string (optional, 'on' | 'dimmed' | 'off') [room_user permitted control]
+    //   - hvacMode: string (optional, 'Auto Eco' | 'Cooling' | 'Ventilation') [room_user permitted control]
+    //   - doorLocked: bool (optional) [room_user permitted control]
+    //   - blindsOpenPct: int (optional, 0..100) [room_user permitted control]
+    //   - updatedAt: timestamp or ISO-8601 date string (optional)
+    //   - updatedBy: string (optional, 1..128 chars)
+    //
+    // Collection: securityEvents
+    // Document ID: {eventId}
+    // Fields:
+    //   - title: string (required, 1..120 chars)
+    //   - eventType: string (required, 'perimeter_gate' | 'access_denied' | 'badge_scan' |
+    //       'door_forced' | 'camera_alert' | 'patrol' | 'lockdown' | 'system')
+    //   - severity: string (required, 'low' | 'medium' | 'high' | 'critical')
+    //   - status: string (required, 'open' | 'investigating' | 'resolved' | 'dismissed')
+    //   - location: string (required, 1..100 chars)
+    //   - createdAt: timestamp or ISO-8601 date string (required, immutable)
+    //   - floor: int 1..5 or null (optional)
+    //   - roomNumber: int 101..510 or null (optional)
+    //   - description: string (optional, 0..1000 chars)
+    //   - reportedBy: string (optional, immutable, 1..128 chars)
+    //   - assignedTo: string or null (optional, 1..128 chars)
+    //   - badgeId: string or null (optional, 1..40 chars)
+    //   - resolvedAt: timestamp or ISO-8601 date string or null (optional)
+    //   - updatedAt: timestamp or ISO-8601 date string (optional)
+    //
+    // Collection: maintenanceTasks
+    // Document ID: {taskId}
+    // Fields:
+    //   - title: string (required, 1..120 chars)
+    //   - category: string (required, 'hvac' | 'electrical' | 'lighting' | 'plumbing' |
+    //       'elevator' | 'escalator' | 'structural' | 'iot_sensor' | 'general')
+    //   - priority: string (required, 'low' | 'medium' | 'high' | 'urgent')
+    //   - status: string (required, 'pending' | 'in_progress' | 'completed' | 'cancelled')
+    //   - createdAt: timestamp or ISO-8601 date string (required, immutable)
+    //   - description: string (optional, 0..1500 chars)
+    //   - floor: int 1..5 or null (optional)
+    //   - roomNumber: int 101..510 or null (optional)
+    //   - equipmentId: string or null (optional, 1..60 chars)
+    //   - assignedTo: string or null (optional, 1..128 chars)
+    //   - createdBy: string (optional, immutable, 1..128 chars)
+    //   - notes: string (optional, 0..1000 chars)
+    //   - dueAt: timestamp or ISO-8601 date string or null (optional)
+    //   - completedAt: timestamp or ISO-8601 date string or null (optional)
+    //   - updatedAt: timestamp or ISO-8601 date string (optional)
+    //
+    // Collection: visitorLogs
+    // Document ID: {visitId}
+    // Fields:
+    //   - visitorName: string (required, 1..100 chars)
+    //   - purpose: string (required, 1..200 chars)
+    //   - status: string (required, 'expected' | 'checked_in' | 'checked_out' | 'denied')
+    //   - createdAt: timestamp or ISO-8601 date string (required, immutable)
+    //   - visitorEmail: string or null (optional, valid email, 5..160 chars)
+    //   - visitorPhone: string or null (optional, 5..30 chars)
+    //   - company: string or null (optional, 1..100 chars)
+    //   - hostName: string or null (optional, 1..100 chars)
+    //   - hostUid: string or null (optional, 1..128 chars)
+    //   - badgeNumber: string or null (optional, 1..40 chars)
+    //   - floor: int 1..5 or null (optional)
+    //   - roomNumber: int 101..510 or null (optional)
+    //   - checkInAt: timestamp or ISO-8601 date string or null (optional)
+    //   - checkOutAt: timestamp or ISO-8601 date string or null (optional)
+    //   - loggedBy: string (optional, immutable, 1..128 chars)
+    //   - notes: string (optional, 0..500 chars)
+    //   - updatedAt: timestamp or ISO-8601 date string (optional)
+    //
+    // Collection: accessRequests
+    // Document ID: {requestId}
+    // Fields (exact keys enforced via hasOnly):
+    //   - fullName: string (required, immutable, 2..100 chars)
+    //   - employeeId: string (required, immutable, 2..40 chars)
+    //   - email: string (required, immutable, valid email, 5..160 chars)
+    //   - department: string (required, immutable, 2..80 chars)
+    //   - requestedRole: string (required, immutable,
+    //       'room_user' | 'reception' | 'floor_manager' | 'maintenance' | 'security')
+    //   - floor: int 1..5 or null (required, immutable)
+    //   - roomNumber: int 101..510 or null (required, immutable)
+    //   - reason: string (required, immutable, 5..1000 chars)
+    //   - status: string (required, must be 'pending' on create;
+    //       super_admin may update to 'approved' | 'rejected')
+    //   - createdAt: timestamp (required, immutable, must equal request.time on create)
+    //
+    // ===============================================================
+
+    // ===============================================================
+    // Core Authentication & Validation Helper Functions
+    // ===============================================================
+
+    function isAuthenticated() {
+      return request.auth != null;
+    }
+
+    function isOwner(userId) {
+      return isAuthenticated() && request.auth.uid == userId;
+    }
+
+    function isDocOwner() {
+      return isAuthenticated() && request.auth.uid == resource.data.uid;
+    }
+
+    function uidUnchanged() {
+      return !('uid' in request.resource.data) ||
+        request.resource.data.uid == request.auth.uid;
+    }
+
+    function uidNotModified() {
+      return !('uid' in request.resource.data) ||
+        request.resource.data.uid == resource.data.uid;
+    }
+
+    function hasRequiredFields(fields) {
+      return request.resource.data.keys().hasAll(fields);
+    }
+
+    function hasOnlyAllowedFields(fields) {
+      return request.resource.data.keys().hasOnly(fields);
+    }
+
+    function areImmutableFieldsUnchanged(fields) {
+      return !request.resource.data.diff(resource.data).affectedKeys().hasAny(fields);
+    }
+
+    function validStringLength(val, minLen, maxLen) {
+      return val is string && val.size() >= minLen && val.size() <= maxLen;
+    }
+
+    function isValidOptionalString(data, field, minLen, maxLen) {
+      return !(field in data) || validStringLength(data[field], minLen, maxLen);
+    }
+
+    function isValidNullableString(data, field, minLen, maxLen) {
+      return !(field in data) ||
+        data[field] == null ||
+        validStringLength(data[field], minLen, maxLen);
+    }
+
+    function isValidEmail(email) {
+      return email is string &&
+        email.size() >= 5 &&
+        email.size() <= 160 &&
+        email.matches("^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\\.[a-zA-Z]{2,}$");
+    }
+
+    function isValidDateString(dateStr) {
+      return dateStr is string &&
+        dateStr.size() >= 19 &&
+        dateStr.size() <= 40 &&
+        dateStr.matches("^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}.*Z?$");
+    }
+
+    function isValidTimestampOrDateString(val) {
+      return val is timestamp || isValidDateString(val);
+    }
+
+    function isValidFloorNumber(floor) {
+      return floor is int && floor >= 1 && floor <= 5;
+    }
+
+    function isValidFloorId(floorId) {
+      return floorId in ['1', '2', '3', '4', '5'];
+    }
+
+    function isValidRoomNumber(roomNum) {
+      return roomNum is int &&
+        roomNum >= 101 &&
+        roomNum <= 510 &&
+        (roomNum % 100) >= 1 &&
+        (roomNum % 100) <= 10;
+    }
+
+    function isValidRoomId(roomId) {
+      return roomId is string && roomId.matches("^[1-5](0[1-9]|10)$");
+    }
+
+    function roomBelongsToFloor(roomNum, floor) {
+      return isValidFloorNumber(floor) &&
+        isValidRoomNumber(roomNum) &&
+        roomNum >= floor * 100 + 1 &&
+        roomNum <= floor * 100 + 10;
+    }
+
+    function isValidRoleName(role) {
+      return role in [
+        'super_admin',
+        'building_manager',
+        'floor_manager',
+        'security',
+        'maintenance',
+        'reception',
+        'room_user'
+      ];
+    }
+
+    // ===============================================================
+    // Active Authority & RBAC Resolution Helpers
+    // ===============================================================
+    // Authority is derived strictly from the user's server-verified Firestore
+    // user record (`users/{uid}`) and/or Firebase Auth custom claims (`request.auth.token`),
+    // never from client-supplied `request.resource.data`.
+    // When both Firestore user doc and custom claims exist, they must agree on role
+    // and both must indicate `active == true`.
+
+    function userDocExists() {
+      return isAuthenticated() &&
+        exists(/databases/$(database)/documents/users/$(request.auth.uid));
+    }
+
+    function userDoc() {
+      return get(/databases/$(database)/documents/users/$(request.auth.uid)).data;
+    }
+
+    function hasValidClaimRole() {
+      return isAuthenticated() &&
+        ('role' in request.auth.token) &&
+        isValidRoleName(request.auth.token.role);
+    }
+
+    function isActiveUser() {
+      return isAuthenticated() && (
+        (
+          userDocExists() &&
+          ('active' in userDoc()) &&
+          userDoc().active is bool &&
+          userDoc().active == true &&
+          ('role' in userDoc()) &&
+          isValidRoleName(userDoc().role) &&
+          (!('active' in request.auth.token) || request.auth.token.active == true) &&
+          (!('role' in request.auth.token) || request.auth.token.role == userDoc().role)
+        ) ||
+        (
+          !userDocExists() &&
+          hasValidClaimRole() &&
+          ('active' in request.auth.token) &&
+          request.auth.token.active == true
+        )
+      );
+    }
+
+    function currentRole() {
+      return userDocExists() ? userDoc().role : request.auth.token.role;
+    }
+
+    function currentAssignedFloor() {
+      return userDocExists()
+        ? (('assignedFloor' in userDoc()) ? userDoc().assignedFloor : null)
+        : (('assignedFloor' in request.auth.token) ? request.auth.token.assignedFloor : null);
+    }
+
+    function currentAssignedRoom() {
+      return userDocExists()
+        ? (('assignedRoom' in userDoc()) ? userDoc().assignedRoom : null)
+        : (('assignedRoom' in request.auth.token) ? request.auth.token.assignedRoom : null);
+    }
+
+    function hasRole(role) {
+      return isActiveUser() && currentRole() == role;
+    }
+
+    function hasAnyRole(roles) {
+      return isActiveUser() && currentRole() in roles;
+    }
+
+    // ===============================================================
+    // Domain Validators (Used in BOTH create and update)
+    // ===============================================================
+
+    function isValidUser(data, userId) {
+      return hasOnlyAllowedFields([
+          'uid',
+          'email',
+          'displayName',
+          'role',
+          'assignedFloor',
+          'assignedRoom',
+          'active',
+          'createdAt'
+        ]) &&
+        hasRequiredFields([
+          'uid',
+          'email',
+          'displayName',
+          'role',
+          'assignedFloor',
+          'assignedRoom',
+          'active',
+          'createdAt'
+        ]) &&
+        validStringLength(data.uid, 1, 128) &&
+        data.uid == userId &&
+        isValidEmail(data.email) &&
+        validStringLength(data.displayName, 1, 80) &&
+        isValidRoleName(data.role) &&
+        data.active is bool &&
+        isValidTimestampOrDateString(data.createdAt) &&
+        (
+          (data.role == 'floor_manager' &&
+            isValidFloorNumber(data.assignedFloor) &&
+            data.assignedRoom == null) ||
+          (data.role == 'room_user' &&
+            isValidRoomNumber(data.assignedRoom) &&
+            (data.assignedFloor == null || roomBelongsToFloor(data.assignedRoom, data.assignedFloor))) ||
+          (data.role in ['super_admin', 'building_manager', 'security', 'maintenance', 'reception'] &&
+            data.assignedFloor == null &&
+            data.assignedRoom == null)
+        );
+    }
+
+    function isValidFloor(data, floorId) {
+      return hasOnlyAllowedFields([
+          'floor',
+          'code',
+          'title',
+          'zone',
+          'elevationM',
+          'department',
+          'hvacMode',
+          'lightState',
+          'targetTempC',
+          'avgTempC',
+          'totalPowerKw',
+          'occupancyCount',
+          'status',
+          'notes',
+          'updatedAt',
+          'updatedBy'
+        ]) &&
+        hasRequiredFields(['floor']) &&
+        isValidFloorNumber(data.floor) &&
+        data.floor == int(floorId) &&
+        isValidOptionalString(data, 'code', 1, 10) &&
+        isValidOptionalString(data, 'title', 1, 100) &&
+        isValidOptionalString(data, 'zone', 1, 40) &&
+        (!('elevationM' in data) || (data.elevationM is number && data.elevationM >= 0 && data.elevationM <= 500)) &&
+        isValidOptionalString(data, 'department', 1, 80) &&
+        (!('hvacMode' in data) || data.hvacMode in ['Auto Eco', 'Cooling', 'Ventilation']) &&
+        (!('lightState' in data) || data.lightState in ['on', 'dimmed', 'off']) &&
+        (!('targetTempC' in data) || (data.targetTempC is number && data.targetTempC >= 15 && data.targetTempC <= 30)) &&
+        (!('avgTempC' in data) || (data.avgTempC is number && data.avgTempC >= -10 && data.avgTempC <= 60)) &&
+        (!('totalPowerKw' in data) || (data.totalPowerKw is number && data.totalPowerKw >= 0 && data.totalPowerKw <= 5000)) &&
+        (!('occupancyCount' in data) || (data.occupancyCount is int && data.occupancyCount >= 0 && data.occupancyCount <= 1000)) &&
+        (!('status' in data) || data.status in ['normal', 'eco', 'alert', 'maintenance']) &&
+        isValidOptionalString(data, 'notes', 0, 500) &&
+        (!('updatedAt' in data) || isValidTimestampOrDateString(data.updatedAt)) &&
+        isValidOptionalString(data, 'updatedBy', 1, 128);
+    }
+
+    function isValidRoom(data, roomId) {
+      return hasOnlyAllowedFields([
+          'roomNumber',
+          'floor',
+          'id',
+          'suiteName',
+          'department',
+          'wing',
+          'areaSqFt',
+          'occupancy',
+          'occupants',
+          'temperatureC',
+          'setpointC',
+          'co2Ppm',
+          'powerKw',
+          'lightState',
+          'hvacMode',
+          'doorLocked',
+          'blindsOpenPct',
+          'updatedAt',
+          'updatedBy'
+        ]) &&
+        hasRequiredFields(['roomNumber', 'floor']) &&
+        isValidRoomNumber(data.roomNumber) &&
+        data.roomNumber == int(roomId) &&
+        roomBelongsToFloor(data.roomNumber, data.floor) &&
+        (!('id' in data) || (data.id is int && data.id == data.roomNumber)) &&
+        isValidOptionalString(data, 'suiteName', 1, 80) &&
+        isValidOptionalString(data, 'department', 1, 80) &&
+        (!('wing' in data) || data.wing in ['left', 'right']) &&
+        (!('areaSqFt' in data) || (data.areaSqFt is number && data.areaSqFt >= 100 && data.areaSqFt <= 20000)) &&
+        (!('occupancy' in data) || data.occupancy in ['Occupied', 'Active', 'Standby']) &&
+        (!('occupants' in data) || (data.occupants is int && data.occupants >= 0 && data.occupants <= 200)) &&
+        (!('temperatureC' in data) || (data.temperatureC is number && data.temperatureC >= -10 && data.temperatureC <= 60)) &&
+        (!('setpointC' in data) || (data.setpointC is number && data.setpointC >= 16 && data.setpointC <= 30)) &&
+        (!('co2Ppm' in data) || (data.co2Ppm is number && data.co2Ppm >= 300 && data.co2Ppm <= 5000)) &&
+        (!('powerKw' in data) || (data.powerKw is number && data.powerKw >= 0 && data.powerKw <= 500)) &&
+        (!('lightState' in data) || data.lightState in ['on', 'dimmed', 'off']) &&
+        (!('hvacMode' in data) || data.hvacMode in ['Auto Eco', 'Cooling', 'Ventilation']) &&
+        (!('doorLocked' in data) || data.doorLocked is bool) &&
+        (!('blindsOpenPct' in data) || (data.blindsOpenPct is int && data.blindsOpenPct >= 0 && data.blindsOpenPct <= 100)) &&
+        (!('updatedAt' in data) || isValidTimestampOrDateString(data.updatedAt)) &&
+        isValidOptionalString(data, 'updatedBy', 1, 128);
+    }
+
+    function isValidRoomUserUpdate(newData, oldData) {
+      let changedKeys = newData.diff(oldData).affectedKeys();
+      return changedKeys.hasOnly([
+          'lightState',
+          'hvacMode',
+          'setpointC',
+          'doorLocked',
+          'blindsOpenPct',
+          'updatedAt',
+          'updatedBy'
+        ]) &&
+        (!changedKeys.hasAny(['updatedBy']) || newData.updatedBy == request.auth.uid);
+    }
+
+    function isValidSecurityEvent(data) {
+      return hasOnlyAllowedFields([
+          'title',
+          'eventType',
+          'severity',
+          'status',
+          'location',
+          'createdAt',
+          'floor',
+          'roomNumber',
+          'description',
+          'reportedBy',
+          'assignedTo',
+          'badgeId',
+          'resolvedAt',
+          'updatedAt'
+        ]) &&
+        hasRequiredFields(['title', 'eventType', 'severity', 'status', 'location', 'createdAt']) &&
+        validStringLength(data.title, 1, 120) &&
+        data.eventType in [
+          'perimeter_gate',
+          'access_denied',
+          'badge_scan',
+          'door_forced',
+          'camera_alert',
+          'patrol',
+          'lockdown',
+          'system'
+        ] &&
+        data.severity in ['low', 'medium', 'high', 'critical'] &&
+        data.status in ['open', 'investigating', 'resolved', 'dismissed'] &&
+        validStringLength(data.location, 1, 100) &&
+        isValidTimestampOrDateString(data.createdAt) &&
+        (!('floor' in data) || data.floor == null || isValidFloorNumber(data.floor)) &&
+        (!('roomNumber' in data) || data.roomNumber == null || isValidRoomNumber(data.roomNumber)) &&
+        (
+          !('floor' in data) || !('roomNumber' in data) ||
+          data.floor == null || data.roomNumber == null ||
+          roomBelongsToFloor(data.roomNumber, data.floor)
+        ) &&
+        isValidOptionalString(data, 'description', 0, 1000) &&
+        isValidOptionalString(data, 'reportedBy', 1, 128) &&
+        isValidNullableString(data, 'assignedTo', 1, 128) &&
+        isValidNullableString(data, 'badgeId', 1, 40) &&
+        (!('resolvedAt' in data) || data.resolvedAt == null || isValidTimestampOrDateString(data.resolvedAt)) &&
+        (!('updatedAt' in data) || isValidTimestampOrDateString(data.updatedAt));
+    }
+
+    function isValidSecurityStatusTransition(prevStatus, nextStatus) {
+      return prevStatus == nextStatus ||
+        (prevStatus == 'open' && nextStatus in ['investigating', 'resolved', 'dismissed']) ||
+        (prevStatus == 'investigating' && nextStatus in ['open', 'resolved', 'dismissed']) ||
+        (prevStatus == 'resolved' && nextStatus in ['open', 'investigating']) ||
+        (prevStatus == 'dismissed' && nextStatus == 'open');
+    }
+
+    function isValidMaintenanceTask(data) {
+      return hasOnlyAllowedFields([
+          'title',
+          'category',
+          'priority',
+          'status',
+          'createdAt',
+          'description',
+          'floor',
+          'roomNumber',
+          'equipmentId',
+          'assignedTo',
+          'createdBy',
+          'notes',
+          'dueAt',
+          'completedAt',
+          'updatedAt'
+        ]) &&
+        hasRequiredFields(['title', 'category', 'priority', 'status', 'createdAt']) &&
+        validStringLength(data.title, 1, 120) &&
+        data.category in [
+          'hvac',
+          'electrical',
+          'lighting',
+          'plumbing',
+          'elevator',
+          'escalator',
+          'structural',
+          'iot_sensor',
+          'general'
+        ] &&
+        data.priority in ['low', 'medium', 'high', 'urgent'] &&
+        data.status in ['pending', 'in_progress', 'completed', 'cancelled'] &&
+        isValidTimestampOrDateString(data.createdAt) &&
+        isValidOptionalString(data, 'description', 0, 1500) &&
+        (!('floor' in data) || data.floor == null || isValidFloorNumber(data.floor)) &&
+        (!('roomNumber' in data) || data.roomNumber == null || isValidRoomNumber(data.roomNumber)) &&
+        (
+          !('floor' in data) || !('roomNumber' in data) ||
+          data.floor == null || data.roomNumber == null ||
+          roomBelongsToFloor(data.roomNumber, data.floor)
+        ) &&
+        isValidNullableString(data, 'equipmentId', 1, 60) &&
+        isValidNullableString(data, 'assignedTo', 1, 128) &&
+        isValidOptionalString(data, 'createdBy', 1, 128) &&
+        isValidOptionalString(data, 'notes', 0, 1000) &&
+        (!('dueAt' in data) || data.dueAt == null || isValidTimestampOrDateString(data.dueAt)) &&
+        (!('completedAt' in data) || data.completedAt == null || isValidTimestampOrDateString(data.completedAt)) &&
+        (!('updatedAt' in data) || isValidTimestampOrDateString(data.updatedAt));
+    }
+
+    function isValidMaintenanceStatusTransition(prevStatus, nextStatus) {
+      return prevStatus == nextStatus ||
+        (prevStatus == 'pending' && nextStatus in ['in_progress', 'cancelled']) ||
+        (prevStatus == 'in_progress' && nextStatus in ['pending', 'completed', 'cancelled']) ||
+        (prevStatus == 'completed' && nextStatus == 'in_progress') ||
+        (prevStatus == 'cancelled' && nextStatus == 'pending');
+    }
+
+    function isValidVisitorLog(data) {
+      return hasOnlyAllowedFields([
+          'visitorName',
+          'purpose',
+          'status',
+          'createdAt',
+          'visitorEmail',
+          'visitorPhone',
+          'company',
+          'hostName',
+          'hostUid',
+          'badgeNumber',
+          'floor',
+          'roomNumber',
+          'checkInAt',
+          'checkOutAt',
+          'loggedBy',
+          'notes',
+          'updatedAt'
+        ]) &&
+        hasRequiredFields(['visitorName', 'purpose', 'status', 'createdAt']) &&
+        validStringLength(data.visitorName, 1, 100) &&
+        validStringLength(data.purpose, 1, 200) &&
+        data.status in ['expected', 'checked_in', 'checked_out', 'denied'] &&
+        isValidTimestampOrDateString(data.createdAt) &&
+        (!('visitorEmail' in data) || data.visitorEmail == null || isValidEmail(data.visitorEmail)) &&
+        isValidNullableString(data, 'visitorPhone', 5, 30) &&
+        isValidNullableString(data, 'company', 1, 100) &&
+        isValidNullableString(data, 'hostName', 1, 100) &&
+        isValidNullableString(data, 'hostUid', 1, 128) &&
+        isValidNullableString(data, 'badgeNumber', 1, 40) &&
+        (!('floor' in data) || data.floor == null || isValidFloorNumber(data.floor)) &&
+        (!('roomNumber' in data) || data.roomNumber == null || isValidRoomNumber(data.roomNumber)) &&
+        (
+          !('floor' in data) || !('roomNumber' in data) ||
+          data.floor == null || data.roomNumber == null ||
+          roomBelongsToFloor(data.roomNumber, data.floor)
+        ) &&
+        (!('checkInAt' in data) || data.checkInAt == null || isValidTimestampOrDateString(data.checkInAt)) &&
+        (!('checkOutAt' in data) || data.checkOutAt == null || isValidTimestampOrDateString(data.checkOutAt)) &&
+        isValidOptionalString(data, 'loggedBy', 1, 128) &&
+        isValidOptionalString(data, 'notes', 0, 500) &&
+        (!('updatedAt' in data) || isValidTimestampOrDateString(data.updatedAt));
+    }
+
+    function isValidVisitorStatusTransition(prevStatus, nextStatus) {
+      return prevStatus == nextStatus ||
+        (prevStatus == 'expected' && nextStatus in ['checked_in', 'denied']) ||
+        (prevStatus == 'checked_in' && nextStatus == 'checked_out');
+    }
+
+    function isValidAccessRequest(data) {
+      return hasOnlyAllowedFields([
+          'fullName',
+          'employeeId',
+          'email',
+          'department',
+          'requestedRole',
+          'floor',
+          'roomNumber',
+          'reason',
+          'status',
+          'createdAt'
+        ]) &&
+        hasRequiredFields([
+          'fullName',
+          'employeeId',
+          'email',
+          'department',
+          'requestedRole',
+          'floor',
+          'roomNumber',
+          'reason',
+          'status',
+          'createdAt'
+        ]) &&
+        validStringLength(data.fullName, 2, 100) &&
+        validStringLength(data.employeeId, 2, 40) &&
+        isValidEmail(data.email) &&
+        validStringLength(data.department, 2, 80) &&
+        data.requestedRole in [
+          'room_user',
+          'reception',
+          'floor_manager',
+          'maintenance',
+          'security'
+        ] &&
+        (data.floor == null || isValidFloorNumber(data.floor)) &&
+        (data.roomNumber == null || isValidRoomNumber(data.roomNumber)) &&
+        (
+          data.floor == null ||
+          data.roomNumber == null ||
+          roomBelongsToFloor(data.roomNumber, data.floor)
+        ) &&
+        validStringLength(data.reason, 5, 1000) &&
+        data.status in ['pending', 'approved', 'rejected'] &&
+        data.createdAt is timestamp;
+    }
+
+    // ===============================================================
+    // Collection Rules
+    // ===============================================================
+
+    // 1. Users collection (contains PII: email, displayName, role, assignments)
+    match /users/{uid} {
+      allow read: if isActiveUser() &&
+        (isOwner(uid) || hasAnyRole(['super_admin', 'building_manager']));
+
+      // Strictly only super_admin can provision, modify, or delete user records.
+      // Clients can never self-create or self-escalate role, floor, room, or active status.
+      allow create: if hasRole('super_admin') &&
+        isValidUser(request.resource.data, uid);
+
+      allow update: if hasRole('super_admin') &&
+        isValidUser(request.resource.data, uid) &&
+        areImmutableFieldsUnchanged(['uid', 'createdAt']);
+
+      allow delete: if hasRole('super_admin');
+    }
+
+    // 2. Floors collection (document IDs "1" .. "5")
+    match /floors/{floorId} {
+      allow get: if isValidFloorId(floorId) && (
+        hasAnyRole(['super_admin', 'building_manager', 'security', 'maintenance']) ||
+        (hasRole('floor_manager') && currentAssignedFloor() == int(floorId))
+      );
+
+      allow list: if hasAnyRole(['super_admin', 'building_manager', 'security', 'maintenance']) ||
+        (hasRole('floor_manager') && resource.data.floor == currentAssignedFloor());
+
+      allow create: if isValidFloorId(floorId) &&
+        hasAnyRole(['super_admin', 'building_manager']) &&
+        isValidFloor(request.resource.data, floorId);
+
+      allow update: if isValidFloorId(floorId) &&
+        isValidFloor(request.resource.data, floorId) &&
+        areImmutableFieldsUnchanged(['floor']) &&
+        (
+          hasAnyRole(['super_admin', 'building_manager']) ||
+          (hasRole('floor_manager') && currentAssignedFloor() == int(floorId))
+        );
+
+      allow delete: if isValidFloorId(floorId) && hasRole('super_admin');
+    }
+
+    // 3. Rooms collection (document IDs "101" .. "510")
+    match /rooms/{roomId} {
+      allow get: if isValidRoomId(roomId) && (
+        hasAnyRole(['super_admin', 'building_manager']) ||
+        (
+          hasRole('floor_manager') &&
+          roomBelongsToFloor(int(roomId), currentAssignedFloor()) &&
+          (resource == null || resource.data.floor == currentAssignedFloor())
+        ) ||
+        (
+          hasRole('room_user') &&
+          int(roomId) == currentAssignedRoom() &&
+          (resource == null || resource.data.roomNumber == currentAssignedRoom())
+        )
+      );
+
+      allow list: if hasAnyRole(['super_admin', 'building_manager']) ||
+        (hasRole('floor_manager') && resource.data.floor == currentAssignedFloor()) ||
+        (hasRole('room_user') && resource.data.roomNumber == currentAssignedRoom());
+
+      allow create: if isValidRoomId(roomId) &&
+        hasAnyRole(['super_admin', 'building_manager']) &&
+        isValidRoom(request.resource.data, roomId);
+
+      allow update: if isValidRoomId(roomId) &&
+        isValidRoom(request.resource.data, roomId) &&
+        areImmutableFieldsUnchanged(['roomNumber', 'floor', 'id']) &&
+        (
+          hasAnyRole(['super_admin', 'building_manager']) ||
+          (hasRole('floor_manager') && roomBelongsToFloor(int(roomId), currentAssignedFloor())) ||
+          (
+            hasRole('room_user') &&
+            int(roomId) == currentAssignedRoom() &&
+            isValidRoomUserUpdate(request.resource.data, resource.data)
+          )
+        );
+
+      allow delete: if isValidRoomId(roomId) && hasRole('super_admin');
+    }
+
+    // 4. Security Events collection
+    match /securityEvents/{eventId} {
+      allow read: if hasAnyRole(['super_admin', 'security']);
+
+      allow create: if hasAnyRole(['super_admin', 'security']) &&
+        isValidSecurityEvent(request.resource.data) &&
+        (!('reportedBy' in request.resource.data) ||
+          request.resource.data.reportedBy == request.auth.uid ||
+          hasRole('super_admin'));
+
+      allow update: if hasAnyRole(['super_admin', 'security']) &&
+        isValidSecurityEvent(request.resource.data) &&
+        areImmutableFieldsUnchanged(['createdAt', 'reportedBy']) &&
+        isValidSecurityStatusTransition(resource.data.status, request.resource.data.status);
+
+      allow delete: if hasRole('super_admin');
+    }
+
+    // 5. Maintenance Tasks collection
+    match /maintenanceTasks/{taskId} {
+      allow read: if hasAnyRole(['super_admin', 'building_manager', 'maintenance']);
+
+      allow create: if hasAnyRole(['super_admin', 'building_manager', 'maintenance']) &&
+        isValidMaintenanceTask(request.resource.data) &&
+        request.resource.data.status == 'pending' &&
+        (!('createdBy' in request.resource.data) ||
+          request.resource.data.createdBy == request.auth.uid ||
+          hasRole('super_admin'));
+
+      allow update: if hasAnyRole(['super_admin', 'building_manager', 'maintenance']) &&
+        isValidMaintenanceTask(request.resource.data) &&
+        areImmutableFieldsUnchanged(['createdAt', 'createdBy']) &&
+        isValidMaintenanceStatusTransition(resource.data.status, request.resource.data.status);
+
+      allow delete: if hasAnyRole(['super_admin', 'building_manager']);
+    }
+
+    // 6. Visitor Logs collection (contains visitor PII)
+    match /visitorLogs/{visitId} {
+      allow read: if hasAnyRole(['super_admin', 'security', 'reception']);
+
+      allow create: if hasAnyRole(['super_admin', 'security', 'reception']) &&
+        isValidVisitorLog(request.resource.data) &&
+        (!('loggedBy' in request.resource.data) ||
+          request.resource.data.loggedBy == request.auth.uid ||
+          hasRole('super_admin'));
+
+      allow update: if hasAnyRole(['super_admin', 'security', 'reception']) &&
+        isValidVisitorLog(request.resource.data) &&
+        areImmutableFieldsUnchanged(['createdAt', 'loggedBy']) &&
+        isValidVisitorStatusTransition(resource.data.status, request.resource.data.status);
+
+      allow delete: if hasRole('super_admin');
+    }
+
+    // 7. Access Requests collection (public unauthenticated intake, admin-only review)
+    match /accessRequests/{requestId} {
+      allow read: if hasRole('super_admin');
+
+      allow create: if isValidAccessRequest(request.resource.data) &&
+        request.resource.data.status == 'pending' &&
+        request.resource.data.createdAt == request.time;
+
+      allow update: if hasRole('super_admin') &&
+        isValidAccessRequest(request.resource.data) &&
+        areImmutableFieldsUnchanged([
+          'fullName',
+          'employeeId',
+          'email',
+          'department',
+          'requestedRole',
+          'floor',
+          'roomNumber',
+          'reason',
+          'createdAt'
+        ]) &&
+        resource.data.status == 'pending' &&
+        request.resource.data.status in ['approved', 'rejected'];
+
+      allow delete: if hasRole('super_admin');
+    }
+
+    // 8. Default Deny-All Fallback for any unmatched collection or subcollection
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}

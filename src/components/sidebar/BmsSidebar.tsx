@@ -1,0 +1,360 @@
+import React, { useEffect, useState } from 'react';
+import { useLocation, useNavigate } from 'react-router-dom';
+import {
+  Activity,
+  BarChart3,
+  Bell,
+  Building2,
+  ChevronDown,
+  ChevronRight,
+  ClipboardList,
+  Cpu,
+  DoorOpen,
+  FileText,
+  History,
+  Layers,
+  LayoutDashboard,
+  Lightbulb,
+  PanelLeftClose,
+  PanelLeftOpen,
+  Settings,
+  ShieldCheck,
+  Sliders,
+  Users,
+  Wind,
+  Wrench,
+  X,
+} from 'lucide-react';
+import {
+  BMS_SIDEBAR_SECTIONS,
+  SidebarFloorItem,
+  SidebarRoomItem,
+  SidebarSection,
+  SidebarSubItem,
+} from './sidebarConfig';
+import './sidebar.css';
+
+interface BmsSidebarProps {
+  mobileOpen: boolean;
+  onCloseMobile: () => void;
+}
+
+function renderSectionIcon(iconName: SidebarSection['iconName']) {
+  switch (iconName) {
+    case 'dashboard':
+      return <LayoutDashboard size={18} strokeWidth={1.75} />;
+    case 'building':
+      return <Building2 size={18} strokeWidth={1.75} />;
+    case 'devices':
+      return <Cpu size={18} strokeWidth={1.75} />;
+    case 'operations':
+      return <ClipboardList size={18} strokeWidth={1.75} />;
+    case 'reports':
+      return <BarChart3 size={18} strokeWidth={1.75} />;
+    case 'admin':
+      return <ShieldCheck size={18} strokeWidth={1.75} />;
+  }
+}
+
+function renderSubItemIcon(id: string) {
+  if (id.includes('overview')) return <Building2 size={15} strokeWidth={1.75} />;
+  if (id.includes('monitoring') || id.includes('sensor')) return <Activity size={15} strokeWidth={1.75} />;
+  if (id.includes('alert')) return <Bell size={15} strokeWidth={1.75} />;
+  if (id.includes('recent') || id.includes('history') || id.includes('audit')) {
+    return <History size={15} strokeWidth={1.75} />;
+  }
+  if (id.includes('floor')) return <Layers size={15} strokeWidth={1.75} />;
+  if (id.includes('room')) return <DoorOpen size={15} strokeWidth={1.75} />;
+  if (id.includes('lighting')) return <Lightbulb size={15} strokeWidth={1.75} />;
+  if (id.includes('ventilation') || id.includes('fan')) return <Wind size={15} strokeWidth={1.75} />;
+  if (id.includes('damper') || id.includes('valve') || id.includes('config')) {
+    return <Sliders size={15} strokeWidth={1.75} />;
+  }
+  if (id.includes('maintenance') || id.includes('work') || id.includes('other')) {
+    return <Wrench size={15} strokeWidth={1.75} />;
+  }
+  if (id.includes('user') || id.includes('role')) return <Users size={15} strokeWidth={1.75} />;
+  if (id.includes('report')) return <FileText size={15} strokeWidth={1.75} />;
+  if (id.includes('system')) return <Settings size={15} strokeWidth={1.75} />;
+  return <ClipboardList size={15} strokeWidth={1.75} />;
+}
+
+export const BmsSidebar: React.FC<BmsSidebarProps> = ({ mobileOpen, onCloseMobile }) => {
+  const location = useLocation();
+  const navigate = useNavigate();
+
+  const [collapsed, setCollapsed] = useState(false);
+  const [expandedSectionId, setExpandedSectionId] = useState<string>('dashboard');
+  const [floorManagementOpen, setFloorManagementOpen] = useState(false);
+  const [expandedFloorId, setExpandedFloorId] = useState<string | null>(null);
+  const [activeItemId, setActiveItemId] = useState<string>('dash-building-overview');
+
+  // Synchronize active section/floor/room cleanly with current route
+  useEffect(() => {
+    const path = location.pathname;
+    if (path.startsWith('/dashboard/room/')) {
+      const roomNum = Number(path.split('/').pop());
+      const floorNum = Math.floor(roomNum / 100);
+      setExpandedSectionId('building-management');
+      setFloorManagementOpen(true);
+      if (floorNum >= 1 && floorNum <= 5) {
+        setExpandedFloorId(`floor-${floorNum}`);
+      }
+      setActiveItemId(`room-${roomNum}`);
+    } else if (path.startsWith('/dashboard/floor/')) {
+      const floorNum = Number(path.split('/').pop());
+      setExpandedSectionId('building-management');
+      setFloorManagementOpen(true);
+      if (floorNum >= 1 && floorNum <= 5) {
+        setExpandedFloorId(`floor-${floorNum}`);
+        setActiveItemId(`floor-${floorNum}`);
+      }
+    } else if (path === '/dashboard/admin') {
+      setExpandedSectionId('administration');
+      setActiveItemId('adm-user-management');
+    } else if (path === '/dashboard/maintenance') {
+      setExpandedSectionId('operations');
+      setActiveItemId('ops-maintenance-requests');
+    } else if (path === '/dashboard/manager') {
+      setExpandedSectionId('dashboard');
+      setActiveItemId('dash-building-overview');
+    }
+  }, [location.pathname]);
+
+  const handleToggleSection = (sectionId: string) => {
+    if (collapsed) {
+      setCollapsed(false);
+      setExpandedSectionId(sectionId);
+      return;
+    }
+    setExpandedSectionId((prev) => (prev === sectionId ? '' : sectionId));
+  };
+
+  const handleSubItemClick = (item: SidebarSubItem) => {
+    if (item.floors) {
+      setFloorManagementOpen((prev) => !prev);
+      setActiveItemId(item.id);
+      return;
+    }
+    setActiveItemId(item.id);
+    if (item.route) {
+      navigate(item.route);
+      onCloseMobile();
+    }
+  };
+
+  const handleFloorClick = (floor: SidebarFloorItem) => {
+    setExpandedFloorId((prev) => (prev === floor.id ? null : floor.id));
+    setActiveItemId(floor.id);
+    navigate(floor.route);
+    onCloseMobile();
+  };
+
+  const handleRoomClick = (room: SidebarRoomItem) => {
+    setActiveItemId(room.id);
+    navigate(room.route);
+    onCloseMobile();
+  };
+
+  return (
+    <>
+      {/* Mobile Drawer Backdrop */}
+      {mobileOpen && (
+        <div
+          className="bms-sb-backdrop"
+          aria-hidden="true"
+          onClick={onCloseMobile}
+        />
+      )}
+
+      <aside
+        aria-label="BMS SENTINELAI-X Navigation Sidebar"
+        className={`bms-sb ${collapsed ? 'bms-sb-collapsed' : ''} ${
+          mobileOpen ? 'bms-sb-mobile-open' : ''
+        }`}
+      >
+        {/* Top Sidebar Header */}
+        <div className="bms-sb-header">
+          {!collapsed && (
+            <div className="bms-sb-brand">
+              <span className="bms-sb-brand-dot" aria-hidden="true" />
+              <div className="bms-sb-brand-copy">
+                <strong>SENTINELAI-X</strong>
+                <span>BMS Navigation</span>
+              </div>
+            </div>
+          )}
+
+          <button
+            type="button"
+            className="bms-sb-collapse-btn"
+            onClick={() => setCollapsed((c) => !c)}
+            aria-label={collapsed ? 'Expand sidebar' : 'Collapse sidebar'}
+            title={collapsed ? 'Expand sidebar' : 'Collapse sidebar'}
+          >
+            {collapsed ? <PanelLeftOpen size={17} /> : <PanelLeftClose size={17} />}
+          </button>
+
+          <button
+            type="button"
+            className="bms-sb-mobile-close"
+            onClick={onCloseMobile}
+            aria-label="Close navigation menu"
+          >
+            <X size={18} />
+          </button>
+        </div>
+
+        {/* Scrollable 6-Section Menu */}
+        <nav className="bms-sb-nav" aria-label="BMS Sections">
+          {BMS_SIDEBAR_SECTIONS.map((section) => {
+            const isSectionOpen = !collapsed && expandedSectionId === section.id;
+            const isSectionActive =
+              expandedSectionId === section.id ||
+              section.items.some(
+                (it) =>
+                  it.id === activeItemId ||
+                  it.floors?.some(
+                    (fl) =>
+                      fl.id === activeItemId || fl.rooms.some((rm) => rm.id === activeItemId)
+                  )
+              );
+
+            return (
+              <div key={section.id} className="bms-sb-section">
+                <button
+                  type="button"
+                  className={`bms-sb-section-btn ${isSectionActive ? 'active' : ''}`}
+                  aria-expanded={isSectionOpen}
+                  data-tooltip={`${section.orderLabel}. ${section.title}`}
+                  onClick={() => handleToggleSection(section.id)}
+                >
+                  <span className="bms-sb-section-icon">
+                    {renderSectionIcon(section.iconName)}
+                  </span>
+
+                  {!collapsed && (
+                    <>
+                      <span className="bms-sb-section-label">
+                        <span className="bms-sb-order">{section.orderLabel}.</span> {section.title}
+                      </span>
+                      <span className="bms-sb-chevron">
+                        {isSectionOpen ? <ChevronDown size={15} /> : <ChevronRight size={15} />}
+                      </span>
+                    </>
+                  )}
+                </button>
+
+                {/* Subsection List */}
+                {!collapsed && (
+                  <div className={`bms-sb-sublist-wrap ${isSectionOpen ? 'open' : ''}`}>
+                    <div className="bms-sb-sublist">
+                      {section.items.map((item) => {
+                        const isItemActive = activeItemId === item.id;
+                        const hasFloors = Boolean(item.floors && item.floors.length > 0);
+
+                        return (
+                          <div key={item.id} className="bms-sb-subitem-group">
+                            <button
+                              type="button"
+                              className={`bms-sb-subitem-btn ${isItemActive ? 'active' : ''}`}
+                              data-future-route={item.futurePath}
+                              aria-expanded={hasFloors ? floorManagementOpen : undefined}
+                              onClick={() => handleSubItemClick(item)}
+                            >
+                              <span className="bms-sb-subitem-icon">
+                                {renderSubItemIcon(item.id)}
+                              </span>
+                              <span className="bms-sb-subitem-text">{item.label}</span>
+                              {hasFloors && (
+                                <span className="bms-sb-chevron">
+                                  {floorManagementOpen ? (
+                                    <ChevronDown size={14} />
+                                  ) : (
+                                    <ChevronRight size={14} />
+                                  )}
+                                </span>
+                              )}
+                            </button>
+
+                            {/* Nested Floor 1..5 -> Room x01..x10 Tree */}
+                            {hasFloors && item.floors && (
+                              <div
+                                className={`bms-sb-nested-wrap ${
+                                  floorManagementOpen ? 'open' : ''
+                                }`}
+                              >
+                                <div className="bms-sb-floor-list">
+                                  {item.floors.map((floor) => {
+                                    const isFloorOpen = expandedFloorId === floor.id;
+                                    const isFloorActive = activeItemId === floor.id;
+
+                                    return (
+                                      <div key={floor.id} className="bms-sb-floor-group">
+                                        <button
+                                          type="button"
+                                          className={`bms-sb-floor-btn ${
+                                            isFloorActive ? 'active' : ''
+                                          }`}
+                                          aria-expanded={isFloorOpen}
+                                          onClick={() => handleFloorClick(floor)}
+                                        >
+                                          <span className="bms-sb-floor-dot" />
+                                          <span className="bms-sb-floor-label">{floor.label}</span>
+                                          <span className="bms-sb-floor-range">
+                                            {floor.floorNumber}01–{floor.floorNumber}10
+                                          </span>
+                                          <span className="bms-sb-chevron">
+                                            {isFloorOpen ? (
+                                              <ChevronDown size={13} />
+                                            ) : (
+                                              <ChevronRight size={13} />
+                                            )}
+                                          </span>
+                                        </button>
+
+                                        {/* Expandable 10 Rooms for Selected Floor Only */}
+                                        <div
+                                          className={`bms-sb-nested-wrap ${
+                                            isFloorOpen ? 'open' : ''
+                                          }`}
+                                        >
+                                          <div className="bms-sb-room-list">
+                                            {floor.rooms.map((room) => {
+                                              const isRoomActive = activeItemId === room.id;
+                                              return (
+                                                <button
+                                                  key={room.id}
+                                                  type="button"
+                                                  className={`bms-sb-room-btn ${
+                                                    isRoomActive ? 'active' : ''
+                                                  }`}
+                                                  onClick={() => handleRoomClick(room)}
+                                                >
+                                                  <span className="bms-sb-room-line" />
+                                                  <span>{room.label}</span>
+                                                </button>
+                                              );
+                                            })}
+                                          </div>
+                                        </div>
+                                      </div>
+                                    );
+                                  })}
+                                </div>
+                              </div>
+                            )}
+                          </div>
+                        );
+                      })}
+                    </div>
+                  </div>
+                )}
+              </div>
+            );
+          })}
+        </nav>
+      </aside>
+    </>
+  );
+};
