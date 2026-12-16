@@ -137,7 +137,7 @@ export const LoginPage: React.FC = () => {
     <div className="bms-login-stage">
       {/* Full-Viewport SENTINEL AI-X 5-Floor Building Backdrop */}
       <img
-        src="/images/login-page.jpg?v=2"
+        src="/images/login-page.jpg?v=3"
         alt="SENTINEL AI-X five-floor intelligent commercial building"
         className="bms-login-stage-bg"
       />
