@@ -29,8 +29,9 @@ export const BuildingStructureSection: React.FC = () => {
         <div className="vm-sec-head">
           <span className="vm-kicker vm-t-orange">Explore the Building</span>
           <h2 className="vm-h2">
-            Explore <span className="vm-t-blue">Every Floor.</span> Control{' '}
-            <span className="vm-t-violet">Every Space.</span>
+            Explore <span className="vm-t-blue">Every Floor.</span>
+            <br />
+            Control <span className="vm-t-violet">Every Space.</span>
           </h2>
           <p className="vm-lead">
             Select any level from 1F to 5F to inspect west and east glass wings, central lift and
