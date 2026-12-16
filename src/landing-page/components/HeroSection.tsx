@@ -10,13 +10,6 @@ export const HeroSection: React.FC = () => {
 
   return (
     <section id="hero" className="vm-hero">
-      <div className="vm-hero-bg-wrap" aria-hidden="true">
-        <img
-          src="/images/hero-building.jpg"
-          alt=""
-          className="vm-hero-bg-img"
-        />
-      </div>
       <div className="vm-container vm-hero-foreground">
         <div className="vm-hero-grid">
           <div>
