@@ -850,6 +850,66 @@
   z-index: 0;
 }
 
+.bms-fountain-flow {
+  position: fixed;
+  bottom: 0.8%;
+  left: 25%;
+  width: 49%;
+  height: 11%;
+  display: flex;
+  justify-content: space-around;
+  align-items: flex-end;
+  pointer-events: none;
+  z-index: 1;
+  background: linear-gradient(
+    90deg,
+    transparent 0%,
+    rgba(0, 213, 242, 0.16) 25%,
+    rgba(135, 220, 255, 0.28) 50%,
+    rgba(0, 213, 242, 0.16) 75%,
+    transparent 100%
+  );
+  background-size: 200% 100%;
+  animation: bmsWaterRipple 2.8s linear infinite;
+  border-radius: 6px;
+}
+
+.bms-fountain-jet {
+  width: 14px;
+  height: 85%;
+  border-radius: 999px;
+  background: linear-gradient(
+    180deg,
+    rgba(255, 255, 255, 0.78) 0%,
+    rgba(140, 225, 255, 0.45) 55%,
+    transparent 100%
+  );
+  filter: blur(2px);
+  animation: bmsJetFlow 1.4s ease-in-out infinite;
+}
+
+.bms-fountain-jet:nth-child(2) { animation-delay: 0.2s; }
+.bms-fountain-jet:nth-child(3) { animation-delay: 0.45s; }
+.bms-fountain-jet:nth-child(4) { animation-delay: 0.15s; }
+.bms-fountain-jet:nth-child(5) { animation-delay: 0.35s; }
+.bms-fountain-jet:nth-child(6) { animation-delay: 0.55s; }
+
+@keyframes bmsWaterRipple {
+  0% { background-position: 0% 50%; }
+  100% { background-position: 200% 50%; }
+}
+
+@keyframes bmsJetFlow {
+  0%, 100% {
+    transform: translateY(4px) scaleY(0.88);
+    opacity: 0.55;
+  }
+  50% {
+    transform: translateY(-6px) scaleY(1.12);
+    opacity: 0.95;
+  }
+}
+
 .bms-login-stage-scrim {
   position: fixed;
   inset: 0;

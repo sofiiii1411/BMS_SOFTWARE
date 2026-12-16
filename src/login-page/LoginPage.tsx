@@ -142,6 +142,14 @@ export const LoginPage: React.FC = () => {
         className="bms-login-stage-bg"
       />
       <div className="bms-login-stage-scrim" aria-hidden="true" />
+      <div className="bms-fountain-flow" aria-hidden="true">
+        <span className="bms-fountain-jet" />
+        <span className="bms-fountain-jet" />
+        <span className="bms-fountain-jet" />
+        <span className="bms-fountain-jet" />
+        <span className="bms-fountain-jet" />
+        <span className="bms-fountain-jet" />
+      </div>
 
       {/* Subtle Floating Back Link */}
       <Link to="/" className="bms-back-glass">
