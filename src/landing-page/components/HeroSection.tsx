@@ -9,29 +9,6 @@ export const HeroSection: React.FC = () => {
 
   return (
     <section id="hero" className="vm-hero">
-      <div className="vm-hero-bg-wrap" aria-hidden="true">
-        <img
-          src="/images/landing-page.jpg?v=4"
-          alt="BMS SENTINELAI-X Smart Building"
-          className="vm-hero-bg-img"
-        />
-        <div className="vm-bldg-tag vm-bldg-wifi">
-          <Wifi size={14} />
-          <span>Wi-Fi Mesh</span>
-        </div>
-        <div className="vm-bldg-tag vm-bldg-hvac">
-          <Wind size={14} />
-          <span>HVAC</span>
-        </div>
-        <div className="vm-bldg-tag vm-bldg-lighting">
-          <Lightbulb size={14} />
-          <span>Smart Lighting</span>
-        </div>
-        <div className="vm-bldg-tag vm-bldg-lift">
-          <ArrowUpDown size={14} />
-          <span>Elevator &amp; Lift</span>
-        </div>
-      </div>
       <div className="vm-container vm-hero-foreground">
         <div className="vm-hero-grid">
           <div>
@@ -80,7 +57,9 @@ export const HeroSection: React.FC = () => {
             </div>
           </div>
 
-          <div className="vm-stage-spacer" aria-hidden="true" />
+          <div className="vm-hero-image-box" aria-label="Building image container">
+            <span>Building Image Box</span>
+          </div>
         </div>
       </div>
     </section>

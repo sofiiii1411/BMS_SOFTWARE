@@ -532,8 +532,21 @@
   z-index: 1;
 }
 
-.vm-stage-spacer {
-  min-height: 380px;
+.vm-hero-image-box {
+  width: 100%;
+  aspect-ratio: 16 / 10;
+  border-radius: 18px;
+  border: 1.5px dashed rgba(8, 123, 255, 0.35);
+  background: rgba(255, 255, 255, 0.72);
+  box-shadow: 0 20px 50px rgba(8, 123, 255, 0.12);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 13px;
+  font-weight: 600;
+  color: #4b6584;
+  overflow: hidden;
 }
 
 @media (max-width: 920px) {
