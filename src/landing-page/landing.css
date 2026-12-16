@@ -185,8 +185,22 @@
   left: 0;
   right: 0;
   height: 3px;
-  background: linear-gradient(90deg, #00cfe8 0%, #087bff 33%, #2563eb 66%, #38bdf8 100%);
+  background: linear-gradient(90deg, #00cfe8, #087bff, #2563eb, #38bdf8, #873cff, #00cfe8);
+  background-size: 300% 100%;
+  animation: vmNavLineShift 6s ease infinite;
   z-index: 2;
+}
+
+@keyframes vmNavLineShift {
+  0% {
+    background-position: 0% 50%;
+  }
+  50% {
+    background-position: 100% 50%;
+  }
+  100% {
+    background-position: 0% 50%;
+  }
 }
 
 .vm-nav.is-scrolled {
