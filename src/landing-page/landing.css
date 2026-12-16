@@ -536,7 +536,9 @@
   border: 3px solid transparent;
   background:
     linear-gradient(#ffffff, #ffffff) padding-box,
-    linear-gradient(135deg, #00cfe8 0%, #087bff 35%, #873cff 70%, #e83ebd 100%) border-box;
+    linear-gradient(135deg, #00cfe8, #087bff, #873cff, #e83ebd, #00cfe8) border-box;
+  background-size: 100% 100%, 300% 300%;
+  animation: vmBorderFlow 5s ease infinite;
   box-shadow:
     0 22px 54px rgba(8, 123, 255, 0.18),
     0 0 28px rgba(135, 60, 255, 0.14);
@@ -544,6 +546,18 @@
   align-items: center;
   justify-content: center;
   overflow: hidden;
+}
+
+@keyframes vmBorderFlow {
+  0% {
+    background-position: 0% 0%, 0% 50%;
+  }
+  50% {
+    background-position: 0% 0%, 100% 50%;
+  }
+  100% {
+    background-position: 0% 0%, 0% 50%;
+  }
 }
 
 @media (max-width: 920px) {
