@@ -1419,8 +1419,23 @@
   }
 
   .vm-footer-grid {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 28px 20px;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 28px;
+    text-align: center;
+    justify-items: center;
+  }
+
+  .vm-footer-brand {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+  }
+
+  .vm-footer-bottom {
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+    gap: 10px;
   }
 
   .vm-footer-grid>div:first-child {
@@ -1433,8 +1448,23 @@
   }
 
   .vm-footer-grid {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 28px 20px;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 28px;
+    text-align: center;
+    justify-items: center;
+  }
+
+  .vm-footer-brand {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+  }
+
+  .vm-footer-bottom {
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+    gap: 10px;
   }
 
   .vm-footer-grid>div:first-child {
