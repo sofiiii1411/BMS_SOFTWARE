@@ -57,8 +57,12 @@ export const HeroSection: React.FC = () => {
             </div>
           </div>
 
-          <div className="vm-hero-image-box" aria-label="Building image container">
-            <span>Building Image Box</span>
+          <div className="vm-hero-image-box" aria-label="BMS SENTINELAI-X Smart Building">
+            <img
+              src="/images/landing-page.jpg?v=5"
+              alt="BMS SENTINELAI-X Smart Building"
+              style={{ width: '100%', height: '100%', objectFit: 'cover', display: 'block' }}
+            />
           </div>
         </div>
       </div>
