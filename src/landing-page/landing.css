@@ -411,21 +411,51 @@
   gap: 12px;
 }
 
-/* Frameless Blended Building Visual */
-.vm-stage-wrap {
-  position: relative;
-  display: flex;
-  align-items: center;
-  justify-content: center;
+/* 3/4 Right-Aligned Blended Background Building */
+.vm-hero-bg-wrap {
+  position: absolute;
+  top: 0;
+  right: 0;
+  width: 75%;
+  height: 100%;
+  pointer-events: none;
+  z-index: 0;
 }
 
-.vm-hero-building-blend {
+.vm-hero-bg-img {
   width: 100%;
-  height: auto;
+  height: 100%;
+  object-fit: cover;
+  object-position: center;
   display: block;
-  object-fit: contain;
-  -webkit-mask-image: radial-gradient(ellipse 84% 80% at 54% 50%, #000 58%, transparent 100%);
-  mask-image: radial-gradient(ellipse 84% 80% at 54% 50%, #000 58%, transparent 100%);
+  -webkit-mask-image: linear-gradient(90deg, transparent 0%, rgba(0, 0, 0, 0.55) 26%, #000 54%);
+  mask-image: linear-gradient(90deg, transparent 0%, rgba(0, 0, 0, 0.55) 26%, #000 54%);
+}
+
+.vm-hero-foreground {
+  position: relative;
+  z-index: 1;
+}
+
+.vm-stage-spacer {
+  min-height: 380px;
+}
+
+@media (max-width: 920px) {
+  .vm-hero-bg-wrap {
+    position: relative;
+    width: 100%;
+    height: 280px;
+    margin-top: 24px;
+    order: 2;
+  }
+  .vm-hero-bg-img {
+    -webkit-mask-image: linear-gradient(180deg, transparent 0%, #000 22%);
+    mask-image: linear-gradient(180deg, transparent 0%, #000 22%);
+  }
+  .vm-stage-spacer {
+    display: none;
+  }
 }
 
 .vm-stage-shadow {

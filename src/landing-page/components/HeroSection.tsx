@@ -10,7 +10,14 @@ export const HeroSection: React.FC = () => {
 
   return (
     <section id="hero" className="vm-hero">
-      <div className="vm-container">
+      <div className="vm-hero-bg-wrap" aria-hidden="true">
+        <img
+          src="/images/hero-building.jpg"
+          alt=""
+          className="vm-hero-bg-img"
+        />
+      </div>
+      <div className="vm-container vm-hero-foreground">
         <div className="vm-hero-grid">
           <div>
             <div className="vm-hero-badge">
@@ -50,13 +57,7 @@ export const HeroSection: React.FC = () => {
             </div>
           </div>
 
-          <div className="vm-stage-wrap">
-            <img
-              src="/images/hero-building.jpg"
-              alt="SENTINEL AI-X smart commercial building"
-              className="vm-hero-building-blend"
-            />
-          </div>
+          <div className="vm-stage-spacer" aria-hidden="true" />
         </div>
       </div>
     </section>
