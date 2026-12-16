@@ -11,7 +11,7 @@ export const HeroSection: React.FC = () => {
     <section id="hero" className="vm-hero">
       <div className="vm-hero-bg-wrap" aria-hidden="true">
         <img
-          src="/images/landing-page.jpg?v=3"
+          src="/images/landing-page.jpg?v=4"
           alt="BMS SENTINELAI-X Smart Building"
           className="vm-hero-bg-img"
         />

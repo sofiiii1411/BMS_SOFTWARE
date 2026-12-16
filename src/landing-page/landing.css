@@ -479,6 +479,8 @@
   height: 100%;
   object-fit: 100% 100%;
   display: block;
+  image-rendering: -webkit-optimize-contrast;
+  filter: contrast(1.07) saturate(1.06);
 }
 
 .vm-bldg-tag {
