@@ -14,7 +14,7 @@ export const HeroSection: React.FC = () => {
           <div>
             <div className="vm-hero-badge">
               <Zap size={14} strokeWidth={2.2} />
-              <span>BMS SENTINELAI-X | SMART BUILDING MANAGEMENT</span>
+              <span>BMS SENTINELAI-X | SMART BUILDING MANAGEMENT SYSTEM</span>
             </div>
 
             <h1 className="vm-hero-title">
