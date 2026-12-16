@@ -28,7 +28,7 @@ export const HeroSection: React.FC = () => {
 
             <div className="vm-tagline-row">
               <span className="vm-tagline-bar" aria-hidden="true" />
-              <p className="vm-hero-tagline vm-mono">SENSE. ANALYZE. RESPOND. AUTOMATICALLY.</p>
+              <p className="vm-hero-tagline vm-mono">SENSE. ANALYZE. RESPOND. AUTOMATICALLY</p>
               <span className="vm-tagline-bar" aria-hidden="true" />
             </div>
 
