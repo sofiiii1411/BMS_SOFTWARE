@@ -162,7 +162,7 @@ export const LoginPage: React.FC = () => {
         <div className="bms-login-glass-card">
           <div className="bms-glass-brand-header">
             <img
-              src="/images/logo.jpg"
+              src="/images/logo.png"
               alt="SENTINEL AI-X Logo"
               style={{ width: 68, height: 68, objectFit: 'contain', display: 'block', margin: '0 auto 6px' }}
             />
