@@ -481,6 +481,50 @@
   display: block;
 }
 
+.vm-bldg-tag {
+  position: absolute;
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 7px 13px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.92);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  border: 1px solid rgba(8, 123, 255, 0.3);
+  box-shadow: 0 8px 22px rgba(8, 123, 255, 0.18);
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 11.5px;
+  font-weight: 700;
+  color: #10264a;
+  letter-spacing: 0.04em;
+  z-index: 2;
+}
+
+.vm-bldg-tag svg {
+  color: #087bff;
+}
+
+.vm-bldg-wifi {
+  top: 20%;
+  right: 16%;
+}
+
+.vm-bldg-hvac {
+  top: 38%;
+  right: 36%;
+}
+
+.vm-bldg-lighting {
+  top: 56%;
+  right: 12%;
+}
+
+.vm-bldg-lift {
+  bottom: 16%;
+  right: 28%;
+}
+
 .vm-hero-foreground {
   position: relative;
   z-index: 1;

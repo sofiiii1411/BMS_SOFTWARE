@@ -1,5 +1,5 @@
 import React from 'react';
-import { ArrowRight, Layout, Zap } from 'lucide-react';
+import { ArrowRight, ArrowUpDown, Layout, Lightbulb, Wifi, Wind, Zap } from 'lucide-react';
 
 export const HeroSection: React.FC = () => {
   const scrollToBuilding = () => {
@@ -15,6 +15,22 @@ export const HeroSection: React.FC = () => {
           alt="BMS SENTINELAI-X Smart Building"
           className="vm-hero-bg-img"
         />
+        <div className="vm-bldg-tag vm-bldg-wifi">
+          <Wifi size={14} />
+          <span>Wi-Fi Mesh</span>
+        </div>
+        <div className="vm-bldg-tag vm-bldg-hvac">
+          <Wind size={14} />
+          <span>HVAC</span>
+        </div>
+        <div className="vm-bldg-tag vm-bldg-lighting">
+          <Lightbulb size={14} />
+          <span>Smart Lighting</span>
+        </div>
+        <div className="vm-bldg-tag vm-bldg-lift">
+          <ArrowUpDown size={14} />
+          <span>Elevator &amp; Lift</span>
+        </div>
       </div>
       <div className="vm-container vm-hero-foreground">
         <div className="vm-hero-grid">
