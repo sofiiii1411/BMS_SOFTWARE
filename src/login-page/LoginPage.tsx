@@ -166,12 +166,29 @@ export const LoginPage: React.FC = () => {
               alt="SENTINEL AI-X Logo"
               style={{ width: 68, height: 68, objectFit: 'contain', display: 'block', margin: '0 auto 6px' }}
             />
-            <div className="bms-glass-wordmark">
-              <span className="bms-glass-word-sentinel">SENTINEL</span>{' '}
-              <span className="bms-glass-word-aix">
-                AI<span className="rs-hyphen">-</span>X
-              </span>
+            <div
+              className="bms-glass-wordmark"
+              style={{
+                background: 'linear-gradient(90deg, #e11d48 0%, #f97316 32%, #0ea5e9 65%, #2563eb 100%)',
+                WebkitBackgroundClip: 'text',
+                backgroundClip: 'text',
+                color: 'transparent',
+                letterSpacing: '0.26em',
+                fontWeight: 800,
+              }}
+            >
+              SENTINEL AI-X
             </div>
+            <div
+              aria-hidden="true"
+              style={{
+                width: 56,
+                height: 3.5,
+                borderRadius: 999,
+                background: 'linear-gradient(90deg, #ff3b55 0%, #e83ebd 50%, #2563eb 100%)',
+                margin: '10px auto 12px',
+              }}
+            />
             <h1 className="bms-glass-title">SIGN IN</h1>
           </div>
 
