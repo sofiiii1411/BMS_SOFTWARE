@@ -424,7 +424,9 @@
   font-size: 16.5px;
   line-height: 1.68;
   color: var(--vm-dark-grey);
-  max-width: 500px;
+  max-width: 560px;
+  text-align: justify;
+  text-align-last: left;
 }
 
 .vm-hero-actions {
@@ -432,6 +434,13 @@
   display: flex;
   flex-wrap: wrap;
   gap: 24px;
+  width: 100%;
+  max-width: 560px;
+}
+
+.vm-hero-actions .vm-btn {
+  flex: 1 1 200px;
+  justify-content: center;
 }
 
 /* 3/4 Right-Aligned Blended Background Building */
@@ -472,10 +481,12 @@
     margin-top: 24px;
     order: 2;
   }
+
   .vm-hero-bg-img {
     -webkit-mask-image: linear-gradient(180deg, transparent 0%, #000 22%);
     mask-image: linear-gradient(180deg, transparent 0%, #000 22%);
   }
+
   .vm-stage-spacer {
     display: none;
   }
