@@ -1,6 +1,5 @@
 import React from 'react';
-import { Link } from 'react-router-dom';
-import { ArrowRight } from 'lucide-react';
+import { ArrowRight, Layout } from 'lucide-react';
 
 export const HeroSection: React.FC = () => {
   const scrollToBuilding = () => {
@@ -44,9 +43,17 @@ export const HeroSection: React.FC = () => {
                 <ArrowRight size={15} />
               </button>
 
-              <Link to="/login" className="vm-btn vm-btn-secondary">
-                <span>Sign In</span>
-              </Link>
+              <button
+                type="button"
+                className="vm-btn vm-btn-secondary"
+                onClick={() => {
+                  const el = document.getElementById('overview');
+                  if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+                }}
+              >
+                <span>View Architecture</span>
+                <Layout size={15} />
+              </button>
             </div>
           </div>
 
