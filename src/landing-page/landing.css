@@ -1370,6 +1370,23 @@
     padding: 0 20px;
   }
 
+  .vm-about-copy {
+    text-align: center;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+  }
+
+  .vm-about-copy .vm-h2 {
+    text-align: center;
+  }
+
+  .vm-about-copy .vm-body {
+    text-align: center;
+    margin-left: auto;
+    margin-right: auto;
+  }
+
   .vm-hero {
     padding: 46px 0 60px;
   }
