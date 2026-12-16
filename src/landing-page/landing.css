@@ -463,7 +463,7 @@
   position: absolute;
   top: 0;
   right: 0;
-  width: 75%;
+  width: 100%;
   height: 100%;
   pointer-events: none;
   z-index: 0;
@@ -472,8 +472,8 @@
 .vm-hero-bg-img {
   width: 100%;
   height: 100%;
-  object-fit: contain;
-  object-position: center;
+  object-fit: cover;
+  object-position: right center;
   display: block;
 }
 
