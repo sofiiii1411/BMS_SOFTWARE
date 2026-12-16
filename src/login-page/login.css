@@ -933,18 +933,19 @@
   gap: 8px;
   padding: 9px 16px;
   border-radius: 999px;
-  background: rgba(255, 255, 255, 0.85);
-  backdrop-filter: blur(12px);
-  border: 1px solid rgba(255, 255, 255, 0.9);
+  background: #ffffff;
+  border: 1px solid #ffffff;
   color: #0f2454;
   font-size: 13px;
   font-weight: 600;
   text-decoration: none;
   box-shadow: 0 8px 22px rgba(13, 18, 22, 0.14);
-  transition: transform 0.18s ease, background 0.18s ease;
+  transition: transform 0.18s ease, background 0.18s ease, color 0.18s ease;
 }
 
-.bms-back-glass:hover {
+.bms-back-glass:hover,
+.bms-back-glass:active,
+.bms-back-glass:focus-visible {
   transform: translateY(-1px);
   background: #ffffff;
   color: #7d2ae8;
