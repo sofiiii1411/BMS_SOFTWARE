@@ -647,6 +647,21 @@
 }
 
 /* ==================== 03. ABOUT SECTION ==================== */
+.vm-about-h2 {
+  font-size: clamp(1.75rem, 2.7vw, 2.55rem);
+}
+
+.vm-line-nowrap {
+  display: block;
+  white-space: nowrap;
+}
+
+@media (max-width: 640px) {
+  .vm-line-nowrap {
+    white-space: normal;
+  }
+}
+
 .vm-about-grid {
   display: grid;
   grid-template-columns: minmax(0, 0.92fr) minmax(0, 1.08fr);
