@@ -8,8 +8,9 @@ export const AboutSection: React.FC = () => {
           <div>
             <span className="vm-kicker vm-t-cyan">About SENTINEL AI-X</span>
             <h2 className="vm-h2">
-              One Building. <span className="vm-t-blue">One Intelligent</span>{' '}
-              <span className="vm-t-violet">System.</span>
+              Every room <span className="vm-t-blue">connected.</span>
+              <br />
+              Every floor <span className="vm-t-violet">in control.</span>
             </h2>
             <p className="vm-lead">
               BMS SENTINELAI-X connects building infrastructure, rooms, devices and operations
