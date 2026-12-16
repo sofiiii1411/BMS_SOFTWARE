@@ -6,11 +6,11 @@ import { getDashboardPathForUser } from '../../auth/rbac';
 
 export const BrandMark: React.FC<{ compact?: boolean }> = ({ compact = false }) => (
   <div className="bms-brand">
-    <span className="bms-brand-icon" aria-hidden="true" style={{ overflow: 'hidden', padding: 0, background: '#ffffff' }}>
+    <span className="bms-brand-icon" aria-hidden="true" style={{ overflow: 'hidden', padding: 2, background: '#ffffff' }}>
       <img
         src="/images/logo.jpg"
         alt=""
-        style={{ width: '100%', height: '100%', objectFit: 'contain', display: 'block', transform: 'scale(1.18)' }}
+        style={{ width: '100%', height: '100%', objectFit: 'contain', display: 'block' }}
       />
     </span>
     <div className="bms-brand-text">
