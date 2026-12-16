@@ -362,9 +362,6 @@
 .vm-hero {
   position: relative;
   overflow: hidden;
-  min-height: calc(100vh - 74px);
-  display: flex;
-  align-items: center;
   padding: 44px 0 56px;
   background:
     radial-gradient(circle at 82% 20%, rgba(0, 207, 232, 0.28) 0%, transparent 46%),
