@@ -978,15 +978,23 @@
   content: '';
   position: absolute;
   inset: 0;
-  padding: 2.5px;
+  padding: 3.5px;
   border-radius: inherit;
-  background: linear-gradient(135deg, #00e5ff 0%, #3b82f6 48%, #c026d3 100%);
+  background: linear-gradient(135deg, #00e5ff, #3b82f6, #873cff, #c026d3, #00e5ff);
+  background-size: 300% 300%;
+  animation: bmsCardBorderFlow 5s ease infinite;
   -webkit-mask:
     linear-gradient(#fff 0 0) content-box,
     linear-gradient(#fff 0 0);
   -webkit-mask-composite: xor;
   mask-composite: exclude;
   pointer-events: none;
+}
+
+@keyframes bmsCardBorderFlow {
+  0% { background-position: 0% 50%; }
+  50% { background-position: 100% 50%; }
+  100% { background-position: 0% 50%; }
 }
 
 .bms-glass-brand-header {
