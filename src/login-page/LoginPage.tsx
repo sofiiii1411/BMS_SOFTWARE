@@ -135,9 +135,9 @@ export const LoginPage: React.FC = () => {
 
   return (
     <div className="bms-login-stage">
-      {/* Full-Viewport Daylight SENTINEL AI-X 5-Floor Building Backdrop */}
+      {/* Full-Viewport SENTINEL AI-X 5-Floor Building Backdrop */}
       <img
-        src="/images/building-day.jpg"
+        src="/images/login-bg.jpg"
         alt="SENTINEL AI-X five-floor intelligent commercial building"
         className="bms-login-stage-bg"
       />
@@ -153,13 +153,16 @@ export const LoginPage: React.FC = () => {
       <main className="bms-login-glass-wrap">
         <div className="bms-login-glass-card">
           <div className="bms-glass-brand-header">
-            <SentinelHexBulbLogo />
+            <img
+              src="/images/logo.jpg"
+              alt="SENTINEL AI-X Logo"
+              style={{ width: 68, height: 68, objectFit: 'contain', display: 'block', margin: '0 auto 6px' }}
+            />
             <div className="bms-glass-wordmark">
               <span className="bms-glass-word-sentinel">SENTINEL</span>{' '}
               <span className="bms-glass-word-aix">
                 AI<span className="rs-hyphen">-</span>X
               </span>
-              <sup className="bms-glass-tm">TM</sup>
             </div>
             <h1 className="bms-glass-title">SIGN IN</h1>
           </div>
