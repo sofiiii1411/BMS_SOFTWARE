@@ -6,29 +6,12 @@ import { getDashboardPathForUser } from '../../auth/rbac';
 
 export const BrandMark: React.FC<{ compact?: boolean }> = ({ compact = false }) => (
   <div className="bms-brand">
-    <span className="bms-brand-icon" aria-hidden="true">
-      <svg width="24" height="24" viewBox="0 0 64 64" fill="none">
-        <defs>
-          <linearGradient id="vmNavHex" x1="8" y1="6" x2="56" y2="58" gradientUnits="userSpaceOnUse">
-            <stop offset="0%" stopColor="#00CFE8" />
-            <stop offset="50%" stopColor="#087BFF" />
-            <stop offset="100%" stopColor="#873CFF" />
-          </linearGradient>
-        </defs>
-        <path
-          d="M32 5L54 18V46L32 59L10 46V18L32 5Z"
-          stroke="url(#vmNavHex)"
-          strokeWidth="3.2"
-          fill="rgba(255,255,255,0.85)"
-        />
-        <path
-          d="M23 44V29L30 25V44M30 44V20L38 24V44M38 44V31L44 34V44M19 44H45"
-          stroke="#252525"
-          strokeWidth="2.8"
-          strokeLinecap="round"
-          strokeLinejoin="round"
-        />
-      </svg>
+    <span className="bms-brand-icon" aria-hidden="true" style={{ overflow: 'hidden', padding: 3, background: '#ffffff' }}>
+      <img
+        src="/images/logo.jpg"
+        alt=""
+        style={{ width: '100%', height: '100%', objectFit: 'contain', display: 'block' }}
+      />
     </span>
     <div className="bms-brand-text">
       <span className="bms-brand-name">
