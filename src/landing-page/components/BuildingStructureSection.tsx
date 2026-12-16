@@ -26,16 +26,15 @@ export const BuildingStructureSection: React.FC = () => {
   return (
     <section id="infrastructure" className="vm-sec-ice-violet">
       <div className="vm-container vm-reveal">
-        <div className="vm-sec-head">
+        <div className="vm-sec-head vm-sec-head-wide" style={{ maxWidth: 1180 }}>
           <span className="vm-kicker vm-t-orange">Explore the Building</span>
-          <h2 className="vm-h2">
-            Explore <span className="vm-t-blue">Every Floor.</span>
-            <br />
-            Control <span className="vm-t-violet">Every Space.</span>
+          <h2 className="vm-h2 vm-features-h2">
+            Explore <span className="vm-t-blue">Every Floor.</span> Control{' '}
+            <span className="vm-t-violet">Every Space.</span>
           </h2>
-          <p className="vm-lead">
-            Select any level from 1F to 5F to inspect west and east glass wings, central lift and
-            escalator circulation, and ground-floor entrance and parking.
+          <p className="vm-lead" style={{ fontSize: 14.5 }}>
+            Select any floor from 1F to 5F to explore the east and west glass wings, central lift
+            and escalator, ground-floor entrance, and parking.
           </p>
         </div>
 
