@@ -174,9 +174,19 @@
       rgba(237, 226, 255, 0.96) 100%);
   backdrop-filter: blur(18px);
   -webkit-backdrop-filter: blur(18px);
-  border-top: 2.5px solid var(--vm-electric);
   border-bottom: 1px solid rgba(8, 123, 255, 0.2);
   transition: background 0.25s ease, box-shadow 0.25s ease;
+}
+
+.vm-nav::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 3px;
+  background: linear-gradient(90deg, #00cfe8 0%, #087bff 33%, #2563eb 66%, #38bdf8 100%);
+  z-index: 2;
 }
 
 .vm-nav.is-scrolled {
