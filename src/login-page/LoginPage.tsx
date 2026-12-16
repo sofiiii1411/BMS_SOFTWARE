@@ -192,7 +192,7 @@ export const LoginPage: React.FC = () => {
                   required
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
-                  placeholder="name@sentinelai-x.com"
+                  placeholder=""
                   autoComplete="email"
                 />
               </div>
@@ -207,7 +207,7 @@ export const LoginPage: React.FC = () => {
                   required
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
-                  placeholder="Password"
+                  placeholder=""
                   autoComplete="current-password"
                 />
                 <button
@@ -258,16 +258,6 @@ export const LoginPage: React.FC = () => {
               Request Account Access
             </button>
           </div>
-
-          {!firebaseReady && (
-            <div className="bms-glass-config-note" role="status">
-              <AlertCircle size={14} />
-              <span>
-                Firebase config pending: add <code>VITE_FIREBASE_*</code> in <code>.env</code> for
-                live sign-in.
-              </span>
-            </div>
-          )}
         </div>
       </main>
 
