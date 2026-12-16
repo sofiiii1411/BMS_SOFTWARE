@@ -135,30 +135,31 @@ export const LoginPage: React.FC = () => {
 
   return (
     <div className="bms-login-stage">
-      {/* Full-Viewport SENTINEL AI-X 5-Floor Building Backdrop */}
-      <img
-        src="/images/login-page.jpg?v=3"
-        alt="SENTINEL AI-X five-floor intelligent commercial building"
-        className="bms-login-stage-bg"
-      />
-      <div className="bms-login-stage-scrim" aria-hidden="true" />
-      <div className="bms-fountain-flow" aria-hidden="true">
-        <span className="bms-fountain-jet" />
-        <span className="bms-fountain-jet" />
-        <span className="bms-fountain-jet" />
-        <span className="bms-fountain-jet" />
-        <span className="bms-fountain-jet" />
-        <span className="bms-fountain-jet" />
-      </div>
-
       {/* Subtle Floating Back Link */}
       <Link to="/" className="bms-back-glass">
         <ArrowLeft size={15} />
         <span>Back to Home</span>
       </Link>
 
-      {/* Right-Aligned Frosted Translucent Glass Sign-In Card */}
-      <main className="bms-login-glass-wrap">
+      <div className="bms-login-outer-frame">
+        {/* Left: 4K HD SENTINEL AI-X 5-Floor Building */}
+        <img
+          src="/images/login-page.jpg?v=3"
+          alt="SENTINEL AI-X five-floor intelligent commercial building"
+          className="bms-login-stage-bg"
+        />
+        <div className="bms-login-stage-scrim" aria-hidden="true" />
+        <div className="bms-fountain-flow" aria-hidden="true">
+          <span className="bms-fountain-jet" />
+          <span className="bms-fountain-jet" />
+          <span className="bms-fountain-jet" />
+          <span className="bms-fountain-jet" />
+          <span className="bms-fountain-jet" />
+          <span className="bms-fountain-jet" />
+        </div>
+
+        {/* Right: Sign-In Card */}
+        <main className="bms-login-glass-wrap">
         <div className="bms-login-glass-card">
           <div className="bms-glass-brand-header">
             <img
@@ -277,6 +278,7 @@ export const LoginPage: React.FC = () => {
           </div>
         </div>
       </main>
+      </div>
 
       <ForgotPasswordModal
         open={forgotOpen}
