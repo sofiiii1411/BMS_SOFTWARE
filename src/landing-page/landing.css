@@ -418,7 +418,7 @@
   align-items: center;
   gap: 10px;
   width: 100%;
-  max-width: 560px;
+  max-width: 480px;
 }
 
 .vm-tagline-bar {
@@ -431,7 +431,7 @@
 
 .vm-hero-tagline {
   font-family: 'Cormorant Garamond', Georgia, serif;
-  font-size: clamp(14px, 1.8vw, 20px);
+  font-size: clamp(12.5px, 1.45vw, 16px);
   font-weight: 900;
   -webkit-text-stroke: 0.3px currentColor;
   letter-spacing: 0.07em;
@@ -444,7 +444,7 @@
   font-size: 16.5px;
   line-height: 1.68;
   color: var(--vm-dark-grey);
-  max-width: 560px;
+  max-width: 480px;
   text-align: justify;
   text-align-last: left;
 }
@@ -455,7 +455,7 @@
   flex-wrap: wrap;
   gap: 24px;
   width: 100%;
-  max-width: 560px;
+  max-width: 480px;
 }
 
 .vm-hero-actions .vm-btn {
