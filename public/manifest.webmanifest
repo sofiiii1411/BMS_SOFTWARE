@@ -1,0 +1,16 @@
+{
+  "name": "BMS SENTINELAI-X",
+  "short_name": "SENTINEL AI-X",
+  "description": "Automated Building Management & Control",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#ffffff",
+  "theme_color": "#087bff",
+  "icons": [
+    {
+      "src": "/images/logo.jpg",
+      "sizes": "512x512",
+      "type": "image/jpeg"
+    }
+  ]
+}

@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
-import { ArrowRight, Menu, ShieldCheck, X } from 'lucide-react';
+import { ArrowRight, Download, Menu, ShieldCheck, X } from 'lucide-react';
 import { useAuth } from '../../auth/AuthContext';
 import { getDashboardPathForUser } from '../../auth/rbac';
 
@@ -23,6 +23,7 @@ export const BrandMark: React.FC<{ compact?: boolean }> = ({ compact = false }) 
 );
 
 const NAV_LINKS = [
+  { href: '#hero', label: 'Home' },
   { href: '#overview', label: 'Overview' },
   { href: '#features', label: 'Features' },
   { href: '#infrastructure', label: 'Infrastructure' },
@@ -30,12 +31,37 @@ const NAV_LINKS = [
   { href: '#contact', label: 'Contact' },
 ];
 
+interface BeforeInstallPromptEvent extends Event {
+  prompt: () => Promise<void>;
+  userChoice: Promise<{ outcome: 'accepted' | 'dismissed' }>;
+}
+
 export const Navbar: React.FC = () => {
   const [scrolled, setScrolled] = useState(false);
   const [mobileOpen, setMobileOpen] = useState(false);
   const [activeHref, setActiveHref] = useState('');
+  const [installPrompt, setInstallPrompt] = useState<BeforeInstallPromptEvent | null>(null);
   const { user } = useAuth();
   const navigate = useNavigate();
+
+  useEffect(() => {
+    const onBeforeInstall = (e: Event) => {
+      e.preventDefault();
+      setInstallPrompt(e as BeforeInstallPromptEvent);
+    };
+    window.addEventListener('beforeinstallprompt', onBeforeInstall);
+    return () => window.removeEventListener('beforeinstallprompt', onBeforeInstall);
+  }, []);
+
+  const handleInstallClick = async () => {
+    if (installPrompt) {
+      await installPrompt.prompt();
+      await installPrompt.userChoice;
+      setInstallPrompt(null);
+    } else {
+      window.alert('To install BMS SENTINELAI-X, use your browser menu (⋮) → "Install app" or "Add to Home Screen".');
+    }
+  };
 
   useEffect(() => {
     const onScroll = () => {
@@ -93,6 +119,15 @@ export const Navbar: React.FC = () => {
         </nav>
 
         <div className="vm-nav-actions">
+          <button
+            type="button"
+            className="vm-btn vm-btn-secondary vm-btn-sm"
+            onClick={handleInstallClick}
+          >
+            <Download size={14} />
+            <span>Install App</span>
+          </button>
+
           {user ? (
             <button
               type="button"
