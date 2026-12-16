@@ -1287,8 +1287,11 @@
 }
 
 .vm-footer-tagline {
-  color: #ffffff;
-  font-weight: 600;
+  background: linear-gradient(90deg, #00cfe8 0%, #38bdf8 34%, #b44aff 70%, #ff8a00 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  font-weight: 700;
 }
 
 /* ==================== RESPONSIVE BREAKPOINTS ==================== */
