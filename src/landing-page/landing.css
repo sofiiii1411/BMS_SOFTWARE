@@ -535,17 +535,17 @@
 .vm-hero-image-box {
   width: 100%;
   aspect-ratio: 16 / 10;
-  border-radius: 18px;
-  border: 1.5px dashed rgba(8, 123, 255, 0.35);
-  background: rgba(255, 255, 255, 0.72);
-  box-shadow: 0 20px 50px rgba(8, 123, 255, 0.12);
+  border-radius: 22px;
+  border: 3px solid transparent;
+  background:
+    linear-gradient(#ffffff, #ffffff) padding-box,
+    linear-gradient(135deg, #00cfe8 0%, #087bff 35%, #873cff 70%, #e83ebd 100%) border-box;
+  box-shadow:
+    0 22px 54px rgba(8, 123, 255, 0.18),
+    0 0 28px rgba(135, 60, 255, 0.14);
   display: flex;
   align-items: center;
   justify-content: center;
-  font-family: 'JetBrains Mono', monospace;
-  font-size: 13px;
-  font-weight: 600;
-  color: #4b6584;
   overflow: hidden;
 }
 
