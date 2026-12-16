@@ -588,6 +588,14 @@
   text-align: center;
 }
 
+.vm-sec-head-wide {
+  max-width: 1020px;
+}
+
+.vm-features-h2 {
+  font-size: clamp(1.75rem, 2.8vw, 2.5rem);
+}
+
 .vm-kicker {
   display: inline-block;
   padding: 6px 16px;

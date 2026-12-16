@@ -73,9 +73,9 @@ export const FeaturesSection: React.FC = () => {
   return (
     <section id="features" className="vm-sec-white">
       <div className="vm-container vm-reveal">
-        <div className="vm-sec-head">
+        <div className="vm-sec-head vm-sec-head-wide">
           <span className="vm-kicker vm-t-violet">Core Capabilities</span>
-          <h2 className="vm-h2">
+          <h2 className="vm-h2 vm-features-h2">
             Everything <span className="vm-t-blue">Connected.</span> Everything{' '}
             <span className="vm-t-orange">Intelligent.</span>
           </h2>
