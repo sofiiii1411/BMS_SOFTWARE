@@ -835,26 +835,28 @@
   min-height: 100vh;
   width: 100%;
   overflow-x: hidden;
-  display: flex;
-  align-items: center;
-  justify-content: flex-end;
-  padding: 36px 56px;
+  display: grid;
+  grid-template-columns: 1.15fr 0.85fr;
+  align-items: stretch;
+  background: linear-gradient(160deg, #f3f8ff 0%, #eaf4ff 52%, #f4edff 100%);
 }
 
 .bms-login-stage-bg {
-  position: fixed;
-  inset: 0;
+  position: relative;
   width: 100%;
   height: 100%;
-  object-fit: fill;
+  min-height: 100vh;
+  object-fit: cover;
+  object-position: center center;
+  display: block;
   z-index: 0;
 }
 
 .bms-fountain-flow {
-  position: fixed;
+  position: absolute;
   bottom: 0.8%;
-  left: 25%;
-  width: 49%;
+  left: 14%;
+  width: 30%;
   height: 11%;
   display: flex;
   justify-content: space-around;
@@ -955,6 +957,26 @@
   position: relative;
   z-index: 5;
   width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 36px 32px;
+}
+
+@media (max-width: 920px) {
+  .bms-login-stage {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .bms-login-stage-bg {
+    min-height: 300px;
+    max-height: 360px;
+  }
+
+  .bms-fountain-flow {
+    display: none;
+  }
+}
   max-width: 440px;
 }
 
