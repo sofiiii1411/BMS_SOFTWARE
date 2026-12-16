@@ -1,5 +1,5 @@
 import React from 'react';
-import { ArrowRight, Layout } from 'lucide-react';
+import { ArrowRight, Layout, Zap } from 'lucide-react';
 
 export const HeroSection: React.FC = () => {
   const scrollToBuilding = () => {
@@ -13,8 +13,8 @@ export const HeroSection: React.FC = () => {
         <div className="vm-hero-grid">
           <div>
             <div className="vm-hero-badge">
-              <span className="vm-hero-dot" aria-hidden="true" />
-              <span>BMS SENTINELAI-X</span>
+              <Zap size={14} strokeWidth={2.2} />
+              <span>BMS SENTINELAI-X | SMART BUILDING MANAGEMENT</span>
             </div>
 
             <h1 className="vm-hero-title">

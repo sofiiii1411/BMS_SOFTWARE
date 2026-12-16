@@ -346,13 +346,15 @@
   display: inline-flex;
   align-items: center;
   gap: 8px;
-  padding: 2px 0 2px 12px;
-  border-left: 3px solid var(--vm-electric);
-  font-family: 'JetBrains Mono', monospace;
+  padding: 7px 16px;
+  border-radius: 999px;
+  background: #eaf4ff;
+  border: 1px solid #93d5ff;
+  font-family: 'Inter', sans-serif;
   font-size: 12px;
   font-weight: 700;
-  letter-spacing: 0.14em;
-  color: var(--vm-violet);
+  letter-spacing: 0.08em;
+  color: #0066ff;
   margin-bottom: 18px;
 }
 
