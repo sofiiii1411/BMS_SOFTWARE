@@ -395,18 +395,19 @@
 
 .vm-tagline-row {
   margin-top: 20px;
-  display: inline-flex;
+  display: flex;
   align-items: center;
   gap: 10px;
-  max-width: 100%;
+  width: 100%;
+  max-width: 560px;
 }
 
 .vm-tagline-bar {
-  width: 24px;
+  flex: 1;
+  min-width: 12px;
   height: 2.5px;
   border-radius: 999px;
   background: var(--vm-electric);
-  flex-shrink: 0;
 }
 
 .vm-hero-tagline {
