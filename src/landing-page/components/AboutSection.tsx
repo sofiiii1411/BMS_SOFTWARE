@@ -34,8 +34,8 @@ export const AboutSection: React.FC = () => {
 
           <div className="vm-about-frame">
             <img
-              src="/images/building-day.jpg"
-              alt="Architectural perspective of SENTINEL AI-X building and courtyard"
+              src="/images/about-building.jpg"
+              alt="Modern commercial smart building with glass facade and fountain"
             />
             <div className="vm-about-caption">
               <strong>Architectural Elevation</strong>

@@ -659,8 +659,8 @@
 
 .vm-about-frame img {
   width: 100%;
-  aspect-ratio: 16 / 10;
-  object-fit: cover;
+  height: auto;
+  object-fit: contain;
   border-radius: 14px;
   display: block;
 }
