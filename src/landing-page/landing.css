@@ -189,17 +189,20 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 24px;
+  gap: 16px;
 }
 
 .vm-nav-logo {
   text-decoration: none;
+  white-space: nowrap;
+  flex-shrink: 0;
 }
 
 .vm-nav-links {
   display: flex;
   align-items: center;
-  gap: 30px;
+  gap: 20px;
+  flex-shrink: 0;
 }
 
 .vm-nav-link {
@@ -213,6 +216,7 @@
   color: var(--vm-graphite);
   padding: 8px 2px;
   border-bottom: 2px solid transparent;
+  white-space: nowrap;
   transition: color 0.2s ease, border-color 0.2s ease;
 }
 
@@ -225,7 +229,13 @@
 .vm-nav-actions {
   display: flex;
   align-items: center;
-  gap: 12px;
+  gap: 10px;
+  flex-shrink: 0;
+  white-space: nowrap;
+}
+
+.vm-nav-actions .vm-btn {
+  white-space: nowrap;
 }
 
 .vm-nav-toggle {
