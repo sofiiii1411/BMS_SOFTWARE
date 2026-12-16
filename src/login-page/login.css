@@ -847,8 +847,7 @@
   left: 0;
   width: 70%;
   height: 100%;
-  object-fit: cover;
-  object-position: center center;
+  object-fit: fill;
   z-index: 0;
 }
 
