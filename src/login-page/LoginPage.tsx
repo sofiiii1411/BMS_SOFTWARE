@@ -184,7 +184,7 @@ export const LoginPage: React.FC = () => {
               <label htmlFor="bms-password" className="split-label">
                 Password
               </label>
-              <div className="bms-glass-input-wrap">
+              <div className="bms-glass-input-wrap" style={{ position: 'relative', display: 'flex', alignItems: 'center', width: '100%' }}>
                 <Lock size={16} className="bms-glass-input-icon" />
                 <input
                   id="bms-password"
@@ -194,6 +194,7 @@ export const LoginPage: React.FC = () => {
                   onChange={(e) => setPassword(e.target.value)}
                   placeholder=""
                   className="bms-glass-input"
+                  style={{ paddingRight: 40 }}
                   required
                 />
                 <button
@@ -201,6 +202,19 @@ export const LoginPage: React.FC = () => {
                   className="bms-glass-eye"
                   onClick={() => setShowPassword((prev) => !prev)}
                   aria-label={showPassword ? 'Hide password' : 'Show password'}
+                  style={{
+                    position: 'absolute',
+                    right: 12,
+                    top: '50%',
+                    transform: 'translateY(-50%)',
+                    background: 'transparent',
+                    border: 'none',
+                    padding: 4,
+                    color: '#64748b',
+                    display: 'inline-flex',
+                    alignItems: 'center',
+                    cursor: 'pointer',
+                  }}
                 >
                   {showPassword ? <EyeOff size={16} /> : <Eye size={16} />}
                 </button>
