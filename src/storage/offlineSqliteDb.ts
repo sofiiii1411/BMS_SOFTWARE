@@ -18,13 +18,62 @@ export interface OfflineAccessRequestRow {
   createdAt: string;
 }
 
+export interface RegistrationRequestRow {
+  id: string;
+  fullName: string;
+  personalEmail: string;
+  phone: string;
+  accountType: 'room_user' | 'floor_manager';
+  floor: number;
+  roomNumber: number | null;
+  approverEmail: string;
+  approvalToken: string;
+  tokenExpiresAt: string;
+  tokenUsed: boolean;
+  status: 'pending' | 'approved' | 'rejected';
+  password: string;
+  createdAt: string;
+}
+
+export interface AuditLogRow {
+  id: string;
+  action: string;
+  actor: string;
+  target: string;
+  details: string;
+  createdAt: string;
+}
+
 const DB_KEY = 'bms_sentinel_offline_sqlite_v2';
 const SESSION_KEY = 'bms_sentinel_offline_session_v1';
 
 interface OfflineDatabaseSchema {
   users: OfflineUserRow[];
   access_requests: OfflineAccessRequestRow[];
+  registration_requests: RegistrationRequestRow[];
+  audit_logs: AuditLogRow[];
 }
+
+function hashPin(roomNumber: number, pin: string): string {
+  const input = `bms-pin:${roomNumber}:${pin}`;
+  let h = 2166136261;
+  for (let i = 0; i < input.length; i++) {
+    h ^= input.charCodeAt(i);
+    h = Math.imul(h, 16777619);
+  }
+  return (h >>> 0).toString(16).padStart(8, '0');
+}
+
+const ROOM_PIN_HASHES: Record<number, string> = Object.fromEntries(
+  Array.from({ length: 5 }, (_, fIdx) => {
+    const floor = fIdx + 1;
+    return Array.from({ length: 10 }, (__, rIdx) => {
+      const room = floor * 100 + (rIdx + 1);
+      const defaultPin = String(room).padStart(4, '0');
+      return [room, hashPin(room, defaultPin)];
+    });
+  }).flat()
+);
 
 const SEED_USERS: OfflineUserRow[] = [
   // 50 Room Users (101-110, 201-210, 301-310, 401-410, 501-510)
@@ -145,6 +194,10 @@ function readDb(): OfflineDatabaseSchema {
         const schema: OfflineDatabaseSchema = {
           users,
           access_requests: Array.isArray(parsed.access_requests) ? parsed.access_requests : [],
+          registration_requests: Array.isArray(parsed.registration_requests)
+            ? parsed.registration_requests
+            : [],
+          audit_logs: Array.isArray(parsed.audit_logs) ? parsed.audit_logs : [],
         };
         if (migrated) writeDb(schema);
         return schema;
@@ -153,7 +206,12 @@ function readDb(): OfflineDatabaseSchema {
   } catch {
     // Fallback to seed data if storage is corrupted
   }
-  const initial: OfflineDatabaseSchema = { users: SEED_USERS, access_requests: [] };
+  const initial: OfflineDatabaseSchema = {
+    users: SEED_USERS,
+    access_requests: [],
+    registration_requests: [],
+    audit_logs: [],
+  };
   writeDb(initial);
   return initial;
 }
@@ -224,5 +282,143 @@ export const offlineSqliteDb = {
     db.access_requests.push(row);
     writeDb(db);
     return row;
+  },
+
+  registerCustomerWithPin(input: {
+    fullName: string;
+    personalEmail: string;
+    phone: string;
+    accountType: 'room_user' | 'floor_manager';
+    floor: number;
+    roomNumber: number | null;
+    roomPin: string;
+    password: string;
+  }): RegistrationRequestRow {
+    const db = readDb();
+    const normalizedEmail = input.personalEmail.trim().toLowerCase();
+    if (db.users.some((u) => u.email.toLowerCase() === normalizedEmail)) {
+      throw new Error('An account with this email already exists.');
+    }
+    if (
+      db.registration_requests.some(
+        (r) => r.personalEmail.toLowerCase() === normalizedEmail && r.status === 'pending'
+      )
+    ) {
+      throw new Error('A pending registration already exists for this email.');
+    }
+
+    if (input.accountType === 'room_user') {
+      if (!input.roomNumber) throw new Error('Please select a room.');
+      const expectedHash = ROOM_PIN_HASHES[input.roomNumber];
+      if (!expectedHash || hashPin(input.roomNumber, input.roomPin.trim()) !== expectedHash) {
+        throw new Error('Invalid Room PIN for the selected room.');
+      }
+    }
+
+    const approverEmail =
+      input.accountType === 'floor_manager'
+        ? 'adminsentinelai@gmail.com'
+        : `room${input.roomNumber}@sentinelai-x.com`;
+
+    const row: RegistrationRequestRow = {
+      id: `reg-${Date.now()}`,
+      fullName: input.fullName.trim(),
+      personalEmail: normalizedEmail,
+      phone: input.phone.trim(),
+      accountType: input.accountType,
+      floor: input.floor,
+      roomNumber: input.accountType === 'room_user' ? input.roomNumber : null,
+      approverEmail,
+      approvalToken: `${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 10)}`,
+      tokenExpiresAt: new Date(Date.now() + 24 * 60 * 60 * 1000).toISOString(),
+      tokenUsed: false,
+      status: 'pending',
+      password: input.password,
+      createdAt: new Date().toISOString(),
+    };
+    db.registration_requests.push(row);
+    db.audit_logs.push({
+      id: `aud-${Date.now()}`,
+      action: 'REGISTRATION_REQUESTED',
+      actor: normalizedEmail,
+      target: approverEmail,
+      details: `Pending ${input.accountType} request for Floor ${input.floor}${input.roomNumber ? ` Room ${input.roomNumber}` : ''}`,
+      createdAt: new Date().toISOString(),
+    });
+    writeDb(db);
+    return row;
+  },
+
+  approveRegistrationByToken(token: string): RegistrationRequestRow {
+    const db = readDb();
+    const req = db.registration_requests.find((r) => r.approvalToken === token);
+    if (!req) throw new Error('Invalid approval token.');
+    if (req.tokenUsed) throw new Error('Approval token has already been used.');
+    if (new Date(req.tokenExpiresAt).getTime() < Date.now()) {
+      throw new Error('Approval token has expired.');
+    }
+
+    req.status = 'approved';
+    req.tokenUsed = true;
+    db.users.push({
+      uid: `cust-${Date.now()}`,
+      email: req.personalEmail,
+      displayName: req.fullName,
+      role: req.accountType,
+      assignedFloor: req.floor,
+      assignedRoom: req.roomNumber,
+      active: true,
+      verifiedSource: 'firestore',
+      password: req.password,
+    });
+    db.audit_logs.push({
+      id: `aud-${Date.now()}`,
+      action: 'REGISTRATION_APPROVED',
+      actor: req.approverEmail,
+      target: req.personalEmail,
+      details: `Approved ${req.accountType} access`,
+      createdAt: new Date().toISOString(),
+    });
+    writeDb(db);
+    return req;
+  },
+
+  rejectRegistrationByToken(token: string): RegistrationRequestRow {
+    const db = readDb();
+    const req = db.registration_requests.find((r) => r.approvalToken === token);
+    if (!req) throw new Error('Invalid approval token.');
+    if (req.tokenUsed) throw new Error('Approval token has already been used.');
+    req.status = 'rejected';
+    req.tokenUsed = true;
+    db.audit_logs.push({
+      id: `aud-${Date.now()}`,
+      action: 'REGISTRATION_REJECTED',
+      actor: req.approverEmail,
+      target: req.personalEmail,
+      details: `Rejected ${req.accountType} access`,
+      createdAt: new Date().toISOString(),
+    });
+    writeDb(db);
+    return req;
+  },
+
+  revokeCustomerAccess(uid: string): void {
+    const db = readDb();
+    const user = db.users.find((u) => u.uid === uid);
+    if (!user) throw new Error('User not found.');
+    user.active = false;
+    db.audit_logs.push({
+      id: `aud-${Date.now()}`,
+      action: 'ACCESS_REVOKED',
+      actor: 'adminsentinelai@gmail.com',
+      target: user.email,
+      details: 'Customer access revoked',
+      createdAt: new Date().toISOString(),
+    });
+    writeDb(db);
+  },
+
+  getRegistrationRequests(): RegistrationRequestRow[] {
+    return readDb().registration_requests;
   },
 };

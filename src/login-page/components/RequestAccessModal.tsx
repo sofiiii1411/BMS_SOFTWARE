@@ -1,259 +1,328 @@
 import React, { useState } from 'react';
-import { CheckCircle2, ShieldPlus, X } from 'lucide-react';
-import { AccessRequestPayload, useAuth } from '../../auth/AuthContext';
+import { CheckCircle2, Lock, Mail, Phone, User, X } from 'lucide-react';
+import { offlineSqliteDb } from '../../storage/offlineSqliteDb';
 
 interface RequestAccessModalProps {
   open: boolean;
   onClose: () => void;
 }
 
-const DEPARTMENTS = [
-  'Executive & Administration',
-  'Operations & Facility Management',
-  'Security & Surveillance',
-  'Engineering & Maintenance',
-  'Front Desk & Reception',
-  'Tenant / Suite Occupant',
-];
-
 export const RequestAccessModal: React.FC<RequestAccessModalProps> = ({ open, onClose }) => {
-  const { submitAccessRequest } = useAuth();
   const [fullName, setFullName] = useState('');
-  const [employeeId, setEmployeeId] = useState('');
-  const [email, setEmail] = useState('');
-  const [department, setDepartment] = useState(DEPARTMENTS[5]);
-  const [requestedRole, setRequestedRole] =
-    useState<AccessRequestPayload['requestedRole']>('room_user');
-  const [floor, setFloor] = useState<string>('1');
-  const [roomNumber, setRoomNumber] = useState<string>('101');
-  const [reason, setReason] = useState('');
-  const [submitting, setSubmitting] = useState(false);
+  const [personalEmail, setPersonalEmail] = useState('');
+  const [phone, setPhone] = useState('');
+  const [accountType, setAccountType] = useState<'room_user' | 'floor_manager'>('room_user');
+  const [floor, setFloor] = useState<number>(1);
+  const [roomNumber, setRoomNumber] = useState<number>(101);
+  const [roomPin, setRoomPin] = useState('');
+  const [password, setPassword] = useState('');
+  const [confirmPassword, setConfirmPassword] = useState('');
   const [error, setError] = useState<string | null>(null);
-  const [submitted, setSubmitted] = useState(false);
+  const [submittedApprover, setSubmittedApprover] = useState<string | null>(null);
 
   if (!open) return null;
 
-  const selectedFloorNum = floor ? Number(floor) : null;
-  const availableRooms = selectedFloorNum
-    ? Array.from({ length: 10 }, (_, idx) => selectedFloorNum * 100 + idx + 1)
-    : [];
+  const roomsForFloor = Array.from({ length: 10 }, (_, i) => floor * 100 + (i + 1));
 
-  const handleFloorChange = (val: string) => {
-    setFloor(val);
-    if (val) {
-      const fNum = Number(val);
-      setRoomNumber(String(fNum * 100 + 1));
-    } else {
-      setRoomNumber('');
-    }
+  const handleFloorChange = (nextFloor: number) => {
+    setFloor(nextFloor);
+    setRoomNumber(nextFloor * 100 + 1);
   };
 
-  const handleSubmit = async (e: React.FormEvent) => {
+  const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
     setError(null);
 
-    if (fullName.trim().length < 2) {
-      setError('Please enter your full name.');
+    if (!fullName.trim() || !personalEmail.trim() || !phone.trim() || !password) {
+      setError('Please fill in all required fields.');
       return;
     }
-    if (employeeId.trim().length < 2) {
-      setError('Please enter a valid Employee ID.');
+    if (password.length < 8) {
+      setError('Password must be at least 8 characters.');
       return;
     }
-    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim())) {
-      setError('Please enter a valid corporate email address.');
-      return;
-    }
-    if (reason.trim().length < 10) {
-      setError('Please describe your reason for access (minimum 10 characters).');
+    if (password !== confirmPassword) {
+      setError('Passwords do not match.');
       return;
     }
 
-    setSubmitting(true);
     try {
-      await submitAccessRequest({
+      const req = offlineSqliteDb.registerCustomerWithPin({
         fullName,
-        employeeId,
-        email,
-        department,
-        requestedRole,
-        floor: floor ? Number(floor) : null,
-        roomNumber: requestedRole === 'room_user' && roomNumber ? Number(roomNumber) : null,
-        reason,
+        personalEmail,
+        phone,
+        accountType,
+        floor,
+        roomNumber: accountType === 'room_user' ? roomNumber : null,
+        roomPin,
+        password,
       });
-      setSubmitted(true);
+      setSubmittedApprover(req.approverEmail);
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'Unable to submit access request.');
-    } finally {
-      setSubmitting(false);
+      setError(err instanceof Error ? err.message : 'Registration failed.');
     }
+  };
+
+  const handleClose = () => {
+    setError(null);
+    setSubmittedApprover(null);
+    setRoomPin('');
+    setPassword('');
+    setConfirmPassword('');
+    onClose();
   };
 
   return (
     <div
-      className="bms-modal-backdrop"
       role="dialog"
       aria-modal="true"
-      aria-label="Request BMS Account Access"
+      aria-labelledby="reg-modal-title"
+      style={{
+        position: 'fixed',
+        inset: 0,
+        zIndex: 50,
+        display: 'flex',
+        alignItems: 'center',
+        justifyContent: 'center',
+        padding: 16,
+        background: 'rgba(15, 23, 42, 0.56)',
+        backdropFilter: 'blur(8px)',
+        WebkitBackdropFilter: 'blur(8px)',
+      }}
     >
-      <div className="bms-modal-card bms-modal-card-wide">
-        <div className="bms-modal-header">
-          <div className="bms-modal-title-group">
-            <span className="bms-modal-icon">
-              <ShieldPlus size={18} />
-            </span>
-            <div>
-              <h3>Request Account Access</h3>
-              <p>Submissions require Super Administrator approval before activation</p>
-            </div>
-          </div>
-          <button
-            type="button"
-            className="bms-modal-close"
-            aria-label="Close request access dialog"
-            onClick={onClose}
-          >
-            <X size={16} />
-          </button>
-        </div>
+      <div
+        style={{
+          position: 'relative',
+          width: '100%',
+          maxWidth: 480,
+          maxHeight: '92vh',
+          overflowY: 'auto',
+          padding: '28px 26px',
+          borderRadius: 22,
+          background: '#ffffff',
+          boxShadow: '0 28px 70px rgba(15, 23, 42, 0.35)',
+        }}
+      >
+        <button
+          type="button"
+          onClick={handleClose}
+          aria-label="Close"
+          style={{
+            position: 'absolute',
+            top: 16,
+            right: 16,
+            width: 32,
+            height: 32,
+            borderRadius: '50%',
+            border: 'none',
+            background: '#f1f5f9',
+            color: '#475569',
+            display: 'grid',
+            placeItems: 'center',
+            cursor: 'pointer',
+          }}
+        >
+          <X size={16} />
+        </button>
 
-        {submitted ? (
-          <div className="bms-modal-success">
-            <CheckCircle2 size={28} className="bms-icon-emerald" />
-            <h4>Access Request Submitted</h4>
-            <p>
-              Your request for <strong>{email.trim().toLowerCase()}</strong> has been queued with
-              status <strong>Pending</strong> for Super Administrator review. Privileged BMS roles
-              are never granted automatically.
+        <h2
+          id="reg-modal-title"
+          style={{
+            margin: '0 0 6px',
+            fontFamily: "'Cormorant Garamond', Georgia, serif",
+            fontSize: 26,
+            fontWeight: 800,
+            color: '#0f172a',
+          }}
+        >
+          New Registration
+        </h2>
+        <p style={{ margin: '0 0 18px', fontSize: 13, color: '#64748b' }}>
+          Register for room or floor access. Approval is routed to the authorized room or admin account.
+        </p>
+
+        {submittedApprover ? (
+          <div
+            style={{
+              textAlign: 'center',
+              padding: '18px 14px',
+              borderRadius: 14,
+              background: '#f0fdf4',
+              border: '1px solid #bbf7d0',
+              color: '#166534',
+              fontSize: 13.5,
+            }}
+          >
+            <CheckCircle2 size={26} style={{ margin: '0 auto 8px', display: 'block' }} />
+            <p style={{ margin: '0 0 8px', fontWeight: 700 }}>Registration Request Submitted</p>
+            <p style={{ margin: '0 0 14px' }}>
+              Pending approval from <strong>{submittedApprover}</strong>. Your account will be activated once approved.
             </p>
-            <button type="button" className="bms-btn bms-btn-primary" onClick={onClose}>
+            <button
+              type="button"
+              onClick={handleClose}
+              style={{
+                padding: '9px 22px',
+                borderRadius: 10,
+                border: 'none',
+                background: '#16a34a',
+                color: '#ffffff',
+                fontWeight: 600,
+                cursor: 'pointer',
+              }}
+            >
               Done
             </button>
           </div>
         ) : (
-          <form onSubmit={handleSubmit} className="bms-modal-form" noValidate>
+          <form onSubmit={handleSubmit} style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
             {error && (
-              <div className="bms-form-error" role="alert">
+              <div
+                role="alert"
+                style={{
+                  padding: '10px 14px',
+                  borderRadius: 10,
+                  background: '#fef2f2',
+                  color: '#ef4444',
+                  fontSize: 13,
+                  fontWeight: 500,
+                }}
+              >
                 {error}
               </div>
             )}
 
-            <div className="bms-form-two-col">
-              <label className="bms-field">
-                <span>Full Name</span>
-                <input
-                  type="text"
-                  required
-                  value={fullName}
-                  onChange={(e) => setFullName(e.target.value)}
-                  placeholder="Enter full name"
-                />
-              </label>
-              <label className="bms-field">
-                <span>Employee ID</span>
-                <input
-                  type="text"
-                  required
-                  value={employeeId}
-                  onChange={(e) => setEmployeeId(e.target.value)}
-                  placeholder="e.g. EMP-2048"
-                />
-              </label>
+            <div className="bms-glass-input-wrap">
+              <User size={15} className="bms-glass-input-icon" />
+              <input
+                type="text"
+                value={fullName}
+                onChange={(e) => setFullName(e.target.value)}
+                placeholder="Full Name"
+                className="bms-glass-input"
+                required
+              />
             </div>
 
-            <div className="bms-form-two-col">
-              <label className="bms-field">
-                <span>Email Address</span>
-                <input
-                  type="email"
-                  required
-                  value={email}
-                  onChange={(e) => setEmail(e.target.value)}
-                  placeholder="name@sentinelai-x.com"
-                />
-              </label>
-              <label className="bms-field">
-                <span>Department</span>
-                <select value={department} onChange={(e) => setDepartment(e.target.value)}>
-                  {DEPARTMENTS.map((dept) => (
-                    <option key={dept} value={dept}>
-                      {dept}
-                    </option>
-                  ))}
-                </select>
-              </label>
+            <div className="bms-glass-input-wrap">
+              <Mail size={15} className="bms-glass-input-icon" />
+              <input
+                type="email"
+                value={personalEmail}
+                onChange={(e) => setPersonalEmail(e.target.value)}
+                placeholder="Personal Email"
+                className="bms-glass-input"
+                required
+              />
             </div>
 
-            <div className="bms-form-three-col">
-              <label className="bms-field">
-                <span>Requested Role</span>
-                <select
-                  value={requestedRole}
-                  onChange={(e) =>
-                    setRequestedRole(e.target.value as AccessRequestPayload['requestedRole'])
-                  }
-                >
-                  <option value="room_user">Individual Room User</option>
-                  <option value="reception">Reception</option>
-                  <option value="floor_manager">Floor Manager (Approval Required)</option>
-                  <option value="maintenance">Maintenance (Approval Required)</option>
-                  <option value="security">Security (Approval Required)</option>
-                </select>
-              </label>
+            <div className="bms-glass-input-wrap">
+              <Phone size={15} className="bms-glass-input-icon" />
+              <input
+                type="tel"
+                value={phone}
+                onChange={(e) => setPhone(e.target.value)}
+                placeholder="Phone Number"
+                className="bms-glass-input"
+                required
+              />
+            </div>
 
-              <label className="bms-field">
-                <span>Floor</span>
-                <select value={floor} onChange={(e) => handleFloorChange(e.target.value)}>
-                  <option value="">Not Floor-Specific</option>
-                  {[1, 2, 3, 4, 5].map((f) => (
-                    <option key={f} value={f}>
-                      Floor {f}
-                    </option>
-                  ))}
-                </select>
-              </label>
+            <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 10 }}>
+              <select
+                value={accountType}
+                onChange={(e) => setAccountType(e.target.value as 'room_user' | 'floor_manager')}
+                className="bms-glass-input"
+                style={{ paddingLeft: 12 }}
+              >
+                <option value="room_user">Room Customer</option>
+                <option value="floor_manager">Floor Manager</option>
+              </select>
 
-              <label className="bms-field">
-                <span>Room Number</span>
+              <select
+                value={floor}
+                onChange={(e) => handleFloorChange(Number(e.target.value))}
+                className="bms-glass-input"
+                style={{ paddingLeft: 12 }}
+              >
+                {[1, 2, 3, 4, 5].map((f) => (
+                  <option key={f} value={f}>
+                    Floor {f}
+                  </option>
+                ))}
+              </select>
+            </div>
+
+            {accountType === 'room_user' && (
+              <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 10 }}>
                 <select
                   value={roomNumber}
-                  onChange={(e) => setRoomNumber(e.target.value)}
-                  disabled={requestedRole !== 'room_user' || !floor}
+                  onChange={(e) => setRoomNumber(Number(e.target.value))}
+                  className="bms-glass-input"
+                  style={{ paddingLeft: 12 }}
                 >
-                  <option value="">N/A</option>
-                  {availableRooms.map((rm) => (
-                    <option key={rm} value={rm}>
-                      Room {rm}
+                  {roomsForFloor.map((r) => (
+                    <option key={r} value={r}>
+                      Room {r}
                     </option>
                   ))}
                 </select>
-              </label>
-            </div>
 
-            <label className="bms-field">
-              <span>Reason for Access</span>
-              <textarea
-                rows={3}
+                <input
+                  type="password"
+                  inputMode="numeric"
+                  maxLength={4}
+                  value={roomPin}
+                  onChange={(e) => setRoomPin(e.target.value)}
+                  placeholder="Room PIN (4 digits)"
+                  className="bms-glass-input"
+                  style={{ paddingLeft: 12 }}
+                  required
+                />
+              </div>
+            )}
+
+            <div className="bms-glass-input-wrap">
+              <Lock size={15} className="bms-glass-input-icon" />
+              <input
+                type="password"
+                value={password}
+                onChange={(e) => setPassword(e.target.value)}
+                placeholder="Password (min 8 chars)"
+                className="bms-glass-input"
                 required
-                value={reason}
-                onChange={(e) => setReason(e.target.value)}
-                placeholder="State your operational role, suite assignment, and justification for BMS access..."
               />
-            </label>
-
-            <p className="bms-approval-note">
-              Note: Super Administrator and Building Manager accounts cannot be requested via public
-              forms and are provisioned exclusively by system administration.
-            </p>
-
-            <div className="bms-modal-actions">
-              <button type="button" className="bms-btn bms-btn-secondary" onClick={onClose}>
-                Cancel
-              </button>
-              <button type="submit" className="bms-btn bms-btn-primary" disabled={submitting}>
-                {submitting ? 'Submitting...' : 'Submit for Admin Approval'}
-              </button>
             </div>
+
+            <div className="bms-glass-input-wrap">
+              <Lock size={15} className="bms-glass-input-icon" />
+              <input
+                type="password"
+                value={confirmPassword}
+                onChange={(e) => setConfirmPassword(e.target.value)}
+                placeholder="Confirm Password"
+                className="bms-glass-input"
+                required
+              />
+            </div>
+
+            <button
+              type="submit"
+              style={{
+                marginTop: 4,
+                width: '100%',
+                height: 46,
+                borderRadius: 12,
+                border: 'none',
+                background: '#4346c8',
+                color: '#ffffff',
+                fontSize: 15,
+                fontWeight: 700,
+                cursor: 'pointer',
+              }}
+            >
+              Submit Registration
+            </button>
           </form>
         )}
       </div>
