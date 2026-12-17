@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { Link, useNavigate, useSearchParams } from 'react-router-dom';
-import { AlertCircle, ArrowLeft, Eye, EyeOff } from 'lucide-react';
+import { AlertCircle, ArrowLeft, Eye, EyeOff, Lock, Mail } from 'lucide-react';
 import { useAuth } from '../auth/AuthContext';
 import { getDashboardPathForUser } from '../auth/rbac';
 import { ForgotPasswordModal } from './components/ForgotPasswordModal';
@@ -15,6 +15,7 @@ export const LoginPage: React.FC = () => {
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [showPassword, setShowPassword] = useState(false);
+  const [rememberMe, setRememberMe] = useState(true);
   const [formError, setFormError] = useState<string | null>(null);
   const [submitting, setSubmitting] = useState(false);
 
@@ -46,7 +47,7 @@ export const LoginPage: React.FC = () => {
 
     setSubmitting(true);
     try {
-      const signedInUser = await signIn(trimmedEmail, password, true);
+      const signedInUser = await signIn(trimmedEmail, password, rememberMe);
       navigate(getDashboardPathForUser(signedInUser), { replace: true });
     } catch {
       // authError is surfaced from AuthContext
@@ -95,16 +96,49 @@ export const LoginPage: React.FC = () => {
       {/* Right Half: 50% Clean White #FFFFFF Login Form */}
       <main className="split-login-right">
         <div className="split-login-form-wrap">
-          <div className="split-login-brand">
+          <div style={{ textAlign: 'center', marginBottom: 20 }}>
             <img
               src="/images/logo.png"
-              alt="BMS SENTINELAI-X Logo"
-              className="split-login-logo"
+              alt="SENTINEL AI-X Logo"
+              style={{ width: 64, height: 64, objectFit: 'contain', display: 'block', margin: '0 auto 10px' }}
             />
-            <span className="split-login-brand-name">BMS SENTINELAI-X</span>
+            <div
+              style={{
+                background: 'linear-gradient(90deg, #0072ff 0%, #2563eb 50%, #7c3aed 100%)',
+                WebkitBackgroundClip: 'text',
+                backgroundClip: 'text',
+                color: 'transparent',
+                fontSize: 13,
+                fontWeight: 800,
+                letterSpacing: '0.28em',
+                textTransform: 'uppercase',
+              }}
+            >
+              SENTINEL AI-X
+            </div>
+            <div
+              aria-hidden="true"
+              style={{
+                width: 48,
+                height: 3,
+                borderRadius: 999,
+                background: 'linear-gradient(90deg, #ec4899 0%, #8b5cf6 50%, #0ea5e9 100%)',
+                margin: '10px auto 12px',
+              }}
+            />
+            <h1
+              style={{
+                margin: 0,
+                fontFamily: "'Cormorant Garamond', Georgia, serif",
+                fontSize: 32,
+                fontWeight: 800,
+                color: '#0f172a',
+                letterSpacing: '0.04em',
+              }}
+            >
+              SIGN IN
+            </h1>
           </div>
-
-          <h1 className="split-login-heading">Login your account</h1>
 
           {displayError && (
             <div className="bms-glass-error" role="alert" style={{ marginBottom: 16 }}>
@@ -116,62 +150,89 @@ export const LoginPage: React.FC = () => {
           <form onSubmit={handleSubmit} className="split-login-form" noValidate>
             <div className="split-field">
               <label htmlFor="bms-email" className="split-label">
-                Email
+                Email Address
               </label>
-              <input
-                id="bms-email"
-                type="email"
-                autoComplete="email"
-                value={email}
-                onChange={(e) => setEmail(e.target.value)}
-                placeholder="admin@smartbuilding.com"
-                className="split-input"
-                required
-              />
+              <div className="bms-glass-input-wrap">
+                <Mail size={16} className="bms-glass-input-icon" />
+                <input
+                  id="bms-email"
+                  type="email"
+                  autoComplete="email"
+                  value={email}
+                  onChange={(e) => setEmail(e.target.value)}
+                  placeholder=""
+                  className="bms-glass-input"
+                  required
+                />
+              </div>
             </div>
 
             <div className="split-field">
               <label htmlFor="bms-password" className="split-label">
                 Password
               </label>
-              <div className="split-password-wrap">
+              <div className="bms-glass-input-wrap">
+                <Lock size={16} className="bms-glass-input-icon" />
                 <input
                   id="bms-password"
                   type={showPassword ? 'text' : 'password'}
                   autoComplete="current-password"
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
-                  placeholder="••••••••"
-                  className="split-input"
+                  placeholder=""
+                  className="bms-glass-input"
                   required
                 />
                 <button
                   type="button"
-                  className="split-eye-btn"
+                  className="bms-glass-eye"
                   onClick={() => setShowPassword((prev) => !prev)}
                   aria-label={showPassword ? 'Hide password' : 'Show password'}
                 >
-                  {showPassword ? <EyeOff size={17} /> : <Eye size={17} />}
+                  {showPassword ? <EyeOff size={16} /> : <Eye size={16} />}
                 </button>
               </div>
             </div>
 
-            <div className="split-forgot-row">
+            <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', fontSize: 13 }}>
+              <label style={{ display: 'inline-flex', alignItems: 'center', gap: 8, color: '#334155', cursor: 'pointer' }}>
+                <input
+                  type="checkbox"
+                  checked={rememberMe}
+                  onChange={(e) => setRememberMe(e.target.checked)}
+                  style={{ accentColor: '#1d63eb', width: 15, height: 15 }}
+                />
+                <span>Remember me</span>
+              </label>
               <button
                 type="button"
                 className="split-forgot-link"
                 onClick={() => setForgotOpen(true)}
               >
-                Forgot password?
+                Forgot Password?
               </button>
             </div>
 
             <button
               type="submit"
-              className="split-submit-btn"
               disabled={submitting}
+              style={{
+                marginTop: 6,
+                width: '100%',
+                height: 48,
+                borderRadius: 12,
+                border: 'none',
+                background: '#1d63eb',
+                color: '#ffffff',
+                fontFamily: "'Cormorant Garamond', Georgia, serif",
+                fontSize: 19,
+                fontWeight: 700,
+                letterSpacing: '0.08em',
+                cursor: 'pointer',
+                boxShadow: '0 10px 24px rgba(29, 99, 235, 0.28)',
+              }}
             >
-              {submitting ? 'Signing In...' : 'Login'}
+              {submitting ? 'SIGNING IN...' : 'LOGIN'}
             </button>
           </form>
 
