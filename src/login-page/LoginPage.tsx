@@ -235,7 +235,7 @@ export const LoginPage: React.FC = () => {
                 textTransform: 'uppercase',
               }}
             >
-              SENTINEL AI-X
+              SENTINEL AI<span className="rs-hyphen">-</span>X
             </div>
             <div
               aria-hidden="true"
