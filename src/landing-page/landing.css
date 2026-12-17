@@ -536,7 +536,7 @@
   border: 3px solid transparent;
   background:
     linear-gradient(#ffffff, #ffffff) padding-box,
-    linear-gradient(135deg, #071426, #0b1f3a, #174c7e, #2676b9, #087bff, #071426) border-box;
+    linear-gradient(135deg, #00cfe8, #087bff, #2563eb, #38bdf8, #00cfe8) border-box;
   background-size: 100% 100%, 300% 300%;
   animation: vmBorderFlow 5s ease infinite;
   box-shadow:
