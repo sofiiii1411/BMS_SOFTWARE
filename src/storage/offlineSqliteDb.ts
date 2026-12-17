@@ -60,9 +60,55 @@ export interface RegistrationRequestRow {
   password: string;
   createdAt: string;
   requested_duration_days?: number;
+  requested_duration_hours?: number;
+  requested_duration_label?: string;
   requested_expiry_time_24h?: string;
   requested_expires_at?: string;
   deletion_retention_days?: number | null;
+  bhk?: BhkCategory | null;
+  paymentRequired?: boolean;
+  paymentId?: string | null;
+}
+
+export type BhkCategory = '1 BHK' | '2 BHK';
+
+export type PaymentStatus = 'pending' | 'successful' | 'failed' | 'cancelled';
+
+export interface RoomConfigRow {
+  roomNumber: number;
+  floor: number;
+  bhk: BhkCategory;
+  paymentEligible: boolean;
+}
+
+export interface PricingTierRow {
+  id: string;
+  label: string;
+  hours: number;
+  price1Bhk: number;
+  price2Bhk: number;
+  enabled: boolean;
+}
+
+export interface PaymentRecordRow {
+  id: string;
+  registrationId: string;
+  customerName: string;
+  customerEmail: string;
+  customerPhone: string;
+  floor: number;
+  roomNumber: number;
+  bhk: BhkCategory;
+  durationLabel: string;
+  hours: number;
+  amountInr: number;
+  upiNumber: string;
+  status: PaymentStatus;
+  referenceId: string;
+  receiptNumber?: string | null;
+  verifiedBy?: string | null;
+  verifiedAt?: string | null;
+  createdAt: string;
 }
 
 export interface NotificationLogRow {
@@ -92,6 +138,10 @@ interface OfflineDatabaseSchema {
   registration_requests: RegistrationRequestRow[];
   audit_logs: AuditLogRow[];
   notification_logs?: NotificationLogRow[];
+  room_configs?: RoomConfigRow[];
+  pricing_tiers?: PricingTierRow[];
+  custom_pricing_rule?: { perHour1Bhk: number; perHour2Bhk: number };
+  payment_records?: PaymentRecordRow[];
 }
 
 function hashPin(roomNumber: number, pin: string): string {
@@ -433,6 +483,12 @@ export const offlineSqliteDb = {
     const nowMs = options?.nowMs ?? Date.now();
     if (new Date(req.tokenExpiresAt).getTime() < nowMs) {
       throw new Error('Approval token has expired.');
+    }
+    if (req.paymentRequired && req.paymentId) {
+      const payment = (db.payment_records ?? []).find((p) => p.id === req.paymentId);
+      if (!payment || payment.status !== 'successful') {
+        throw new Error('Cannot approve: required QR payment is not yet verified.');
+      }
     }
 
     const approvedDurationDays =
@@ -781,5 +837,245 @@ export const offlineSqliteDb = {
       createdAt: nowIso,
     });
     writeDb(db);
+  },
+
+  getRoomConfigs(): RoomConfigRow[] {
+    const db = readDb();
+    if (!db.room_configs || db.room_configs.length === 0) {
+      const configs: RoomConfigRow[] = [];
+      for (let f = 1; f <= 5; f++) {
+        for (let r = 1; r <= 10; r++) {
+          const roomNumber = f * 100 + r;
+          configs.push({
+            roomNumber,
+            floor: f,
+            bhk: r <= 5 ? '1 BHK' : '2 BHK',
+            paymentEligible: false,
+          });
+        }
+      }
+      db.room_configs = configs;
+      writeDb(db);
+    }
+    return db.room_configs;
+  },
+
+  getRoomConfig(roomNumber: number): RoomConfigRow {
+    const found = this.getRoomConfigs().find((c) => c.roomNumber === roomNumber);
+    if (!found) throw new Error(`Room ${roomNumber} configuration not found.`);
+    return found;
+  },
+
+  updateRoomConfig(
+    roomNumber: number,
+    patch: Partial<Pick<RoomConfigRow, 'bhk' | 'paymentEligible'>>,
+    actorEmail = 'adminsentinelai@gmail.com'
+  ): RoomConfigRow {
+    const configs = this.getRoomConfigs();
+    const db = readDb();
+    db.room_configs = configs;
+    const idx = db.room_configs.findIndex((c) => c.roomNumber === roomNumber);
+    if (idx === -1) throw new Error(`Room ${roomNumber} not found.`);
+    db.room_configs[idx] = { ...db.room_configs[idx], ...patch };
+    db.audit_logs.push({
+      id: `aud-${Date.now()}`,
+      action: 'ROOM_CONFIG_UPDATED',
+      actor: actorEmail,
+      target: `Room ${roomNumber}`,
+      details: `Updated room config: ${JSON.stringify(patch)}`,
+      createdAt: new Date().toISOString(),
+    });
+    writeDb(db);
+    return db.room_configs[idx];
+  },
+
+  getPricingTiers(): PricingTierRow[] {
+    const db = readDb();
+    if (!db.pricing_tiers || db.pricing_tiers.length === 0) {
+      db.pricing_tiers = [
+        { id: '1h', label: '1 Hour', hours: 1, price1Bhk: 300, price2Bhk: 450, enabled: true },
+        { id: '2h', label: '2 Hours', hours: 2, price1Bhk: 500, price2Bhk: 750, enabled: true },
+        { id: '3h', label: '3 Hours', hours: 3, price1Bhk: 700, price2Bhk: 1050, enabled: true },
+        { id: '6h', label: '6 Hours', hours: 6, price1Bhk: 1000, price2Bhk: 1500, enabled: true },
+        { id: '12h', label: '12 Hours', hours: 12, price1Bhk: 1500, price2Bhk: 2200, enabled: true },
+        { id: '1d', label: '1 Day', hours: 24, price1Bhk: 2000, price2Bhk: 2800, enabled: true },
+        { id: '2d', label: '2 Days', hours: 48, price1Bhk: 3000, price2Bhk: 4200, enabled: true },
+        { id: '3d', label: '3 Days', hours: 72, price1Bhk: 3800, price2Bhk: 5300, enabled: true },
+        { id: '5d', label: '5 Days', hours: 120, price1Bhk: 5000, price2Bhk: 7000, enabled: true },
+        { id: '7d', label: '7 Days', hours: 168, price1Bhk: 6000, price2Bhk: 8400, enabled: true },
+        { id: '10d', label: '10 Days', hours: 240, price1Bhk: 7500, price2Bhk: 10500, enabled: true },
+        { id: '15d', label: '15 Days', hours: 360, price1Bhk: 9500, price2Bhk: 13300, enabled: true },
+        { id: '30d', label: '30 Days', hours: 720, price1Bhk: 15000, price2Bhk: 21000, enabled: true },
+      ];
+      writeDb(db);
+    }
+    return db.pricing_tiers;
+  },
+
+  updatePricingTier(
+    id: string,
+    patch: Partial<Pick<PricingTierRow, 'price1Bhk' | 'price2Bhk' | 'enabled'>>,
+    actorEmail = 'adminsentinelai@gmail.com'
+  ): PricingTierRow {
+    const tiers = this.getPricingTiers();
+    const db = readDb();
+    db.pricing_tiers = tiers;
+    const idx = db.pricing_tiers.findIndex((t) => t.id === id);
+    if (idx === -1) throw new Error('Pricing tier not found.');
+    db.pricing_tiers[idx] = { ...db.pricing_tiers[idx], ...patch };
+    db.audit_logs.push({
+      id: `aud-${Date.now()}`,
+      action: 'PRICING_UPDATED',
+      actor: actorEmail,
+      target: db.pricing_tiers[idx].label,
+      details: `Updated pricing: ${JSON.stringify(patch)}`,
+      createdAt: new Date().toISOString(),
+    });
+    writeDb(db);
+    return db.pricing_tiers[idx];
+  },
+
+  getCustomPricingRule(): { perHour1Bhk: number; perHour2Bhk: number } {
+    const db = readDb();
+    return db.custom_pricing_rule ?? { perHour1Bhk: 250, perHour2Bhk: 350 };
+  },
+
+  updateCustomPricingRule(
+    rule: { perHour1Bhk: number; perHour2Bhk: number },
+    actorEmail = 'adminsentinelai@gmail.com'
+  ): void {
+    const db = readDb();
+    db.custom_pricing_rule = rule;
+    db.audit_logs.push({
+      id: `aud-${Date.now()}`,
+      action: 'CUSTOM_PRICING_UPDATED',
+      actor: actorEmail,
+      target: 'Custom Duration Rule',
+      details: `1 BHK: ₹${rule.perHour1Bhk}/hr, 2 BHK: ₹${rule.perHour2Bhk}/hr`,
+      createdAt: new Date().toISOString(),
+    });
+    writeDb(db);
+  },
+
+  calculateRoomPrice(
+    roomNumber: number,
+    durationId: string,
+    customHours?: number
+  ): { bhk: BhkCategory; paymentEligible: boolean; label: string; hours: number; amountInr: number } {
+    const room = this.getRoomConfig(roomNumber);
+    if (durationId === 'custom') {
+      const hours = Math.max(1, Math.floor(customHours || 24));
+      const rule = this.getCustomPricingRule();
+      const rate = room.bhk === '1 BHK' ? rule.perHour1Bhk : rule.perHour2Bhk;
+      return {
+        bhk: room.bhk,
+        paymentEligible: room.paymentEligible,
+        label: `${hours} Hours (Custom)`,
+        hours,
+        amountInr: hours * rate,
+      };
+    }
+    const tier = this.getPricingTiers().find((t) => t.id === durationId && t.enabled);
+    if (!tier) throw new Error('Selected duration is not available.');
+    return {
+      bhk: room.bhk,
+      paymentEligible: room.paymentEligible,
+      label: tier.label,
+      hours: tier.hours,
+      amountInr: room.bhk === '1 BHK' ? tier.price1Bhk : tier.price2Bhk,
+    };
+  },
+
+  createPaymentRequest(input: {
+    registrationId: string;
+    customerName: string;
+    customerEmail: string;
+    customerPhone: string;
+    floor: number;
+    roomNumber: number;
+    durationId: string;
+    customHours?: number;
+  }): PaymentRecordRow {
+    const calc = this.calculateRoomPrice(input.roomNumber, input.durationId, input.customHours);
+    if (!calc.paymentEligible) {
+      throw new Error(`Room ${input.roomNumber} is not enabled for QR payment.`);
+    }
+    const db = readDb();
+    if (!db.payment_records) db.payment_records = [];
+    const existing = db.payment_records.find(
+      (p) => p.registrationId === input.registrationId && p.status === 'pending'
+    );
+    if (existing) return existing;
+
+    const record: PaymentRecordRow = {
+      id: `pay-${Date.now()}`,
+      registrationId: input.registrationId,
+      customerName: input.customerName,
+      customerEmail: input.customerEmail,
+      customerPhone: input.customerPhone,
+      floor: input.floor,
+      roomNumber: input.roomNumber,
+      bhk: calc.bhk,
+      durationLabel: calc.label,
+      hours: calc.hours,
+      amountInr: calc.amountInr,
+      upiNumber: '+91 9342858152',
+      status: 'pending',
+      referenceId: `BMSPAY-${Date.now().toString(36).toUpperCase()}`,
+      receiptNumber: null,
+      verifiedBy: null,
+      verifiedAt: null,
+      createdAt: new Date().toISOString(),
+    };
+    db.payment_records.push(record);
+    const regIdx = db.registration_requests.findIndex((r) => r.id === input.registrationId);
+    if (regIdx !== -1) {
+      db.registration_requests[regIdx].paymentRequired = true;
+      db.registration_requests[regIdx].paymentId = record.id;
+      db.registration_requests[regIdx].bhk = calc.bhk;
+    }
+    db.audit_logs.push({
+      id: `aud-${Date.now()}`,
+      action: 'PAYMENT_INITIATED',
+      actor: input.customerEmail,
+      target: record.referenceId,
+      details: `Pending ₹${calc.amountInr} (${calc.bhk}, ${calc.label}) for Room ${input.roomNumber}`,
+      createdAt: new Date().toISOString(),
+    });
+    writeDb(db);
+    return record;
+  },
+
+  getPaymentRecords(): PaymentRecordRow[] {
+    return readDb().payment_records ?? [];
+  },
+
+  verifyPayment(
+    paymentId: string,
+    status: Exclude<PaymentStatus, 'pending'>,
+    actorEmail = 'adminsentinelai@gmail.com'
+  ): PaymentRecordRow {
+    const db = readDb();
+    if (!db.payment_records) db.payment_records = [];
+    const idx = db.payment_records.findIndex((p) => p.id === paymentId);
+    if (idx === -1) throw new Error('Payment record not found.');
+    const nowIso = new Date().toISOString();
+    db.payment_records[idx] = {
+      ...db.payment_records[idx],
+      status,
+      verifiedBy: actorEmail,
+      verifiedAt: nowIso,
+      receiptNumber: status === 'successful' ? `RCPT-${Date.now().toString(36).toUpperCase()}` : null,
+    };
+    db.audit_logs.push({
+      id: `aud-${Date.now()}`,
+      action: `PAYMENT_${status.toUpperCase()}`,
+      actor: actorEmail,
+      target: db.payment_records[idx].referenceId,
+      details: `Payment marked ${status} for ${db.payment_records[idx].customerEmail} (₹${db.payment_records[idx].amountInr})`,
+      createdAt: nowIso,
+    });
+    writeDb(db);
+    return db.payment_records[idx];
   },
 };

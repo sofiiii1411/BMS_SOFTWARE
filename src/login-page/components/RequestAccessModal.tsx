@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import { CheckCircle2, Lock, Mail, Phone, User, X } from 'lucide-react';
-import { offlineSqliteDb } from '../../storage/offlineSqliteDb';
-import { computeExpiryUtcIso, formatISTDate, formatISTTime } from '../../utils/istTime';
+import { offlineSqliteDb, PaymentRecordRow } from '../../storage/offlineSqliteDb';
+import { computeExpiryUtcIso, formatIST, formatISTDate, formatISTTime } from '../../utils/istTime';
 
 interface RequestAccessModalProps {
   open: boolean;
@@ -18,12 +18,14 @@ export const RequestAccessModal: React.FC<RequestAccessModalProps> = ({ open, on
   const [roomPin, setRoomPin] = useState('');
   const [password, setPassword] = useState('');
   const [confirmPassword, setConfirmPassword] = useState('');
-  const [durationPreset, setDurationPreset] = useState<string>('30');
-  const [customDays, setCustomDays] = useState<string>('10');
+  const [durationPreset, setDurationPreset] = useState<string>('30d');
+  const [customHours, setCustomHours] = useState<string>('24');
   const [expiryTime24h, setExpiryTime24h] = useState<string>('23:59');
   const [retentionOption, setRetentionOption] = useState<string>('30');
   const [error, setError] = useState<string | null>(null);
   const [submittedApprover, setSubmittedApprover] = useState<string | null>(null);
+  const [paymentRecord, setPaymentRecord] = useState<PaymentRecordRow | null>(null);
+  const [saveStatus, setSaveStatus] = useState<string | null>(null);
 
   if (!open) return null;
 
@@ -51,10 +53,13 @@ export const RequestAccessModal: React.FC<RequestAccessModalProps> = ({ open, on
       return;
     }
 
-    const effectiveDays =
+    const pricingTiers = offlineSqliteDb.getPricingTiers().filter((t) => t.enabled);
+    const selectedTier = pricingTiers.find((t) => t.id === durationPreset);
+    const effectiveHours =
       durationPreset === 'custom'
-        ? Math.max(1, Math.floor(Number(customDays) || 1))
-        : Number(durationPreset);
+        ? Math.max(1, Math.floor(Number(customHours) || 1))
+        : (selectedTier?.hours ?? 720);
+    const effectiveDays = Math.max(1, Math.ceil(effectiveHours / 24));
     const deletionRetentionDays =
       retentionOption === 'keep' ? null : Number(retentionOption);
 
@@ -72,15 +77,64 @@ export const RequestAccessModal: React.FC<RequestAccessModalProps> = ({ open, on
         expiryTime24h,
         deletionRetentionDays,
       });
+
+      if (accountType === 'room_user') {
+        const roomCfg = offlineSqliteDb.getRoomConfig(roomNumber);
+        if (roomCfg.paymentEligible) {
+          const pay = offlineSqliteDb.createPaymentRequest({
+            registrationId: req.id,
+            customerName: req.fullName,
+            customerEmail: req.personalEmail,
+            customerPhone: req.phone,
+            floor,
+            roomNumber,
+            durationId: durationPreset,
+            customHours: effectiveHours,
+          });
+          setPaymentRecord(pay);
+        }
+      }
       setSubmittedApprover(req.approverEmail);
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Registration failed.');
     }
   };
 
+  const handleSaveQrToGallery = async () => {
+    setSaveStatus(null);
+    try {
+      const res = await fetch('/images/qr-code.png');
+      if (!res.ok) throw new Error('QR image could not be loaded.');
+      const blob = await res.blob();
+      const file = new File([blob], 'BMS-SENTINELAI-X-Payment-QR.png', { type: 'image/png' });
+      if (navigator.canShare && navigator.canShare({ files: [file] })) {
+        await navigator.share({
+          files: [file],
+          title: 'BMS SENTINELAI-X Payment QR',
+          text: 'Scan to pay via UPI (+91 9342858152)',
+        });
+        setSaveStatus('QR code shared/saved successfully.');
+        return;
+      }
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = 'BMS-SENTINELAI-X-Payment-QR.png';
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      URL.revokeObjectURL(url);
+      setSaveStatus('QR code downloaded as BMS-SENTINELAI-X-Payment-QR.png.');
+    } catch (err) {
+      setSaveStatus(err instanceof Error ? err.message : 'Failed to save QR code.');
+    }
+  };
+
   const handleClose = () => {
     setError(null);
     setSubmittedApprover(null);
+    setPaymentRecord(null);
+    setSaveStatus(null);
     setRoomPin('');
     setPassword('');
     setConfirmPassword('');
@@ -157,37 +211,97 @@ export const RequestAccessModal: React.FC<RequestAccessModalProps> = ({ open, on
         </p>
 
         {submittedApprover ? (
-          <div
-            style={{
-              textAlign: 'center',
-              padding: '18px 14px',
-              borderRadius: 14,
-              background: '#f0fdf4',
-              border: '1px solid #bbf7d0',
-              color: '#166534',
-              fontSize: 13.5,
-            }}
-          >
-            <CheckCircle2 size={26} style={{ margin: '0 auto 8px', display: 'block' }} />
-            <p style={{ margin: '0 0 8px', fontWeight: 700 }}>Registration Request Submitted</p>
-            <p style={{ margin: '0 0 14px' }}>
-              Pending approval from <strong>{submittedApprover}</strong>. Your account will be activated once approved.
-            </p>
-            <button
-              type="button"
-              onClick={handleClose}
+          <div style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
+            {paymentRecord && (
+              <div style={{ padding: 14, borderRadius: 14, background: '#f8fafc', border: '1px solid #cbd5e1', color: '#0f172a', fontSize: 12.5, textAlign: 'left' }}>
+                <div style={{ fontWeight: 800, fontSize: 14, marginBottom: 8, textAlign: 'center' }}>
+                  Payment Summary
+                </div>
+                <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '4px 10px', marginBottom: 10 }}>
+                  <div><strong>Customer:</strong> {paymentRecord.customerName}</div>
+                  <div><strong>Mobile:</strong> {paymentRecord.customerPhone}</div>
+                  <div><strong>Floor / Room:</strong> Floor {paymentRecord.floor} · {paymentRecord.roomNumber}</div>
+                  <div><strong>Category:</strong> {paymentRecord.bhk}</div>
+                  <div><strong>Duration:</strong> {paymentRecord.durationLabel}</div>
+                  <div><strong>Ref:</strong> {paymentRecord.referenceId}</div>
+                </div>
+                <div style={{ padding: '8px 10px', borderRadius: 8, background: '#eff6ff', border: '1px solid #bfdbfe', textAlign: 'center', marginBottom: 10 }}>
+                  <div style={{ fontSize: 15, fontWeight: 800, color: '#1d4ed8' }}>
+                    Total Amount: ₹{paymentRecord.amountInr.toLocaleString('en-IN')}
+                  </div>
+                  <div style={{ fontSize: 12, fontWeight: 700, color: '#0f172a', marginTop: 2 }}>
+                    UPI Payment Number: {paymentRecord.upiNumber}
+                  </div>
+                </div>
+                <div style={{ textAlign: 'center' }}>
+                  <img
+                    src="/images/qr-code.png"
+                    alt="BMS SENTINELAI-X Payment QR Code"
+                    style={{ width: 200, height: 200, objectFit: 'contain', display: 'block', margin: '0 auto 8px', borderRadius: 8, border: '1px solid #e2e8f0', background: '#ffffff' }}
+                  />
+                  <p style={{ margin: '0 0 6px', fontSize: 11.5, color: '#334155' }}>
+                    Scan the QR code using Google Pay, PhonePe, Paytm or any supported UPI application and complete your payment.
+                  </p>
+                  <p style={{ margin: '0 0 10px', fontSize: 11, color: '#64748b' }}>
+                    Static Merchant QR: please enter <strong>₹{paymentRecord.amountInr.toLocaleString('en-IN')}</strong> manually if prompted. Payment status remains <strong>PENDING</strong> until verified by an administrator.
+                  </p>
+                  <button
+                    type="button"
+                    onClick={handleSaveQrToGallery}
+                    style={{
+                      padding: '8px 16px',
+                      borderRadius: 8,
+                      border: '1px solid #0284c7',
+                      background: '#0284c7',
+                      color: '#ffffff',
+                      fontWeight: 600,
+                      fontSize: 12.5,
+                      cursor: 'pointer',
+                    }}
+                  >
+                    Save to Gallery
+                  </button>
+                  {saveStatus && (
+                    <div style={{ marginTop: 6, fontSize: 11.5, color: '#0f172a', fontWeight: 500 }}>
+                      {saveStatus}
+                    </div>
+                  )}
+                </div>
+              </div>
+            )}
+
+            <div
               style={{
-                padding: '9px 22px',
-                borderRadius: 10,
-                border: 'none',
-                background: '#16a34a',
-                color: '#ffffff',
-                fontWeight: 600,
-                cursor: 'pointer',
+                textAlign: 'center',
+                padding: '18px 14px',
+                borderRadius: 14,
+                background: '#f0fdf4',
+                border: '1px solid #bbf7d0',
+                color: '#166534',
+                fontSize: 13.5,
               }}
             >
-              Done
-            </button>
+              <CheckCircle2 size={26} style={{ margin: '0 auto 8px', display: 'block' }} />
+              <p style={{ margin: '0 0 8px', fontWeight: 700 }}>Registration Request Submitted</p>
+              <p style={{ margin: '0 0 14px' }}>
+                Pending approval from <strong>{submittedApprover}</strong>{paymentRecord ? ' and payment verification' : ''}. Your account will be activated once approved.
+              </p>
+              <button
+                type="button"
+                onClick={handleClose}
+                style={{
+                  padding: '9px 22px',
+                  borderRadius: 10,
+                  border: 'none',
+                  background: '#16a34a',
+                  color: '#ffffff',
+                  fontWeight: 600,
+                  cursor: 'pointer',
+                }}
+              >
+                Done
+              </button>
+            </div>
           </div>
         ) : (
           <form onSubmit={handleSubmit} style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
@@ -332,23 +446,21 @@ export const RequestAccessModal: React.FC<RequestAccessModalProps> = ({ open, on
                   className="bms-glass-input"
                   style={{ paddingLeft: 10 }}
                 >
-                  <option value="1">1 Day</option>
-                  <option value="3">3 Days</option>
-                  <option value="7">7 Days</option>
-                  <option value="15">15 Days</option>
-                  <option value="30">30 Days</option>
-                  <option value="60">60 Days</option>
-                  <option value="90">90 Days</option>
-                  <option value="custom">Custom Duration</option>
+                  {offlineSqliteDb.getPricingTiers().filter((t) => t.enabled).map((tier) => (
+                    <option key={tier.id} value={tier.id}>
+                      {tier.label}
+                    </option>
+                  ))}
+                  <option value="custom">Custom Duration (Hours)</option>
                 </select>
                 {durationPreset === 'custom' && (
                   <input
                     type="number"
                     min={1}
-                    max={365}
-                    value={customDays}
-                    onChange={(e) => setCustomDays(e.target.value)}
-                    placeholder="Days"
+                    max={8760}
+                    value={customHours}
+                    onChange={(e) => setCustomHours(e.target.value)}
+                    placeholder="Hours"
                     className="bms-glass-input"
                     style={{ paddingLeft: 10 }}
                   />
@@ -386,14 +498,23 @@ export const RequestAccessModal: React.FC<RequestAccessModalProps> = ({ open, on
               </div>
 
               {(() => {
-                const days = durationPreset === 'custom' ? Math.max(1, Math.floor(Number(customDays) || 1)) : Number(durationPreset);
+                const tiers = offlineSqliteDb.getPricingTiers().filter((t) => t.enabled);
+                const tier = tiers.find((t) => t.id === durationPreset);
+                const hours = durationPreset === 'custom' ? Math.max(1, Math.floor(Number(customHours) || 1)) : (tier?.hours ?? 720);
+                const days = Math.max(1, Math.ceil(hours / 24));
                 const nowMs = Date.now();
                 const previewIso = computeExpiryUtcIso(nowMs, days, expiryTime24h);
+                const roomCalc = accountType === 'room_user' ? offlineSqliteDb.calculateRoomPrice(roomNumber, durationPreset, hours) : null;
                 return (
                   <div style={{ fontSize: 11.5, color: '#1e293b', background: '#eff6ff', padding: '8px 10px', borderRadius: 8, border: '1px solid #bfdbfe', lineHeight: 1.5 }}>
-                    <div><strong>Customer:</strong> {fullName.trim() || '—'} · <strong>Room:</strong> {accountType === 'room_user' ? roomNumber : `Floor ${floor} Manager`}</div>
-                    <div><strong>Access Duration:</strong> {days} Day{days > 1 ? 's' : ''} · <strong>Reg:</strong> {formatISTDate(nowMs)}</div>
+                    <div><strong>Customer:</strong> {fullName.trim() || '—'} · <strong>Room:</strong> {accountType === 'room_user' ? `${roomNumber} (${roomCalc?.bhk})` : `Floor ${floor} Manager`}</div>
+                    <div><strong>Access Duration:</strong> {roomCalc ? roomCalc.label : `${days} Day(s)`} · <strong>Reg:</strong> {formatISTDate(nowMs)}</div>
                     <div><strong>Expiry:</strong> {formatISTDate(previewIso)}, {formatISTTime(previewIso)}</div>
+                    {roomCalc && roomCalc.paymentEligible && (
+                      <div style={{ fontWeight: 700, color: '#1d4ed8', marginTop: 2 }}>
+                        Payable Amount: ₹{roomCalc.amountInr.toLocaleString('en-IN')} (QR Payment Enabled)
+                      </div>
+                    )}
                   </div>
                 );
               })()}
