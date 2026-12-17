@@ -272,6 +272,7 @@ export const LoginPage: React.FC = () => {
                 color: '#ef4444',
                 fontSize: 13.5,
                 fontWeight: 500,
+                textAlign: 'center',
               }}
             >
               {displayError}
