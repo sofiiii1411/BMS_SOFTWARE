@@ -1517,6 +1517,22 @@
   }
 }
 
+@media (max-width: 430px) {
+  .split-login-right {
+    padding: 20px 14px;
+  }
+  .split-login-card {
+    max-width: 100%;
+    padding: 22px 16px;
+  }
+  .bms-portal-main {
+    padding: 16px 12px;
+  }
+  .bms-portal-card {
+    padding: 18px 14px;
+  }
+}
+
 @keyframes bmsWordmarkFlow {
   0% { background-position: 0% 50%; }
   50% { background-position: 100% 50%; }
