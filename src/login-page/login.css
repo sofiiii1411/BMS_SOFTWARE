@@ -1293,7 +1293,7 @@
 .split-login-page {
   position: relative;
   display: grid;
-  grid-template-columns: 70% 30%;
+  grid-template-columns: 60% 40%;
   width: 100%;
   height: 100vh;
   max-height: 100vh;
