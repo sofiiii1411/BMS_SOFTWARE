@@ -36,12 +36,12 @@ export const LoginPage: React.FC = () => {
     clearAuthError();
 
     const trimmedEmail = email.trim().toLowerCase();
-    if (!trimmedEmail || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(trimmedEmail)) {
-      setFormError('Please enter a valid BMS email address.');
+    if (!trimmedEmail || !password) {
+      setFormError('Please enter both email and password.');
       return;
     }
-    if (!password || password.length < 6) {
-      setFormError('Password must be at least 6 characters.');
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(trimmedEmail)) {
+      setFormError('Please enter a valid BMS email address.');
       return;
     }
 
@@ -262,9 +262,19 @@ export const LoginPage: React.FC = () => {
           </div>
 
           {displayError && (
-            <div className="bms-glass-error" role="alert" style={{ marginBottom: 16 }}>
-              <AlertCircle size={16} />
-              <span>{displayError}</span>
+            <div
+              role="alert"
+              style={{
+                marginBottom: 16,
+                padding: '12px 16px',
+                borderRadius: 10,
+                background: '#fef2f2',
+                color: '#ef4444',
+                fontSize: 13.5,
+                fontWeight: 500,
+              }}
+            >
+              {displayError}
             </div>
           )}
 
