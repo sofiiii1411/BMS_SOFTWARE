@@ -87,7 +87,7 @@ export const LoginPage: React.FC = () => {
           <span>Back to Home</span>
         </Link>
         <img
-          src="/images/left-side.jpg?v=8"
+          src="/images/left-side.jpg?v=9"
           alt=""
           className="split-login-hero-img"
           style={{ position: 'absolute', inset: 0, width: '100%', height: '100%', objectFit: 'fill', zIndex: 1 }}
