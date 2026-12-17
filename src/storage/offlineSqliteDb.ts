@@ -18,7 +18,7 @@ export interface OfflineAccessRequestRow {
   createdAt: string;
 }
 
-const DB_KEY = 'bms_sentinel_offline_sqlite_v1';
+const DB_KEY = 'bms_sentinel_offline_sqlite_v2';
 const SESSION_KEY = 'bms_sentinel_offline_session_v1';
 
 interface OfflineDatabaseSchema {
@@ -27,49 +27,94 @@ interface OfflineDatabaseSchema {
 }
 
 const SEED_USERS: OfflineUserRow[] = [
+  // 50 Room Users (101-110, 201-210, 301-310, 401-410, 501-510)
+  ...Array.from({ length: 5 }, (_, floorIdx) => {
+    const floor = floorIdx + 1;
+    return Array.from({ length: 10 }, (__, roomIdx) => {
+      const roomNumber = floor * 100 + (roomIdx + 1);
+      return {
+        uid: `offline-room-${roomNumber}`,
+        email: `room${roomNumber}@sentinelai-x.com`,
+        displayName: `Suite ${roomNumber} User`,
+        role: 'room_user' as const,
+        assignedFloor: floor,
+        assignedRoom: roomNumber,
+        active: true,
+        verifiedSource: 'firestore' as const,
+        password: 'Sobia123@',
+      };
+    });
+  }).flat(),
+  // 5 Floor Managers (floor1..floor5)
+  ...Array.from({ length: 5 }, (_, floorIdx) => {
+    const floor = floorIdx + 1;
+    return {
+      uid: `offline-floor-${floor}`,
+      email: `floor${floor}@sentinelai-x.com`,
+      displayName: `Floor ${floor} Manager`,
+      role: 'floor_manager' as const,
+      assignedFloor: floor,
+      assignedRoom: null,
+      active: true,
+      verifiedSource: 'firestore' as const,
+      password: 'Sobia123@',
+    };
+  }),
+  // 5 Admin & Operations Roles (60 total)
   {
     uid: 'offline-super-admin',
-    email: 'admin@smartbuilding.com',
+    email: 'admin@sentinelai-x.com',
     displayName: 'Super Administrator',
     role: 'super_admin',
     assignedFloor: null,
     assignedRoom: null,
     active: true,
     verifiedSource: 'firestore',
-    password: 'admin123',
+    password: 'Sobia123@',
   },
   {
-    uid: 'offline-lab1-admin',
-    email: 'lab1.sentinelai@gmail.com',
-    displayName: 'Sentinel AI-X Admin',
+    uid: 'offline-smart-admin',
+    email: 'admin@smartbuilding.com',
+    displayName: 'Building Administrator',
     role: 'super_admin',
     assignedFloor: null,
     assignedRoom: null,
     active: true,
     verifiedSource: 'firestore',
-    password: 'sentinel123',
+    password: 'Sobia123@',
   },
   {
-    uid: 'offline-floor-mgr',
-    email: 'floor@sentinelai-x.com',
-    displayName: 'Floor 1 Manager',
-    role: 'floor_manager',
-    assignedFloor: 1,
+    uid: 'offline-reception',
+    email: 'reception@sentinelai-x.com',
+    displayName: 'Front Desk Reception',
+    role: 'reception',
+    assignedFloor: null,
     assignedRoom: null,
     active: true,
     verifiedSource: 'firestore',
-    password: 'floor123',
+    password: 'Sobia123@',
   },
   {
-    uid: 'offline-room-user',
-    email: 'room@sentinelai-x.com',
-    displayName: 'Suite 101 User',
-    role: 'room_user',
-    assignedFloor: 1,
-    assignedRoom: 101,
+    uid: 'offline-maintenance',
+    email: 'maintenance@sentinelai-x.com',
+    displayName: 'Maintenance Lead',
+    role: 'maintenance',
+    assignedFloor: null,
+    assignedRoom: null,
     active: true,
     verifiedSource: 'firestore',
-    password: 'room123',
+    password: 'Sobia123@',
+  },
+  {
+    uid: 'offline-security',
+    email: 'security@sentinelai-x.com',
+    displayName: 'Security Control',
+    role: 'security',
+    assignedFloor: null,
+    assignedRoom: null,
+    active: true,
+    verifiedSource: 'firestore',
+    password: 'Sobia123@',
   },
 ];
 
