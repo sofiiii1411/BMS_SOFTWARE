@@ -221,15 +221,17 @@ export const LoginPage: React.FC = () => {
             />
             <div
               style={{
-                background: 'linear-gradient(90deg, #0072ff 0%, #2563eb 50%, #7c3aed 100%)',
+                background: 'linear-gradient(90deg, #0072ff, #00c6ff, #7c3aed, #ec4899, #0072ff)',
+                backgroundSize: '300% 100%',
+                animation: 'bmsCardBorderFlow 5s ease infinite',
                 WebkitBackgroundClip: 'text',
                 backgroundClip: 'text',
                 color: 'transparent',
                 fontFamily: "'Cormorant Garamond', Georgia, serif",
                 fontSize: 17,
                 fontWeight: 800,
-                letterSpacing: '0.38em',
-                wordSpacing: '0.45em',
+                letterSpacing: '0.52em',
+                wordSpacing: '0.6em',
                 textTransform: 'uppercase',
               }}
             >
