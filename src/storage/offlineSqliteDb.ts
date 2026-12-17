@@ -180,6 +180,17 @@ export const offlineSqliteDb = {
     sessionStorage.removeItem(SESSION_KEY);
   },
 
+  updatePassword(email: string, newPassword: string): void {
+    const db = readDb();
+    const normalized = email.trim().toLowerCase();
+    const idx = db.users.findIndex((u) => u.email.toLowerCase() === normalized);
+    if (idx === -1) {
+      throw new Error('Account not found.');
+    }
+    db.users[idx] = { ...db.users[idx], password: newPassword };
+    writeDb(db);
+  },
+
   insertAccessRequest(
     payload: Omit<OfflineAccessRequestRow, 'id' | 'status' | 'createdAt'>
   ): OfflineAccessRequestRow {

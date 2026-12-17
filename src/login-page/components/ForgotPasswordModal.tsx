@@ -9,6 +9,15 @@ interface ForgotPasswordModalProps {
 }
 
 const FIXED_OTP = '2005';
+const USB_AUTH_URL = 'http://127.0.0.1:4175/api/usb/status';
+
+type UsbStatusState =
+  | 'idle'
+  | 'Waiting for USB device'
+  | 'USB device detected'
+  | 'Verifying device'
+  | 'Authorized device'
+  | 'Unauthorized device';
 
 export const ForgotPasswordModal: React.FC<ForgotPasswordModalProps> = ({
   open,
@@ -20,21 +29,32 @@ export const ForgotPasswordModal: React.FC<ForgotPasswordModalProps> = ({
   const [error, setError] = useState<string | null>(null);
   const [otpSent, setOtpSent] = useState(false);
   const [verified, setVerified] = useState(false);
+  const [usbStatus, setUsbStatus] = useState<UsbStatusState>('idle');
+  const [usbDetail, setUsbDetail] = useState<string | null>(null);
+
+  const [newPassword, setNewPassword] = useState('');
+  const [confirmPassword, setConfirmPassword] = useState('');
+  const [passwordUpdated, setPasswordUpdated] = useState(false);
 
   if (!open) return null;
+
+  const validateEmail = (): string | null => {
+    const trimmed = email.trim().toLowerCase();
+    if (!trimmed || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(trimmed)) {
+      setError('Invalid mail. Please enter an authorized BMS email.');
+      return null;
+    }
+    if (!offlineSqliteDb.selectUserByEmail(trimmed)) {
+      setError('Invalid mail. Please enter an authorized BMS email.');
+      return null;
+    }
+    return trimmed;
+  };
 
   const handleSendOtp = (e: React.FormEvent) => {
     e.preventDefault();
     setError(null);
-    const trimmed = email.trim().toLowerCase();
-    if (!trimmed || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(trimmed)) {
-      setError('Invalid mail. Please enter an authorized BMS email.');
-      return;
-    }
-    if (!offlineSqliteDb.selectUserByEmail(trimmed)) {
-      setError('Invalid mail. Please enter an authorized BMS email.');
-      return;
-    }
+    if (!validateEmail()) return;
     setOtpSent(true);
   };
 
@@ -50,26 +70,69 @@ export const ForgotPasswordModal: React.FC<ForgotPasswordModalProps> = ({
 
   const handlePendriveUnlock = async () => {
     setError(null);
+    setUsbDetail(null);
+    if (!validateEmail()) return;
+
+    setUsbStatus('Waiting for USB device');
     try {
-      const nav = navigator as Navigator & {
-        usb?: { requestDevice: (opts: { filters: unknown[] }) => Promise<unknown> };
+      const res = await fetch(USB_AUTH_URL);
+      if (!res.ok) {
+        throw new Error('USB Authentication Service returned an error.');
+      }
+      const data = (await res.json()) as {
+        ok: boolean;
+        connectedCount: number;
+        authorized: boolean;
+        matchedDevice: { name: string; kind: string } | null;
       };
-      if (nav.usb && typeof nav.usb.requestDevice === 'function') {
-        await nav.usb.requestDevice({ filters: [] });
-        setVerified(true);
+
+      if (data.connectedCount === 0) {
+        setUsbStatus('Unauthorized device');
+        setError('No authorized USB pendrive or wireless receiver detected.');
         return;
       }
-      const win = window as Window & {
-        showOpenFilePicker?: () => Promise<unknown[]>;
-      };
-      if (win.showOpenFilePicker) {
-        await win.showOpenFilePicker();
+
+      setUsbStatus('USB device detected');
+      await new Promise((r) => setTimeout(r, 350));
+      setUsbStatus('Verifying device');
+      await new Promise((r) => setTimeout(r, 350));
+
+      if (data.authorized && data.matchedDevice) {
+        setUsbStatus('Authorized device');
+        setUsbDetail(`Verified: ${data.matchedDevice.name}`);
         setVerified(true);
-        return;
+      } else {
+        setUsbStatus('Unauthorized device');
+        setError('Unauthorized USB device. Only registered pendrive or mouse receiver is allowed.');
       }
-      setError('Please insert your USB pendrive and allow USB access in Chrome/Edge.');
     } catch {
-      setError('USB pendrive selection was cancelled.');
+      setUsbStatus('Unauthorized device');
+      setError(
+        'Local USB Auth Service is not running. Start it with: node scripts/usb-auth-server.mjs'
+      );
+    }
+  };
+
+  const handleResetPassword = (e: React.FormEvent) => {
+    e.preventDefault();
+    setError(null);
+    if (newPassword.length < 8) {
+      setError('New password must be at least 8 characters.');
+      return;
+    }
+    if (!/[A-Z]/.test(newPassword) || !/[a-z]/.test(newPassword) || !/\d/.test(newPassword)) {
+      setError('Password must include uppercase, lowercase, and a number.');
+      return;
+    }
+    if (newPassword !== confirmPassword) {
+      setError('Passwords do not match.');
+      return;
+    }
+    try {
+      offlineSqliteDb.updatePassword(email.trim().toLowerCase(), newPassword);
+      setPasswordUpdated(true);
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Unable to update password.');
     }
   };
 
@@ -78,6 +141,11 @@ export const ForgotPasswordModal: React.FC<ForgotPasswordModalProps> = ({
     setError(null);
     setOtpSent(false);
     setVerified(false);
+    setUsbStatus('idle');
+    setUsbDetail(null);
+    setNewPassword('');
+    setConfirmPassword('');
+    setPasswordUpdated(false);
     onClose();
   };
 
@@ -199,15 +267,17 @@ export const ForgotPasswordModal: React.FC<ForgotPasswordModalProps> = ({
               color: '#64748b',
             }}
           >
-            {verified
-              ? 'Your 4-digit OTP has been verified.'
-              : otpSent
-                ? `OTP has been sent to ${email}`
-                : 'Enter your authorized Gmail for a 4-digit OTP.'}
+            {passwordUpdated
+              ? 'Your password has been updated.'
+              : verified
+                ? usbDetail || 'Identity verified. Set a new password below.'
+                : otpSent
+                  ? `OTP has been sent to ${email}`
+                  : 'Enter your authorized Gmail for a 4-digit OTP.'}
           </p>
         </div>
 
-        {verified ? (
+        {passwordUpdated ? (
           <div
             style={{
               textAlign: 'center',
@@ -221,7 +291,7 @@ export const ForgotPasswordModal: React.FC<ForgotPasswordModalProps> = ({
           >
             <CheckCircle2 size={24} style={{ margin: '0 auto 8px', display: 'block' }} />
             <p style={{ margin: '0 0 12px' }}>
-              OTP verified for <strong>{email}</strong>.
+              Password reset successful for <strong>{email}</strong>. You can now sign in with your new password.
             </p>
             <button
               type="button"
@@ -236,9 +306,79 @@ export const ForgotPasswordModal: React.FC<ForgotPasswordModalProps> = ({
                 cursor: 'pointer',
               }}
             >
-              Done
+              Back to Sign In
             </button>
           </div>
+        ) : verified ? (
+          <form onSubmit={handleResetPassword}>
+            {error && (
+              <div className="bms-glass-error" role="alert" style={{ marginBottom: 14 }}>
+                <span>{error}</span>
+              </div>
+            )}
+
+            <label
+              htmlFor="new-pw-input"
+              style={{ display: 'block', fontSize: 12.5, fontWeight: 700, color: '#1e293b', marginBottom: 6 }}
+            >
+              New Password
+            </label>
+            <div className="bms-glass-input-wrap" style={{ marginBottom: 14 }}>
+              <Lock size={16} className="bms-glass-input-icon" />
+              <input
+                id="new-pw-input"
+                type="password"
+                value={newPassword}
+                onChange={(e) => setNewPassword(e.target.value)}
+                placeholder=""
+                className="bms-glass-input"
+                required
+              />
+            </div>
+
+            <label
+              htmlFor="confirm-pw-input"
+              style={{ display: 'block', fontSize: 12.5, fontWeight: 700, color: '#1e293b', marginBottom: 6 }}
+            >
+              Confirm New Password
+            </label>
+            <div className="bms-glass-input-wrap" style={{ marginBottom: 18 }}>
+              <Lock size={16} className="bms-glass-input-icon" />
+              <input
+                id="confirm-pw-input"
+                type="password"
+                value={confirmPassword}
+                onChange={(e) => setConfirmPassword(e.target.value)}
+                placeholder=""
+                className="bms-glass-input"
+                required
+              />
+            </div>
+
+            <button
+              type="submit"
+              style={{
+                width: '100%',
+                height: 46,
+                borderRadius: 12,
+                border: 'none',
+                background: 'linear-gradient(90deg, #2563eb 0%, #6d28d9 100%)',
+                color: '#ffffff',
+                fontFamily: "'Cormorant Garamond', Georgia, serif",
+                fontSize: 17,
+                fontWeight: 700,
+                letterSpacing: '0.06em',
+                display: 'inline-flex',
+                alignItems: 'center',
+                justifyContent: 'center',
+                gap: 8,
+                cursor: 'pointer',
+              }}
+            >
+              <span>UPDATE PASSWORD</span>
+              <ArrowRight size={16} />
+            </button>
+          </form>
         ) : otpSent ? (
           <form onSubmit={handleVerifyOtp}>
             {error && (
@@ -248,26 +388,20 @@ export const ForgotPasswordModal: React.FC<ForgotPasswordModalProps> = ({
             )}
 
             <label
-              htmlFor="forgot-otp-input"
+              htmlFor="forgot-otp-box-0"
               style={{
                 display: 'block',
                 fontSize: 12.5,
                 fontWeight: 700,
                 color: '#1e293b',
-                marginBottom: 6,
+                marginBottom: 10,
+                textAlign: 'center',
               }}
             >
               Enter 4-Digit OTP
             </label>
 
-            <div
-              style={{
-                display: 'flex',
-                justifyContent: 'center',
-                gap: 12,
-                marginBottom: 18,
-              }}
-            >
+            <div style={{ display: 'flex', justifyContent: 'center', gap: 12, marginBottom: 18 }}>
               {[0, 1, 2, 3].map((idx) => (
                 <input
                   key={idx}
@@ -317,7 +451,6 @@ export const ForgotPasswordModal: React.FC<ForgotPasswordModalProps> = ({
                 background: 'linear-gradient(90deg, #2563eb 0%, #6d28d9 100%)',
                 color: '#ffffff',
                 fontFamily: "'Cormorant Garamond', Georgia, serif",
-                fontVariantNumeric: 'lining-nums',
                 fontSize: 17,
                 fontWeight: 700,
                 letterSpacing: '0.06em',
@@ -326,7 +459,6 @@ export const ForgotPasswordModal: React.FC<ForgotPasswordModalProps> = ({
                 justifyContent: 'center',
                 gap: 8,
                 cursor: 'pointer',
-                boxShadow: '0 10px 24px rgba(37, 99, 235, 0.28)',
               }}
             >
               <span>VERIFY OTP</span>
@@ -338,6 +470,23 @@ export const ForgotPasswordModal: React.FC<ForgotPasswordModalProps> = ({
             {error && (
               <div className="bms-glass-error" role="alert" style={{ marginBottom: 14 }}>
                 <span>{error}</span>
+              </div>
+            )}
+
+            {usbStatus !== 'idle' && (
+              <div
+                style={{
+                  marginBottom: 12,
+                  padding: '8px 12px',
+                  borderRadius: 10,
+                  background: usbStatus === 'Unauthorized device' ? '#fef2f2' : '#eff6ff',
+                  color: usbStatus === 'Unauthorized device' ? '#dc2626' : '#1d4ed8',
+                  fontSize: 12.5,
+                  fontWeight: 600,
+                  textAlign: 'center',
+                }}
+              >
+                USB Status: {usbStatus}
               </div>
             )}
 
