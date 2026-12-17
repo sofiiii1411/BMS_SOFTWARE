@@ -221,9 +221,9 @@ export const LoginPage: React.FC = () => {
             />
             <div
               style={{
-                background: 'linear-gradient(90deg, #0072ff, #00c6ff, #7c3aed, #ec4899, #0072ff)',
+                background: 'linear-gradient(90deg, #00cfe8, #087bff, #4346c8, #7c3aed, #ec4899, #00cfe8)',
                 backgroundSize: '300% 100%',
-                animation: 'bmsCardBorderFlow 5s ease infinite',
+                animation: 'bmsWordmarkFlow 4s ease infinite',
                 WebkitBackgroundClip: 'text',
                 backgroundClip: 'text',
                 color: 'transparent',
