@@ -1316,7 +1316,8 @@
 .split-login-hero-img {
   width: 100%;
   height: 100vh;
-  object-fit: fill;
+  object-fit: contain;
+  object-position: center;
   display: block;
 }
 

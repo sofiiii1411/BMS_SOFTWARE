@@ -68,7 +68,7 @@ export const LoginPage: React.FC = () => {
           style={{
             position: 'fixed',
             top: 20,
-            left: 24,
+            right: 24,
             zIndex: 20,
             display: 'inline-flex',
             alignItems: 'center',
