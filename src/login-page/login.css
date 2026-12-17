@@ -835,44 +835,24 @@
   min-height: 100vh;
   width: 100%;
   overflow-x: hidden;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  padding: 40px 4%;
-  background:
-    radial-gradient(circle at 15% 20%, rgba(0, 207, 232, 0.14) 0%, transparent 45%),
-    radial-gradient(circle at 85% 80%, rgba(135, 60, 255, 0.14) 0%, transparent 45%),
-    linear-gradient(160deg, #f3f8ff 0%, #eaf4ff 52%, #f4edff 100%);
-}
-
-.bms-login-outer-frame {
-  position: relative;
-  width: 100%;
-  max-width: 1240px;
   display: grid;
-  grid-template-columns: 1.2fr 0.8fr;
-  align-items: center;
-  gap: 28px;
-  padding: 28px;
-  border-radius: 26px;
-  border: 2px solid transparent;
-  background:
-    linear-gradient(#ffffff, #ffffff) padding-box,
-    linear-gradient(135deg, #a855f7 0%, #ec4899 45%, #3b82f6 100%) border-box;
-  box-shadow: 0 24px 64px rgba(15, 36, 84, 0.12);
+  grid-template-columns: 60% 40%;
+  align-items: stretch;
+  padding: 0;
+  background: #ffffff;
 }
 
 .bms-login-stage-bg {
   position: relative;
   width: 100%;
-  height: auto;
-  aspect-ratio: 16 / 10;
+  height: 100%;
+  min-height: 100vh;
   object-fit: cover;
   object-position: center center;
   display: block;
-  border-radius: 20px;
-  border: 2.5px solid rgba(59, 130, 246, 0.45);
-  box-shadow: 0 22px 54px rgba(15, 36, 84, 0.14);
+  border-radius: 0;
+  border: none;
+  box-shadow: none;
   z-index: 1;
 }
 
@@ -988,9 +968,8 @@
 }
 
 @media (max-width: 920px) {
-  .bms-login-outer-frame {
+  .bms-login-stage {
     grid-template-columns: minmax(0, 1fr);
-    padding: 18px;
   }
 
   .bms-login-stage-bg {
