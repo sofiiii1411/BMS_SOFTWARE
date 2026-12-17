@@ -50,7 +50,7 @@ const SEED_USERS: OfflineUserRow[] = [
     const floor = floorIdx + 1;
     return {
       uid: `offline-floor-${floor}`,
-      email: `floor${floor}@sentinelai-x.com`,
+      email: `floor${floor}.sentinelai@gmail.com`,
       displayName: `Floor ${floor} Manager`,
       role: 'floor_manager' as const,
       assignedFloor: floor,
@@ -63,7 +63,7 @@ const SEED_USERS: OfflineUserRow[] = [
   // 5 Admin & Operations Roles (60 total)
   {
     uid: 'offline-super-admin',
-    email: 'admin@sentinelai-x.com',
+    email: 'adminsentinelai@gmail.com',
     displayName: 'Super Administrator',
     role: 'super_admin',
     assignedFloor: null,
@@ -118,16 +118,36 @@ const SEED_USERS: OfflineUserRow[] = [
   },
 ];
 
+const EMAIL_MIGRATIONS: Record<string, string> = {
+  'admin@sentinelai-x.com': 'adminsentinelai@gmail.com',
+  'floor1@sentinelai-x.com': 'floor1.sentinelai@gmail.com',
+  'floor2@sentinelai-x.com': 'floor2.sentinelai@gmail.com',
+  'floor3@sentinelai-x.com': 'floor3.sentinelai@gmail.com',
+  'floor4@sentinelai-x.com': 'floor4.sentinelai@gmail.com',
+  'floor5@sentinelai-x.com': 'floor5.sentinelai@gmail.com',
+};
+
 function readDb(): OfflineDatabaseSchema {
   try {
     const raw = localStorage.getItem(DB_KEY);
     if (raw) {
       const parsed = JSON.parse(raw) as Partial<OfflineDatabaseSchema>;
       if (Array.isArray(parsed.users) && parsed.users.length > 0) {
-        return {
-          users: parsed.users,
+        let migrated = false;
+        const users = parsed.users.map((u) => {
+          const nextEmail = EMAIL_MIGRATIONS[u.email.toLowerCase()];
+          if (nextEmail) {
+            migrated = true;
+            return { ...u, email: nextEmail };
+          }
+          return u;
+        });
+        const schema: OfflineDatabaseSchema = {
+          users,
           access_requests: Array.isArray(parsed.access_requests) ? parsed.access_requests : [],
         };
+        if (migrated) writeDb(schema);
+        return schema;
       }
     }
   } catch {
