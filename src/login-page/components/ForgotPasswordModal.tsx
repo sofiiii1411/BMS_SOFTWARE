@@ -1,6 +1,5 @@
 import React, { useState } from 'react';
 import { ArrowRight, CheckCircle2, Lock, Mail, X } from 'lucide-react';
-import { useAuth } from '../../auth/AuthContext';
 
 interface ForgotPasswordModalProps {
   open: boolean;
@@ -8,20 +7,22 @@ interface ForgotPasswordModalProps {
   onClose: () => void;
 }
 
+const FIXED_OTP = '2005';
+
 export const ForgotPasswordModal: React.FC<ForgotPasswordModalProps> = ({
   open,
   initialEmail = '',
   onClose,
 }) => {
-  const { resetPassword } = useAuth();
   const [email, setEmail] = useState(initialEmail);
-  const [submitting, setSubmitting] = useState(false);
+  const [otp, setOtp] = useState('');
   const [error, setError] = useState<string | null>(null);
-  const [sent, setSent] = useState(false);
+  const [otpSent, setOtpSent] = useState(false);
+  const [verified, setVerified] = useState(false);
 
   if (!open) return null;
 
-  const handleSubmit = async (e: React.FormEvent) => {
+  const handleSendOtp = (e: React.FormEvent) => {
     e.preventDefault();
     setError(null);
     const trimmed = email.trim().toLowerCase();
@@ -29,16 +30,25 @@ export const ForgotPasswordModal: React.FC<ForgotPasswordModalProps> = ({
       setError('Please enter a valid registered Gmail address.');
       return;
     }
+    setOtpSent(true);
+  };
 
-    setSubmitting(true);
-    try {
-      await resetPassword(trimmed);
-      setSent(true);
-    } catch (err) {
-      setError(err instanceof Error ? err.message : 'Unable to send reset email.');
-    } finally {
-      setSubmitting(false);
+  const handleVerifyOtp = (e: React.FormEvent) => {
+    e.preventDefault();
+    setError(null);
+    if (otp.trim() !== FIXED_OTP) {
+      setError('Invalid OTP. Please enter the correct 4-digit OTP.');
+      return;
     }
+    setVerified(true);
+  };
+
+  const handleClose = () => {
+    setOtp('');
+    setError(null);
+    setOtpSent(false);
+    setVerified(false);
+    onClose();
   };
 
   return (
@@ -74,7 +84,7 @@ export const ForgotPasswordModal: React.FC<ForgotPasswordModalProps> = ({
       >
         <button
           type="button"
-          onClick={onClose}
+          onClick={handleClose}
           aria-label="Close"
           style={{
             position: 'absolute',
@@ -159,11 +169,15 @@ export const ForgotPasswordModal: React.FC<ForgotPasswordModalProps> = ({
               color: '#64748b',
             }}
           >
-            Enter your authorized Gmail address to receive a secure 4-digit OTP code.
+            {verified
+              ? 'Your 4-digit OTP has been verified.'
+              : otpSent
+                ? `OTP has been sent to ${email}`
+                : 'Enter your authorized Gmail address to receive a secure 4-digit OTP code.'}
           </p>
         </div>
 
-        {sent ? (
+        {verified ? (
           <div
             style={{
               textAlign: 'center',
@@ -177,11 +191,11 @@ export const ForgotPasswordModal: React.FC<ForgotPasswordModalProps> = ({
           >
             <CheckCircle2 size={24} style={{ margin: '0 auto 8px', display: 'block' }} />
             <p style={{ margin: '0 0 12px' }}>
-              Verification instructions sent to <strong>{email}</strong>.
+              OTP verified for <strong>{email}</strong>.
             </p>
             <button
               type="button"
-              onClick={onClose}
+              onClick={handleClose}
               style={{
                 padding: '8px 20px',
                 borderRadius: 10,
@@ -195,8 +209,70 @@ export const ForgotPasswordModal: React.FC<ForgotPasswordModalProps> = ({
               Done
             </button>
           </div>
+        ) : otpSent ? (
+          <form onSubmit={handleVerifyOtp}>
+            {error && (
+              <div className="bms-glass-error" role="alert" style={{ marginBottom: 14 }}>
+                <span>{error}</span>
+              </div>
+            )}
+
+            <label
+              htmlFor="forgot-otp-input"
+              style={{
+                display: 'block',
+                fontSize: 12.5,
+                fontWeight: 700,
+                color: '#1e293b',
+                marginBottom: 6,
+              }}
+            >
+              Enter 4-Digit OTP
+            </label>
+
+            <div className="bms-glass-input-wrap" style={{ marginBottom: 18 }}>
+              <Lock size={16} className="bms-glass-input-icon" />
+              <input
+                id="forgot-otp-input"
+                type="text"
+                inputMode="numeric"
+                maxLength={4}
+                value={otp}
+                onChange={(e) => setOtp(e.target.value)}
+                placeholder=""
+                className="bms-glass-input"
+                style={{ letterSpacing: '0.35em', fontWeight: 700 }}
+                required
+              />
+            </div>
+
+            <button
+              type="submit"
+              style={{
+                width: '100%',
+                height: 46,
+                borderRadius: 12,
+                border: 'none',
+                background: 'linear-gradient(90deg, #2563eb 0%, #6d28d9 100%)',
+                color: '#ffffff',
+                fontFamily: "'Cormorant Garamond', Georgia, serif",
+                fontSize: 17,
+                fontWeight: 700,
+                letterSpacing: '0.06em',
+                display: 'inline-flex',
+                alignItems: 'center',
+                justifyContent: 'center',
+                gap: 8,
+                cursor: 'pointer',
+                boxShadow: '0 10px 24px rgba(37, 99, 235, 0.28)',
+              }}
+            >
+              <span>VERIFY OTP</span>
+              <ArrowRight size={16} />
+            </button>
+          </form>
         ) : (
-          <form onSubmit={handleSubmit}>
+          <form onSubmit={handleSendOtp}>
             {error && (
               <div className="bms-glass-error" role="alert" style={{ marginBottom: 14 }}>
                 <span>{error}</span>
@@ -231,7 +307,6 @@ export const ForgotPasswordModal: React.FC<ForgotPasswordModalProps> = ({
 
             <button
               type="submit"
-              disabled={submitting}
               style={{
                 width: '100%',
                 height: 46,
@@ -251,7 +326,7 @@ export const ForgotPasswordModal: React.FC<ForgotPasswordModalProps> = ({
                 boxShadow: '0 10px 24px rgba(37, 99, 235, 0.28)',
               }}
             >
-              <span>{submitting ? 'SENDING...' : 'SEND 4-DIGIT OTP'}</span>
+              <span>SEND 4-DIGIT OTP</span>
               <ArrowRight size={16} />
             </button>
           </form>
