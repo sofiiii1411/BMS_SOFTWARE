@@ -104,7 +104,7 @@ export const LoginPage: React.FC = () => {
             padding: '20px 24px',
           }}
         >
-          <div style={{ textAlign: 'center', marginBottom: 14 }}>
+          <div style={{ textAlign: 'center', marginBottom: 4 }}>
             <div
               style={{
                 fontSize: 16,
@@ -172,14 +172,16 @@ export const LoginPage: React.FC = () => {
             src="/images/left-building.png"
             alt="BMS SENTINELAI-X Smart Building"
             style={{
-              maxWidth: '78%',
-              maxHeight: '64vh',
+              maxWidth: '82%',
+              maxHeight: '72vh',
               objectFit: 'contain',
               display: 'block',
+              marginTop: -18,
+              marginBottom: -18,
             }}
           />
 
-          <div style={{ textAlign: 'center', marginTop: 14 }}>
+          <div style={{ textAlign: 'center', marginTop: 4 }}>
             <div
               style={{
                 fontFamily: "'Manrope', 'Inter', sans-serif",
