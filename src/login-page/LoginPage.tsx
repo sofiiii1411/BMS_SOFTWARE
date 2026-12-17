@@ -111,10 +111,7 @@ export const LoginPage: React.FC = () => {
                 fontSize: 'clamp(26px, 3vw, 42px)',
                 fontWeight: 900,
                 letterSpacing: '0.04em',
-                background: 'linear-gradient(180deg, #ffffff 0%, #e0f2fe 65%, #93c5fd 100%)',
-                WebkitBackgroundClip: 'text',
-                backgroundClip: 'text',
-                color: 'transparent',
+                color: '#ffffff',
                 lineHeight: 1.1,
               }}
             >
@@ -131,7 +128,7 @@ export const LoginPage: React.FC = () => {
             >
               <span
                 style={{
-                  width: 44,
+                  width: 90,
                   height: 1.5,
                   background: 'linear-gradient(90deg, transparent, #38bdf8)',
                 }}
@@ -148,7 +145,7 @@ export const LoginPage: React.FC = () => {
               </span>
               <span
                 style={{
-                  width: 44,
+                  width: 90,
                   height: 1.5,
                   background: 'linear-gradient(90deg, #38bdf8, transparent)',
                 }}
@@ -184,7 +181,7 @@ export const LoginPage: React.FC = () => {
                 marginTop: 4,
                 fontSize: 'clamp(10px, 0.95vw, 13px)',
                 fontWeight: 500,
-                color: '#93c5fd',
+                color: '#ffffff',
                 letterSpacing: '0.12em',
               }}
             >
