@@ -88,8 +88,21 @@ export const LoginPage: React.FC = () => {
         </Link>
         <img
           src="/images/left-side.jpg?v=5"
-          alt="BMS SENTINELAI-X Smart Building Management System"
+          alt=""
           className="split-login-hero-img"
+          style={{ position: 'absolute', inset: 0, width: '100%', height: '100%', objectFit: 'fill', zIndex: 1 }}
+        />
+        <img
+          src="/images/left-building.png"
+          alt="BMS SENTINELAI-X Smart Building"
+          style={{
+            position: 'relative',
+            zIndex: 2,
+            maxWidth: '82%',
+            maxHeight: '82vh',
+            objectFit: 'contain',
+            display: 'block',
+          }}
         />
       </div>
 
