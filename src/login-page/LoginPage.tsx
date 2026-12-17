@@ -239,6 +239,18 @@ export const LoginPage: React.FC = () => {
             >
               SIGN IN
             </h1>
+            <p
+              style={{
+                margin: '6px 0 0',
+                fontSize: 12,
+                fontWeight: 700,
+                letterSpacing: '0.2em',
+                color: '#64748b',
+                textTransform: 'uppercase',
+              }}
+            >
+              WELCOME BACK
+            </p>
           </div>
 
           {displayError && (
