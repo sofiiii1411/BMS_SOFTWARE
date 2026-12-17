@@ -161,11 +161,36 @@ export const LoginPage: React.FC = () => {
             alt="BMS SENTINELAI-X Smart Building"
             style={{
               maxWidth: '78%',
-              maxHeight: '70vh',
+              maxHeight: '64vh',
               objectFit: 'contain',
               display: 'block',
             }}
           />
+
+          <div style={{ textAlign: 'center', marginTop: 14 }}>
+            <div
+              style={{
+                fontFamily: "'Manrope', 'Inter', sans-serif",
+                fontSize: 'clamp(16px, 1.8vw, 24px)',
+                fontWeight: 800,
+                color: '#ffffff',
+                letterSpacing: '0.06em',
+              }}
+            >
+              SMART. SECURE. SUSTAINABLE.
+            </div>
+            <div
+              style={{
+                marginTop: 4,
+                fontSize: 'clamp(10px, 0.95vw, 13px)',
+                fontWeight: 500,
+                color: '#93c5fd',
+                letterSpacing: '0.12em',
+              }}
+            >
+              BUILDINGS THAT THINK. FUTURES THAT EVOLVE.
+            </div>
+          </div>
         </div>
       </div>
 
