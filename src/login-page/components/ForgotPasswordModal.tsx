@@ -198,7 +198,7 @@ export const ForgotPasswordModal: React.FC<ForgotPasswordModalProps> = ({
               ? 'Your 4-digit OTP has been verified.'
               : otpSent
                 ? `OTP has been sent to ${email}`
-                : 'Enter your authorized Gmail address to receive a secure 4-digit OTP code.'}
+                : 'Enter your authorized Gmail for a 4-digit OTP.'}
           </p>
         </div>
 
