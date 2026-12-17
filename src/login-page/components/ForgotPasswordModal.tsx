@@ -255,20 +255,51 @@ export const ForgotPasswordModal: React.FC<ForgotPasswordModalProps> = ({
               Enter 4-Digit OTP
             </label>
 
-            <div className="bms-glass-input-wrap" style={{ marginBottom: 18 }}>
-              <Lock size={16} className="bms-glass-input-icon" />
-              <input
-                id="forgot-otp-input"
-                type="text"
-                inputMode="numeric"
-                maxLength={4}
-                value={otp}
-                onChange={(e) => setOtp(e.target.value)}
-                placeholder=""
-                className="bms-glass-input"
-                style={{ letterSpacing: '0.35em', fontWeight: 700 }}
-                required
-              />
+            <div
+              style={{
+                display: 'flex',
+                justifyContent: 'center',
+                gap: 12,
+                marginBottom: 18,
+              }}
+            >
+              {[0, 1, 2, 3].map((idx) => (
+                <input
+                  key={idx}
+                  id={`forgot-otp-box-${idx}`}
+                  type="text"
+                  inputMode="numeric"
+                  maxLength={1}
+                  value={otp[idx] || ''}
+                  onChange={(e) => {
+                    const digit = e.target.value.replace(/\D/g, '').slice(-1);
+                    const nextOtp = otp.split('');
+                    nextOtp[idx] = digit;
+                    setOtp(nextOtp.join(''));
+                    if (digit && idx < 3) {
+                      document.getElementById(`forgot-otp-box-${idx + 1}`)?.focus();
+                    }
+                  }}
+                  onKeyDown={(e) => {
+                    if (e.key === 'Backspace' && !otp[idx] && idx > 0) {
+                      document.getElementById(`forgot-otp-box-${idx - 1}`)?.focus();
+                    }
+                  }}
+                  style={{
+                    width: 56,
+                    height: 56,
+                    borderRadius: 12,
+                    border: '1.5px solid #cbd5e1',
+                    background: '#f8fafc',
+                    textAlign: 'center',
+                    fontSize: 22,
+                    fontWeight: 800,
+                    color: '#0f172a',
+                    outline: 'none',
+                  }}
+                  required
+                />
+              ))}
             </div>
 
             <button
