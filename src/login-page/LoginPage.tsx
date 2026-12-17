@@ -107,12 +107,13 @@ export const LoginPage: React.FC = () => {
           <div style={{ textAlign: 'center', marginBottom: 14 }}>
             <div
               style={{
-                fontSize: 12,
+                fontSize: 16,
                 fontWeight: 700,
-                letterSpacing: '0.24em',
+                letterSpacing: '0.28em',
+                wordSpacing: '0.25em',
                 color: '#93c5fd',
                 textTransform: 'uppercase',
-                marginBottom: 6,
+                marginBottom: 8,
               }}
             >
               WELCOME BACK
@@ -122,7 +123,8 @@ export const LoginPage: React.FC = () => {
                 fontFamily: "'Manrope', 'Inter', sans-serif",
                 fontSize: 'clamp(26px, 3vw, 42px)',
                 fontWeight: 900,
-                letterSpacing: '0.04em',
+                letterSpacing: '0.1em',
+                wordSpacing: '0.2em',
                 color: '#ffffff',
                 lineHeight: 1.1,
               }}
@@ -150,7 +152,8 @@ export const LoginPage: React.FC = () => {
                   fontSize: 'clamp(12px, 1.15vw, 15px)',
                   fontWeight: 500,
                   color: '#bfdbfe',
-                  letterSpacing: '0.04em',
+                  letterSpacing: '0.1em',
+                  wordSpacing: '0.18em',
                 }}
               >
                 Smart Building Management System
@@ -183,7 +186,8 @@ export const LoginPage: React.FC = () => {
                 fontSize: 'clamp(16px, 1.8vw, 24px)',
                 fontWeight: 800,
                 color: '#ffffff',
-                letterSpacing: '0.06em',
+                letterSpacing: '0.12em',
+                wordSpacing: '0.22em',
               }}
             >
               SMART. SECURE. SUSTAINABLE.
@@ -194,7 +198,8 @@ export const LoginPage: React.FC = () => {
                 fontSize: 'clamp(10px, 0.95vw, 13px)',
                 fontWeight: 500,
                 color: '#ffffff',
-                letterSpacing: '0.12em',
+                letterSpacing: '0.18em',
+                wordSpacing: '0.22em',
               }}
             >
               BUILDINGS THAT THINK. FUTURES THAT EVOLVE.
