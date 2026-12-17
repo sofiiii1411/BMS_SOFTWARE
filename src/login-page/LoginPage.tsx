@@ -223,9 +223,11 @@ export const LoginPage: React.FC = () => {
                 WebkitBackgroundClip: 'text',
                 backgroundClip: 'text',
                 color: 'transparent',
-                fontSize: 16,
+                fontFamily: "'Cormorant Garamond', Georgia, serif",
+                fontSize: 17,
                 fontWeight: 800,
-                letterSpacing: '0.28em',
+                letterSpacing: '0.38em',
+                wordSpacing: '0.45em',
                 textTransform: 'uppercase',
               }}
             >
