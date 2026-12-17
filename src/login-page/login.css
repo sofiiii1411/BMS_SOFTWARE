@@ -1302,6 +1302,7 @@
 }
 
 .split-login-left {
+  position: relative;
   width: 100%;
   height: 100vh;
   background: #020b1c;
