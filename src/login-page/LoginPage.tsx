@@ -59,13 +59,32 @@ export const LoginPage: React.FC = () => {
 
   return (
     <div className="split-login-page">
-      <Link to="/" className="bms-back-glass">
-        <ArrowLeft size={15} />
-        <span>Back to Home</span>
-      </Link>
-
       {/* Left Half: 50% Deep Navy #020B1C Hero Panel */}
       <div className="split-login-left">
+        <Link
+          to="/"
+          className="bms-back-glass"
+          style={{
+            position: 'fixed',
+            top: 20,
+            left: 24,
+            zIndex: 20,
+            display: 'inline-flex',
+            alignItems: 'center',
+            gap: 8,
+            padding: '9px 16px',
+            borderRadius: 999,
+            background: '#ffffff',
+            color: '#0f2454',
+            fontSize: 13,
+            fontWeight: 600,
+            textDecoration: 'none',
+            boxShadow: '0 8px 22px rgba(13, 18, 22, 0.18)',
+          }}
+        >
+          <ArrowLeft size={15} />
+          <span>Back to Home</span>
+        </Link>
         <img
           src="/images/left-side.jpg?v=2"
           alt="BMS SENTINELAI-X Smart Building Management System"
