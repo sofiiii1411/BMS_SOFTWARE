@@ -169,7 +169,7 @@ export const LoginPage: React.FC = () => {
           </div>
 
           <img
-            src="/images/left-building.png"
+            src="/images/left-building.png?v=2"
             alt="BMS SENTINELAI-X Smart Building"
             style={{
               maxWidth: '82%',
