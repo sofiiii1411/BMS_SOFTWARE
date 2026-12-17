@@ -68,7 +68,7 @@ export const LoginPage: React.FC = () => {
           style={{
             position: 'fixed',
             top: 20,
-            right: 24,
+            left: 24,
             zIndex: 20,
             display: 'inline-flex',
             alignItems: 'center',
@@ -87,7 +87,7 @@ export const LoginPage: React.FC = () => {
           <span>Back to Home</span>
         </Link>
         <img
-          src="/images/left-side.jpg?v=3"
+          src="/images/left-side.jpg?v=4"
           alt="BMS SENTINELAI-X Smart Building Management System"
           className="split-login-hero-img"
         />
