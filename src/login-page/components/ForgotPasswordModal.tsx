@@ -41,11 +41,11 @@ export const ForgotPasswordModal: React.FC<ForgotPasswordModalProps> = ({
   const validateEmail = (): string | null => {
     const trimmed = email.trim().toLowerCase();
     if (!trimmed || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(trimmed)) {
-      setError('Invalid mail. Please enter an authorized BMS email.');
+      setError('Invalid mail');
       return null;
     }
     if (!offlineSqliteDb.selectUserByEmail(trimmed)) {
-      setError('Invalid mail. Please enter an authorized BMS email.');
+      setError('Invalid mail');
       return null;
     }
     return trimmed;
@@ -312,7 +312,11 @@ export const ForgotPasswordModal: React.FC<ForgotPasswordModalProps> = ({
         ) : verified ? (
           <form onSubmit={handleResetPassword}>
             {error && (
-              <div className="bms-glass-error" role="alert" style={{ marginBottom: 14 }}>
+              <div
+                className="bms-glass-error"
+                role="alert"
+                style={{ marginBottom: 14, textAlign: 'center', justifyContent: 'center' }}
+              >
                 <span>{error}</span>
               </div>
             )}
@@ -382,7 +386,11 @@ export const ForgotPasswordModal: React.FC<ForgotPasswordModalProps> = ({
         ) : otpSent ? (
           <form onSubmit={handleVerifyOtp}>
             {error && (
-              <div className="bms-glass-error" role="alert" style={{ marginBottom: 14 }}>
+              <div
+                className="bms-glass-error"
+                role="alert"
+                style={{ marginBottom: 14, textAlign: 'center', justifyContent: 'center' }}
+              >
                 <span>{error}</span>
               </div>
             )}
@@ -468,7 +476,11 @@ export const ForgotPasswordModal: React.FC<ForgotPasswordModalProps> = ({
         ) : (
           <form onSubmit={handleSendOtp}>
             {error && (
-              <div className="bms-glass-error" role="alert" style={{ marginBottom: 14 }}>
+              <div
+                className="bms-glass-error"
+                role="alert"
+                style={{ marginBottom: 14, textAlign: 'center', justifyContent: 'center' }}
+              >
                 <span>{error}</span>
               </div>
             )}
