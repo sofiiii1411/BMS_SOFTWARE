@@ -85,10 +85,7 @@ export const LoginPage: React.FC = () => {
             <span className="split-login-brand-name">BMS SENTINELAI-X</span>
           </div>
 
-          <h1 className="split-login-heading">Login to your account</h1>
-          <p className="split-login-subtitle">
-            Manage and monitor your building&apos;s efficiency
-          </p>
+          <h1 className="split-login-heading">Login your account</h1>
 
           {displayError && (
             <div className="bms-glass-error" role="alert" style={{ marginBottom: 16 }}>
@@ -155,12 +152,12 @@ export const LoginPage: React.FC = () => {
               className="split-submit-btn"
               disabled={submitting}
             >
-              {submitting ? 'Signing In...' : 'Log In'}
+              {submitting ? 'Signing In...' : 'Login'}
             </button>
           </form>
 
           <p className="split-footer-text">
-            Don&apos;t have an account?{' '}
+            Don&apos;t have account?{' '}
             <button
               type="button"
               className="split-register-link"
