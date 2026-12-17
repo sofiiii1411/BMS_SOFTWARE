@@ -335,7 +335,7 @@ export const LoginPage: React.FC = () => {
                   type="checkbox"
                   checked={rememberMe}
                   onChange={(e) => setRememberMe(e.target.checked)}
-                  style={{ accentColor: '#1d63eb', width: 15, height: 15 }}
+                  style={{ accentColor: '#4346c8', width: 15, height: 15 }}
                 />
                 <span>Remember me</span>
               </label>
@@ -357,14 +357,14 @@ export const LoginPage: React.FC = () => {
                 height: 48,
                 borderRadius: 12,
                 border: 'none',
-                background: '#1d63eb',
+                background: '#4346c8',
                 color: '#ffffff',
                 fontFamily: "'Cormorant Garamond', Georgia, serif",
                 fontSize: 19,
                 fontWeight: 700,
                 letterSpacing: '0.08em',
                 cursor: 'pointer',
-                boxShadow: '0 10px 24px rgba(29, 99, 235, 0.28)',
+                boxShadow: '0 10px 24px rgba(67, 70, 200, 0.28)',
               }}
             >
               {submitting ? 'SIGNING IN...' : 'LOGIN'}
