@@ -92,18 +92,81 @@ export const LoginPage: React.FC = () => {
           className="split-login-hero-img"
           style={{ position: 'absolute', inset: 0, width: '100%', height: '100%', objectFit: 'fill', zIndex: 1 }}
         />
-        <img
-          src="/images/left-building.png"
-          alt="BMS SENTINELAI-X Smart Building"
+        <div
           style={{
             position: 'relative',
             zIndex: 2,
-            maxWidth: '82%',
-            maxHeight: '82vh',
-            objectFit: 'contain',
-            display: 'block',
+            display: 'flex',
+            flexDirection: 'column',
+            alignItems: 'center',
+            justifyContent: 'center',
+            width: '100%',
+            padding: '20px 24px',
           }}
-        />
+        >
+          <div style={{ textAlign: 'center', marginBottom: 14 }}>
+            <div
+              style={{
+                fontFamily: "'Manrope', 'Inter', sans-serif",
+                fontSize: 'clamp(26px, 3vw, 42px)',
+                fontWeight: 900,
+                letterSpacing: '0.04em',
+                background: 'linear-gradient(180deg, #ffffff 0%, #e0f2fe 65%, #93c5fd 100%)',
+                WebkitBackgroundClip: 'text',
+                backgroundClip: 'text',
+                color: 'transparent',
+                lineHeight: 1.1,
+              }}
+            >
+              BMS SENTINELAI-X
+            </div>
+            <div
+              style={{
+                marginTop: 6,
+                display: 'flex',
+                alignItems: 'center',
+                justifyContent: 'center',
+                gap: 12,
+              }}
+            >
+              <span
+                style={{
+                  width: 44,
+                  height: 1.5,
+                  background: 'linear-gradient(90deg, transparent, #38bdf8)',
+                }}
+              />
+              <span
+                style={{
+                  fontSize: 'clamp(12px, 1.15vw, 15px)',
+                  fontWeight: 500,
+                  color: '#bfdbfe',
+                  letterSpacing: '0.04em',
+                }}
+              >
+                Smart Building Management System
+              </span>
+              <span
+                style={{
+                  width: 44,
+                  height: 1.5,
+                  background: 'linear-gradient(90deg, #38bdf8, transparent)',
+                }}
+              />
+            </div>
+          </div>
+
+          <img
+            src="/images/left-building.png"
+            alt="BMS SENTINELAI-X Smart Building"
+            style={{
+              maxWidth: '78%',
+              maxHeight: '70vh',
+              objectFit: 'contain',
+              display: 'block',
+            }}
+          />
+        </div>
       </div>
 
       {/* Right Half: 50% Clean White #FFFFFF Login Form */}
