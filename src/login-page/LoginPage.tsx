@@ -107,6 +107,18 @@ export const LoginPage: React.FC = () => {
           <div style={{ textAlign: 'center', marginBottom: 14 }}>
             <div
               style={{
+                fontSize: 12,
+                fontWeight: 700,
+                letterSpacing: '0.24em',
+                color: '#93c5fd',
+                textTransform: 'uppercase',
+                marginBottom: 6,
+              }}
+            >
+              WELCOME BACK
+            </div>
+            <div
+              style={{
                 fontFamily: "'Manrope', 'Inter', sans-serif",
                 fontSize: 'clamp(26px, 3vw, 42px)',
                 fontWeight: 900,
