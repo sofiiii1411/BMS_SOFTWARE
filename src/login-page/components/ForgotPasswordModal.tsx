@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import { ArrowRight, CheckCircle2, Lock, Mail, Usb, X } from 'lucide-react';
+import { offlineSqliteDb } from '../../storage/offlineSqliteDb';
 
 interface ForgotPasswordModalProps {
   open: boolean;
@@ -27,7 +28,11 @@ export const ForgotPasswordModal: React.FC<ForgotPasswordModalProps> = ({
     setError(null);
     const trimmed = email.trim().toLowerCase();
     if (!trimmed || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(trimmed)) {
-      setError('Please enter a valid registered Gmail address.');
+      setError('Invalid mail. Please enter an authorized BMS email.');
+      return;
+    }
+    if (!offlineSqliteDb.selectUserByEmail(trimmed)) {
+      setError('Invalid mail. Please enter an authorized BMS email.');
       return;
     }
     setOtpSent(true);
