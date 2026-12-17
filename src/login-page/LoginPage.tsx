@@ -181,7 +181,7 @@ export const LoginPage: React.FC = () => {
             }}
           />
 
-          <div style={{ textAlign: 'center', marginTop: 4 }}>
+          <div style={{ textAlign: 'center', marginTop: -12 }}>
             <div
               style={{
                 fontFamily: "'Manrope', 'Inter', sans-serif",
