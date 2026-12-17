@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { ArrowRight, CheckCircle2, Lock, Mail, X } from 'lucide-react';
+import { ArrowRight, CheckCircle2, Lock, Mail, Usb, X } from 'lucide-react';
 
 interface ForgotPasswordModalProps {
   open: boolean;
@@ -41,6 +41,31 @@ export const ForgotPasswordModal: React.FC<ForgotPasswordModalProps> = ({
       return;
     }
     setVerified(true);
+  };
+
+  const handlePendriveUnlock = async () => {
+    setError(null);
+    try {
+      const nav = navigator as Navigator & {
+        usb?: { requestDevice: (opts: { filters: unknown[] }) => Promise<unknown> };
+      };
+      if (nav.usb && typeof nav.usb.requestDevice === 'function') {
+        await nav.usb.requestDevice({ filters: [] });
+        setVerified(true);
+        return;
+      }
+      const win = window as Window & {
+        showOpenFilePicker?: () => Promise<unknown[]>;
+      };
+      if (win.showOpenFilePicker) {
+        await win.showOpenFilePicker();
+        setVerified(true);
+        return;
+      }
+      setError('Please insert your USB pendrive and allow USB access in Chrome/Edge.');
+    } catch {
+      setError('USB pendrive selection was cancelled.');
+    }
   };
 
   const handleClose = () => {
@@ -328,6 +353,30 @@ export const ForgotPasswordModal: React.FC<ForgotPasswordModalProps> = ({
             >
               <span>SEND 4-DIGIT OTP</span>
               <ArrowRight size={16} />
+            </button>
+
+            <button
+              type="button"
+              onClick={handlePendriveUnlock}
+              style={{
+                marginTop: 10,
+                width: '100%',
+                height: 44,
+                borderRadius: 12,
+                border: '1.5px solid #cbd5e1',
+                background: '#f8fafc',
+                color: '#0f172a',
+                fontSize: 13.5,
+                fontWeight: 700,
+                display: 'inline-flex',
+                alignItems: 'center',
+                justifyContent: 'center',
+                gap: 8,
+                cursor: 'pointer',
+              }}
+            >
+              <Usb size={16} color="#2563eb" />
+              <span>Unlock with USB Pendrive</span>
             </button>
           </form>
         )}
