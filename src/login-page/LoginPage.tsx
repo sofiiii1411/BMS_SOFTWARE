@@ -107,7 +107,7 @@ export const LoginPage: React.FC = () => {
           <div style={{ textAlign: 'center', marginBottom: 4 }}>
             <div
               style={{
-                fontSize: 16,
+                fontSize: 18,
                 fontWeight: 700,
                 letterSpacing: '0.28em',
                 wordSpacing: '0.25em',
@@ -121,7 +121,7 @@ export const LoginPage: React.FC = () => {
             <div
               style={{
                 fontFamily: "'Manrope', 'Inter', sans-serif",
-                fontSize: 'clamp(26px, 3vw, 42px)',
+                fontSize: 'clamp(30px, 3.5vw, 48px)',
                 fontWeight: 900,
                 letterSpacing: '0.1em',
                 wordSpacing: '0.2em',
@@ -149,7 +149,7 @@ export const LoginPage: React.FC = () => {
               />
               <span
                 style={{
-                  fontSize: 'clamp(12px, 1.15vw, 15px)',
+                  fontSize: 'clamp(14px, 1.35vw, 17px)',
                   fontWeight: 500,
                   color: '#bfdbfe',
                   letterSpacing: '0.1em',
@@ -185,7 +185,7 @@ export const LoginPage: React.FC = () => {
             <div
               style={{
                 fontFamily: "'Manrope', 'Inter', sans-serif",
-                fontSize: 'clamp(16px, 1.8vw, 24px)',
+                fontSize: 'clamp(18px, 2.1vw, 28px)',
                 fontWeight: 800,
                 color: '#ffffff',
                 letterSpacing: '0.12em',
@@ -197,7 +197,7 @@ export const LoginPage: React.FC = () => {
             <div
               style={{
                 marginTop: 4,
-                fontSize: 'clamp(10px, 0.95vw, 13px)',
+                fontSize: 'clamp(12px, 1.15vw, 15px)',
                 fontWeight: 500,
                 color: '#ffffff',
                 letterSpacing: '0.18em',
