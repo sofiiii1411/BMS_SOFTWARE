@@ -174,7 +174,7 @@ export const ForgotPasswordModal: React.FC<ForgotPasswordModalProps> = ({
           maxWidth: 420,
           padding: '32px 28px 28px',
           borderRadius: 24,
-          border: '2.5px solid transparent',
+          border: '2.8px solid transparent',
           background:
             'linear-gradient(#ffffff, #ffffff) padding-box, linear-gradient(135deg, #ec4899 0%, #8b5cf6 50%, #f97316 100%) border-box',
           boxShadow: '0 28px 70px rgba(15, 23, 42, 0.35)',
