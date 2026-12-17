@@ -538,7 +538,9 @@ export const ForgotPasswordModal: React.FC<ForgotPasswordModalProps> = ({
                 boxShadow: '0 10px 24px rgba(37, 99, 235, 0.28)',
               }}
             >
-              <span>SEND 4-DIGIT OTP</span>
+              <span>
+                SEND 4<span className="rs-hyphen">-</span>DIGIT OTP
+              </span>
               <ArrowRight size={16} />
             </button>
 
