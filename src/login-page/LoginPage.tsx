@@ -111,7 +111,7 @@ export const LoginPage: React.FC = () => {
                 fontWeight: 700,
                 letterSpacing: '0.28em',
                 wordSpacing: '0.25em',
-                color: '#93c5fd',
+                color: '#ffffff',
                 textTransform: 'uppercase',
                 marginBottom: 8,
               }}
