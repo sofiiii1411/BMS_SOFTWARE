@@ -40,6 +40,18 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     const existing = offlineSqliteDb.getSession();
     setUser(existing);
     setLoading(false);
+
+    const timer = window.setInterval(() => {
+      const valid = offlineSqliteDb.getSession();
+      setUser((prev) => {
+        if (prev && !valid) {
+          setAuthError('ACCOUNT EXPIRED: Your temporary access has expired.');
+        }
+        return valid;
+      });
+    }, 15_000);
+
+    return () => window.clearInterval(timer);
   }, []);
 
   const clearAuthError = useCallback(() => setAuthError(null), []);

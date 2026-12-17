@@ -5,6 +5,7 @@ import { useAuth } from '../../auth/AuthContext';
 import { ROLE_LABELS, UserRole } from '../../data/accountsCatalog';
 import { BrandMark } from '../../landing-page/components/Navbar';
 import { BmsSidebar } from '../../components/sidebar/BmsSidebar';
+import { AccountLifecyclePanel } from './AccountLifecyclePanel';
 import '../../login-page/login.css';
 
 interface DashboardPlaceholderProps {
@@ -101,6 +102,10 @@ export const DashboardPlaceholder: React.FC<DashboardPlaceholderProps> = ({
                 <span>Public Landing Page</span>
               </Link>
             </div>
+
+            {user?.role === 'super_admin' && (
+              <AccountLifecyclePanel actorEmail={user.email} />
+            )}
           </div>
         </div>
       </div>

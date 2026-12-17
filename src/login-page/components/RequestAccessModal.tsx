@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { CheckCircle2, Lock, Mail, Phone, User, X } from 'lucide-react';
 import { offlineSqliteDb } from '../../storage/offlineSqliteDb';
+import { computeExpiryUtcIso, formatISTDate, formatISTTime } from '../../utils/istTime';
 
 interface RequestAccessModalProps {
   open: boolean;
@@ -17,6 +18,10 @@ export const RequestAccessModal: React.FC<RequestAccessModalProps> = ({ open, on
   const [roomPin, setRoomPin] = useState('');
   const [password, setPassword] = useState('');
   const [confirmPassword, setConfirmPassword] = useState('');
+  const [durationPreset, setDurationPreset] = useState<string>('30');
+  const [customDays, setCustomDays] = useState<string>('10');
+  const [expiryTime24h, setExpiryTime24h] = useState<string>('23:59');
+  const [retentionOption, setRetentionOption] = useState<string>('30');
   const [error, setError] = useState<string | null>(null);
   const [submittedApprover, setSubmittedApprover] = useState<string | null>(null);
 
@@ -46,6 +51,13 @@ export const RequestAccessModal: React.FC<RequestAccessModalProps> = ({ open, on
       return;
     }
 
+    const effectiveDays =
+      durationPreset === 'custom'
+        ? Math.max(1, Math.floor(Number(customDays) || 1))
+        : Number(durationPreset);
+    const deletionRetentionDays =
+      retentionOption === 'keep' ? null : Number(retentionOption);
+
     try {
       const req = offlineSqliteDb.registerCustomerWithPin({
         fullName,
@@ -56,6 +68,9 @@ export const RequestAccessModal: React.FC<RequestAccessModalProps> = ({ open, on
         roomNumber: accountType === 'room_user' ? roomNumber : null,
         roomPin,
         password,
+        requestedDurationDays: effectiveDays,
+        expiryTime24h,
+        deletionRetentionDays,
       });
       setSubmittedApprover(req.approverEmail);
     } catch (err) {
@@ -304,6 +319,84 @@ export const RequestAccessModal: React.FC<RequestAccessModalProps> = ({ open, on
                 className="bms-glass-input"
                 required
               />
+            </div>
+
+            <div style={{ display: 'flex', flexDirection: 'column', gap: 8, padding: '10px 12px', borderRadius: 10, background: '#f8fafc', border: '1px solid #e2e8f0' }}>
+              <label style={{ fontSize: 12, fontWeight: 600, color: '#0f172a' }}>
+                How long do you need access to this room?
+              </label>
+              <div style={{ display: 'grid', gridTemplateColumns: durationPreset === 'custom' ? '1fr 1fr' : '1fr', gap: 8 }}>
+                <select
+                  value={durationPreset}
+                  onChange={(e) => setDurationPreset(e.target.value)}
+                  className="bms-glass-input"
+                  style={{ paddingLeft: 10 }}
+                >
+                  <option value="1">1 Day</option>
+                  <option value="3">3 Days</option>
+                  <option value="7">7 Days</option>
+                  <option value="15">15 Days</option>
+                  <option value="30">30 Days</option>
+                  <option value="60">60 Days</option>
+                  <option value="90">90 Days</option>
+                  <option value="custom">Custom Duration</option>
+                </select>
+                {durationPreset === 'custom' && (
+                  <input
+                    type="number"
+                    min={1}
+                    max={365}
+                    value={customDays}
+                    onChange={(e) => setCustomDays(e.target.value)}
+                    placeholder="Days"
+                    className="bms-glass-input"
+                    style={{ paddingLeft: 10 }}
+                  />
+                )}
+              </div>
+
+              <label style={{ fontSize: 12, fontWeight: 600, color: '#0f172a', marginTop: 4 }}>
+                At what time should your access expire? (IST – Asia/Kolkata)
+              </label>
+              <input
+                type="time"
+                value={expiryTime24h}
+                onChange={(e) => setExpiryTime24h(e.target.value)}
+                className="bms-glass-input"
+                style={{ paddingLeft: 10 }}
+              />
+
+              <label style={{ fontSize: 12, fontWeight: 600, color: '#0f172a', marginTop: 4 }}>
+                When should your temporary account be permanently deleted?
+              </label>
+              <select
+                value={retentionOption}
+                onChange={(e) => setRetentionOption(e.target.value)}
+                className="bms-glass-input"
+                style={{ paddingLeft: 10 }}
+              >
+                <option value="7">7 Days After Expiry</option>
+                <option value="15">15 Days After Expiry</option>
+                <option value="30">30 Days After Expiry</option>
+                <option value="60">60 Days After Expiry</option>
+                <option value="keep">Keep Account Until Administrator Deletes It</option>
+              </select>
+              <div style={{ fontSize: 11, color: '#64748b' }}>
+                Note: Automatic logout happens at expiry; permanent deletion happens only after the retention period.
+              </div>
+
+              {(() => {
+                const days = durationPreset === 'custom' ? Math.max(1, Math.floor(Number(customDays) || 1)) : Number(durationPreset);
+                const nowMs = Date.now();
+                const previewIso = computeExpiryUtcIso(nowMs, days, expiryTime24h);
+                return (
+                  <div style={{ fontSize: 11.5, color: '#1e293b', background: '#eff6ff', padding: '8px 10px', borderRadius: 8, border: '1px solid #bfdbfe', lineHeight: 1.5 }}>
+                    <div><strong>Customer:</strong> {fullName.trim() || '—'} · <strong>Room:</strong> {accountType === 'room_user' ? roomNumber : `Floor ${floor} Manager`}</div>
+                    <div><strong>Access Duration:</strong> {days} Day{days > 1 ? 's' : ''} · <strong>Reg:</strong> {formatISTDate(nowMs)}</div>
+                    <div><strong>Expiry:</strong> {formatISTDate(previewIso)}, {formatISTTime(previewIso)}</div>
+                  </div>
+                );
+              })()}
             </div>
 
             <button
