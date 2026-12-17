@@ -113,7 +113,7 @@ export const LoginPage: React.FC = () => {
             <img
               src="/images/logo.png"
               alt="SENTINEL AI-X Logo"
-              style={{ width: 64, height: 64, objectFit: 'contain', display: 'block', margin: '0 auto 10px' }}
+              style={{ width: 82, height: 82, objectFit: 'contain', display: 'block', margin: '0 auto 12px' }}
             />
             <div
               style={{
@@ -121,7 +121,7 @@ export const LoginPage: React.FC = () => {
                 WebkitBackgroundClip: 'text',
                 backgroundClip: 'text',
                 color: 'transparent',
-                fontSize: 13,
+                fontSize: 16,
                 fontWeight: 800,
                 letterSpacing: '0.28em',
                 textTransform: 'uppercase',
@@ -132,18 +132,18 @@ export const LoginPage: React.FC = () => {
             <div
               aria-hidden="true"
               style={{
-                width: 48,
-                height: 3,
+                width: 64,
+                height: 3.5,
                 borderRadius: 999,
                 background: 'linear-gradient(90deg, #ec4899 0%, #8b5cf6 50%, #0ea5e9 100%)',
-                margin: '10px auto 12px',
+                margin: '12px auto 14px',
               }}
             />
             <h1
               style={{
                 margin: 0,
                 fontFamily: "'Cormorant Garamond', Georgia, serif",
-                fontSize: 32,
+                fontSize: 38,
                 fontWeight: 800,
                 color: '#0f172a',
                 letterSpacing: '0.04em',
