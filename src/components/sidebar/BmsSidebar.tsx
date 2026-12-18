@@ -1,5 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
+import { BrandMark } from '../../landing-page/components/Navbar';
 import {
   Activity,
   BarChart3,
@@ -177,7 +178,7 @@ export const BmsSidebar: React.FC<BmsSidebarProps> = ({ mobileOpen, onCloseMobil
         <div className="bms-sb-header">
           {!collapsed && (
             <div className="bms-sb-brand">
-              <span className="bms-sb-brand-dot" aria-hidden="true" />
+              <BrandMark compact />
               <div className="bms-sb-brand-copy">
                 <strong>SENTINELAI-X</strong>
                 <span>BMS Navigation</span>
