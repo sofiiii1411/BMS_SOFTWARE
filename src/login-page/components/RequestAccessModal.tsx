@@ -1,5 +1,5 @@
-import React, { useRef, useState } from 'react';
-import { CheckCircle2, Lock, Mail, Phone, User, UserPlus, X } from 'lucide-react';
+import React, { useEffect, useRef, useState } from 'react';
+import { Check, CheckCircle2, Clock, Lock, Mail, Phone, User, UserPlus, X } from 'lucide-react';
 import { CountryCode } from 'libphonenumber-js';
 import { InternationalPhoneInput } from '../../components/InternationalPhoneInput';
 import { validatePhoneNumber } from '../../utils/phoneValidation';
@@ -37,6 +37,11 @@ export const RequestAccessModal: React.FC<RequestAccessModalProps> = ({ open, on
   const [customHours, setCustomHours] = useState<string>('0');
   const [expiryTime24h, setExpiryTime24h] = useState<string>('23:59');
   const [expiryTimeZone, setExpiryTimeZone] = useState<string>(IST_TIMEZONE);
+  const [lockExpiresAt, setLockExpiresAt] = useState<string | null>(null);
+  const [lockSecondsLeft, setLockSecondsLeft] = useState<number>(0);
+  const [roomMessage, setRoomMessage] = useState<string | null>(null);
+  const [gridTick, setGridTick] = useState<number>(0);
+  const clientLockIdRef = useRef<string>(`client-${Date.now()}-${Math.random().toString(36).slice(2, 7)}`);
   const [error, setError] = useState<string | null>(null);
   const [submittedApprover, setSubmittedApprover] = useState<string | null>(null);
   const [paymentRecord, setPaymentRecord] = useState<PaymentRecordRow | null>(null);
@@ -54,7 +59,24 @@ export const RequestAccessModal: React.FC<RequestAccessModalProps> = ({ open, on
     el.focus();
   };
 
+  useEffect(() => {
+    if (!open) return;
+    const interval = window.setInterval(() => {
+      setGridTick((t) => t + 1);
+      if (lockExpiresAt) {
+        const secs = Math.max(0, Math.floor((new Date(lockExpiresAt).getTime() - Date.now()) / 1000));
+        setLockSecondsLeft(secs);
+        if (secs === 0) {
+          setLockExpiresAt(null);
+          setRoomMessage('Your temporary room selection has expired. Please select an available room again.');
+        }
+      }
+    }, 1000);
+    return () => window.clearInterval(interval);
+  }, [open, lockExpiresAt]);
+
   if (!open) return null;
+  void gridTick;
 
   const roomsForFloor = Array.from({ length: 10 }, (_, i) => floor * 100 + (i + 1));
 
@@ -178,6 +200,10 @@ export const RequestAccessModal: React.FC<RequestAccessModalProps> = ({ open, on
   };
 
   const handleClose = () => {
+    offlineSqliteDb.releaseRoomLock(clientLockIdRef.current);
+    setLockExpiresAt(null);
+    setLockSecondsLeft(0);
+    setRoomMessage(null);
     setError(null);
     setSubmittedApprover(null);
     setPaymentRecord(null);
@@ -451,33 +477,183 @@ export const RequestAccessModal: React.FC<RequestAccessModalProps> = ({ open, on
               </select>
             </div>
 
-            {accountType === 'room_user' && (
-              <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 10 }}>
-                <select
-                  value={roomNumber}
-                  onChange={(e) => setRoomNumber(Number(e.target.value))}
-                  className="reg-clean-field"
-                >
-                  {roomsForFloor.map((r) => (
-                    <option key={r} value={r}>
-                      Room {r}
-                    </option>
-                  ))}
-                </select>
+            {accountType === 'room_user' && (() => {
+              const tiers = offlineSqliteDb.getPricingTiers().filter((t) => t.enabled);
+              const tier = tiers.find((t) => t.id === durationPreset);
+              const hours =
+                durationPreset === 'custom'
+                  ? Math.max(1, Math.floor(Number(customDays) || 0) * 24 + Math.floor(Number(customHours) || 0))
+                  : (tier?.hours ?? 720);
+              const days = Math.max(1, Math.ceil(hours / 24));
+              const reqStartIso = new Date().toISOString();
+              const reqEndIso = computeExpiryUtcIsoInZone(Date.now(), days, expiryTime24h, expiryTimeZone);
+              const roomGrid = offlineSqliteDb.getRoomAvailabilityForFloor(
+                floor,
+                reqStartIso,
+                reqEndIso,
+                clientLockIdRef.current
+              );
+              const availCount = roomGrid.filter((r) => r.status === 'available').length;
+              const bookedCount = roomGrid.filter((r) => r.status === 'booked').length;
+              const pendingCount = roomGrid.filter(
+                (r) => r.status === 'pending' || r.status === 'held_by_other'
+              ).length;
 
-                <input
-                  ref={pinRef}
-                  type="password"
-                  inputMode="numeric"
-                  maxLength={4}
-                  value={roomPin}
-                  onChange={(e) => setRoomPin(e.target.value)}
-                  placeholder="Room PIN (4 digits)"
-                  className="reg-clean-field"
-                  required
-                />
-              </div>
-            )}
+              const handleRoomCardClick = (item: (typeof roomGrid)[number]) => {
+                setRoomMessage(null);
+                if (item.status === 'booked') {
+                  setRoomMessage('This room is already assigned. Please select another available room.');
+                  return;
+                }
+                if (item.status === 'pending') {
+                  setRoomMessage('This room has a pending access request. Please select another available room.');
+                  return;
+                }
+                if (item.status === 'held_by_other') {
+                  setRoomMessage('This room is currently being selected by another user.');
+                  return;
+                }
+                try {
+                  const lock = offlineSqliteDb.acquireRoomLock(
+                    item.roomNumber,
+                    floor,
+                    clientLockIdRef.current,
+                    reqStartIso,
+                    reqEndIso
+                  );
+                  setRoomNumber(item.roomNumber);
+                  setLockExpiresAt(lock.lockExpiresAt);
+                  setLockSecondsLeft(300);
+                  setRoomMessage('Room successfully reserved temporarily. Complete registration within 5 minutes.');
+                } catch (err) {
+                  setRoomMessage(err instanceof Error ? err.message : 'Unable to lock room.');
+                }
+              };
+
+              return (
+                <div style={{ display: 'flex', flexDirection: 'column', gap: 10, padding: '10px 12px', borderRadius: 12, background: '#f8fafc', border: '1px solid #e2e8f0' }}>
+                  <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap' }}>
+                    {[1, 2, 3, 4, 5].map((f) => (
+                      <button
+                        key={f}
+                        type="button"
+                        onClick={() => handleFloorChange(f)}
+                        style={{
+                          flex: 1,
+                          minWidth: 58,
+                          padding: '6px 8px',
+                          borderRadius: 8,
+                          border: floor === f ? '1px solid #3b4cca' : '1px solid #cbd5e1',
+                          background: floor === f ? '#3b4cca' : '#ffffff',
+                          color: floor === f ? '#ffffff' : '#334155',
+                          fontSize: 12,
+                          fontWeight: 700,
+                          cursor: 'pointer',
+                        }}
+                      >
+                        Floor {f}
+                      </button>
+                    ))}
+                  </div>
+
+                  <div style={{ display: 'flex', justifyContent: 'space-between', flexWrap: 'wrap', gap: 6, fontSize: 11, color: '#475569' }}>
+                    <span>🟢 Available ({availCount})</span>
+                    <span>🔴 Booked ({bookedCount})</span>
+                    <span>🟠 Pending ({pendingCount})</span>
+                    <span>Total: 10</span>
+                  </div>
+
+                  <div className="reg-room-grid">
+                    {roomGrid.map((item) => {
+                      const isSelected = item.status === 'selected_by_you' || (roomNumber === item.roomNumber && item.status === 'available' && lockExpiresAt !== null);
+                      const bg = isSelected
+                        ? '#eff6ff'
+                        : item.status === 'available'
+                          ? '#f0fdf4'
+                          : item.status === 'booked'
+                            ? '#fef2f2'
+                            : '#fff7ed';
+                      const border = isSelected
+                        ? '2px solid #2563eb'
+                        : item.status === 'available'
+                          ? '1px solid #86efac'
+                          : item.status === 'booked'
+                            ? '1px solid #fca5a5'
+                            : '1px solid #fdba74';
+                      const color = isSelected
+                        ? '#1d4ed8'
+                        : item.status === 'available'
+                          ? '#166534'
+                          : item.status === 'booked'
+                            ? '#dc2626'
+                            : '#c2410c';
+
+                      return (
+                        <button
+                          key={item.roomNumber}
+                          type="button"
+                          onClick={() => handleRoomCardClick(item)}
+                          style={{
+                            padding: '8px 6px',
+                            borderRadius: 10,
+                            background: bg,
+                            border,
+                            color,
+                            cursor: item.status === 'booked' ? 'not-allowed' : 'pointer',
+                            textAlign: 'left',
+                            display: 'flex',
+                            flexDirection: 'column',
+                            gap: 2,
+                            transition: 'transform 0.15s ease',
+                          }}
+                        >
+                          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', fontWeight: 800, fontSize: 13 }}>
+                            <span>{item.roomNumber}</span>
+                            {isSelected ? (
+                              <Check size={13} />
+                            ) : item.status === 'booked' ? (
+                              <Lock size={12} />
+                            ) : item.status === 'pending' || item.status === 'held_by_other' ? (
+                              <Clock size={12} />
+                            ) : null}
+                          </div>
+                          <div style={{ fontSize: 10.5, opacity: 0.85 }}>{item.bhk}</div>
+                          <div style={{ fontSize: 10, fontWeight: 700 }}>
+                            {isSelected
+                              ? `Held ${Math.floor(lockSecondsLeft / 60)}:${String(lockSecondsLeft % 60).padStart(2, '0')}`
+                              : item.status === 'available'
+                                ? 'Available'
+                                : item.status === 'booked'
+                                  ? 'Booked'
+                                  : item.status === 'held_by_other'
+                                    ? 'Temp Held'
+                                    : 'Pending'}
+                          </div>
+                        </button>
+                      );
+                    })}
+                  </div>
+
+                  {roomMessage && (
+                    <div style={{ fontSize: 11.5, fontWeight: 600, color: lockExpiresAt ? '#1d4ed8' : '#dc2626' }}>
+                      {roomMessage}
+                    </div>
+                  )}
+
+                  <input
+                    ref={pinRef}
+                    type="password"
+                    inputMode="numeric"
+                    maxLength={4}
+                    value={roomPin}
+                    onChange={(e) => setRoomPin(e.target.value)}
+                    placeholder={`Room ${roomNumber} PIN (4 digits)`}
+                    className="reg-clean-field"
+                    required
+                  />
+                </div>
+              );
+            })()}
 
             <div className="bms-glass-input-wrap">
               <Lock size={15} className="bms-glass-input-icon" />

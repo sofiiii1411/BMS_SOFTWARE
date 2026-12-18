@@ -115,6 +115,33 @@ export interface PaymentRecordRow {
   createdAt: string;
 }
 
+export type RoomGridStatus =
+  | 'available'
+  | 'booked'
+  | 'pending'
+  | 'held_by_other'
+  | 'selected_by_you'
+  | 'maintenance';
+
+export interface RoomLockRow {
+  roomNumber: number;
+  floorNumber: number;
+  lockOwnerId: string;
+  accessStart: string;
+  accessEnd: string;
+  lockCreatedAt: string;
+  lockExpiresAt: string;
+  lockStatus: 'active' | 'released' | 'expired';
+}
+
+export interface RoomAvailabilityItem {
+  roomNumber: number;
+  floor: number;
+  bhk: BhkCategory;
+  status: RoomGridStatus;
+  lockExpiresAt?: string | null;
+}
+
 export interface NotificationLogRow {
   id: string;
   recipientEmail: string;
@@ -146,6 +173,7 @@ interface OfflineDatabaseSchema {
   pricing_tiers?: PricingTierRow[];
   custom_pricing_rule?: { perHour1Bhk: number; perHour2Bhk: number };
   payment_records?: PaymentRecordRow[];
+  room_locks?: RoomLockRow[];
 }
 
 function hashPin(roomNumber: number, pin: string): string {
@@ -1101,5 +1129,144 @@ export const offlineSqliteDb = {
     });
     writeDb(db);
     return db.payment_records[idx];
+  },
+
+  getRoomAvailabilityForFloor(
+    floor: number,
+    requestedStartIso: string,
+    requestedEndIso: string,
+    currentClientId: string,
+    nowMs = Date.now()
+  ): RoomAvailabilityItem[] {
+    const db = readDb();
+    const configs = this.getRoomConfigs().filter((c) => c.floor === floor);
+    if (!db.room_locks) db.room_locks = [];
+
+    let locksChanged = false;
+    for (const lock of db.room_locks) {
+      if (lock.lockStatus === 'active' && new Date(lock.lockExpiresAt).getTime() <= nowMs) {
+        lock.lockStatus = 'expired';
+        locksChanged = true;
+      }
+    }
+    if (locksChanged) writeDb(db);
+
+    const reqStart = new Date(requestedStartIso).getTime();
+    const reqEnd = new Date(requestedEndIso).getTime();
+    const overlaps = (sIso?: string | null, eIso?: string | null) => {
+      if (!sIso || !eIso) return false;
+      const s = new Date(sIso).getTime();
+      const e = new Date(eIso).getTime();
+      return s < reqEnd && e > reqStart;
+    };
+
+    return configs.map((cfg) => {
+      const hasConfirmed = db.users.some(
+        (u) =>
+          !u.is_permanent &&
+          u.assignedRoom === cfg.roomNumber &&
+          u.active &&
+          (u.account_status === 'active' || !u.account_status) &&
+          overlaps(u.access_started_at, u.access_expires_at)
+      );
+      if (hasConfirmed) {
+        return { roomNumber: cfg.roomNumber, floor, bhk: cfg.bhk, status: 'booked' };
+      }
+
+      const hasPending = db.registration_requests.some(
+        (r) =>
+          r.roomNumber === cfg.roomNumber &&
+          r.status === 'pending' &&
+          overlaps(r.createdAt, r.requested_expires_at)
+      );
+      if (hasPending) {
+        return { roomNumber: cfg.roomNumber, floor, bhk: cfg.bhk, status: 'pending' };
+      }
+
+      const activeLock = db.room_locks!.find(
+        (l) =>
+          l.roomNumber === cfg.roomNumber &&
+          l.lockStatus === 'active' &&
+          new Date(l.lockExpiresAt).getTime() > nowMs &&
+          overlaps(l.accessStart, l.accessEnd)
+      );
+      if (activeLock) {
+        return {
+          roomNumber: cfg.roomNumber,
+          floor,
+          bhk: cfg.bhk,
+          status: activeLock.lockOwnerId === currentClientId ? 'selected_by_you' : 'held_by_other',
+          lockExpiresAt: activeLock.lockExpiresAt,
+        };
+      }
+
+      return { roomNumber: cfg.roomNumber, floor, bhk: cfg.bhk, status: 'available' };
+    });
+  },
+
+  acquireRoomLock(
+    roomNumber: number,
+    floorNumber: number,
+    lockOwnerId: string,
+    accessStart: string,
+    accessEnd: string,
+    nowMs = Date.now()
+  ): RoomLockRow {
+    const availability = this.getRoomAvailabilityForFloor(
+      floorNumber,
+      accessStart,
+      accessEnd,
+      lockOwnerId,
+      nowMs
+    );
+    const target = availability.find((r) => r.roomNumber === roomNumber);
+    if (!target) throw new Error(`Room ${roomNumber} not found.`);
+    if (target.status === 'booked') {
+      throw new Error('This room is already assigned. Please select another available room.');
+    }
+    if (target.status === 'pending') {
+      throw new Error('This room has a pending access request. Please select another available room.');
+    }
+    if (target.status === 'held_by_other') {
+      throw new Error('This room is currently being selected by another user.');
+    }
+
+    const db = readDb();
+    if (!db.room_locks) db.room_locks = [];
+    for (const l of db.room_locks) {
+      if (l.lockOwnerId === lockOwnerId && l.lockStatus === 'active') {
+        l.lockStatus = 'released';
+      }
+    }
+    const newLock: RoomLockRow = {
+      roomNumber,
+      floorNumber,
+      lockOwnerId,
+      accessStart,
+      accessEnd,
+      lockCreatedAt: new Date(nowMs).toISOString(),
+      lockExpiresAt: new Date(nowMs + 5 * 60 * 1000).toISOString(),
+      lockStatus: 'active',
+    };
+    db.room_locks.push(newLock);
+    writeDb(db);
+    return newLock;
+  },
+
+  releaseRoomLock(lockOwnerId: string, roomNumber?: number): void {
+    const db = readDb();
+    if (!db.room_locks) return;
+    let changed = false;
+    for (const l of db.room_locks) {
+      if (
+        l.lockOwnerId === lockOwnerId &&
+        l.lockStatus === 'active' &&
+        (roomNumber === undefined || l.roomNumber === roomNumber)
+      ) {
+        l.lockStatus = 'released';
+        changed = true;
+      }
+    }
+    if (changed) writeDb(db);
   },
 };
