@@ -280,7 +280,7 @@ export const ForgotPasswordModal: React.FC<ForgotPasswordModalProps> = ({
                 ? usbDetail || 'Identity verified. Set a new password below.'
                 : otpSent
                   ? `OTP has been sent to ${email}`
-                  : 'Enter your authorized Gmail for a 4-digit OTP.'}
+                  : null}
           </p>
         </div>
 
