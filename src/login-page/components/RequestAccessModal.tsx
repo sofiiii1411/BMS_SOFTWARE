@@ -40,6 +40,7 @@ export const RequestAccessModal: React.FC<RequestAccessModalProps> = ({ open, on
   const [fullName, setFullName] = useState('');
   const [nameTouched, setNameTouched] = useState(false);
   const [personalEmail, setPersonalEmail] = useState('');
+  const [emailTouched, setEmailTouched] = useState(false);
   const [phone, setPhone] = useState('');
   const [phoneCountry, setPhoneCountry] = useState<CountryCode>('IN');
   const [phoneE164, setPhoneE164] = useState<string | null>(null);
@@ -131,8 +132,9 @@ export const RequestAccessModal: React.FC<RequestAccessModalProps> = ({ open, on
       focusField(nameRef.current);
       return;
     }
-    if (!personalEmail.trim()) {
-      setError('Please enter your email address.');
+    if (!personalEmail.trim() || !/^[^\s@]+@gmail\.com$/i.test(personalEmail.trim())) {
+      setEmailTouched(true);
+      setError('Please enter a valid email ending with @gmail.com.');
       focusField(emailRef.current);
       return;
     }
@@ -563,17 +565,28 @@ export const RequestAccessModal: React.FC<RequestAccessModalProps> = ({ open, on
               })()}
             </div>
 
-            <div className="bms-glass-input-wrap">
-              <Mail size={15} className="bms-glass-input-icon" />
-              <input
-                ref={emailRef}
-                type="email"
-                value={personalEmail}
-                onChange={(e) => setPersonalEmail(e.target.value)}
-                placeholder="Personal Email"
-                className="bms-glass-input"
-                required
-              />
+            <div>
+              <div className="bms-glass-input-wrap">
+                <Mail size={15} className="bms-glass-input-icon" />
+                <input
+                  ref={emailRef}
+                  type="email"
+                  value={personalEmail}
+                  onChange={(e) => {
+                    if (!emailTouched) setEmailTouched(true);
+                    setPersonalEmail(e.target.value);
+                  }}
+                  onBlur={() => setEmailTouched(true)}
+                  placeholder="Personal Email (@gmail.com)"
+                  className="bms-glass-input"
+                  required
+                />
+              </div>
+              {emailTouched && !/^[^\s@]+@gmail\.com$/i.test(personalEmail.trim()) && (
+                <div style={{ marginTop: 4, fontSize: 11.5, color: '#ef4444', fontWeight: 500 }}>
+                  Please enter a valid email ending with @gmail.com.
+                </div>
+              )}
             </div>
 
             <div ref={phoneWrapRef}>
