@@ -58,6 +58,8 @@ export const RequestAccessModal: React.FC<RequestAccessModalProps> = ({ open, on
   const [submittedApprover, setSubmittedApprover] = useState<string | null>(null);
   const [paymentRecord, setPaymentRecord] = useState<PaymentRecordRow | null>(null);
   const [saveStatus, setSaveStatus] = useState<string | null>(null);
+  const [upiCopied, setUpiCopied] = useState(false);
+  const longPressTimerRef = useRef<number | null>(null);
 
   const nameRef = useRef<HTMLInputElement>(null);
   const emailRef = useRef<HTMLInputElement>(null);
@@ -349,8 +351,61 @@ export const RequestAccessModal: React.FC<RequestAccessModalProps> = ({ open, on
                   <img
                     src="/images/qr-code.png"
                     alt="BMS SENTINELAI-X Payment QR Code"
-                    style={{ width: 200, height: 200, objectFit: 'contain', display: 'block', margin: '0 auto 8px', borderRadius: 8, border: '1px solid #e2e8f0', background: '#ffffff' }}
+                    style={{
+                      width: 200,
+                      height: 200,
+                      objectFit: 'contain',
+                      display: 'block',
+                      margin: '0 auto 10px',
+                      borderRadius: 12,
+                      border: '3px solid transparent',
+                      background:
+                        'linear-gradient(#ffffff, #ffffff) padding-box, linear-gradient(135deg, #0072ff 0%, #00c6ff 50%, #16a34a 100%) border-box',
+                      padding: 6,
+                    }}
                   />
+                  <div
+                    onPointerDown={() => {
+                      longPressTimerRef.current = window.setTimeout(() => {
+                        navigator.clipboard?.writeText(paymentRecord.upiNumber);
+                        setUpiCopied(true);
+                        window.setTimeout(() => setUpiCopied(false), 2000);
+                      }, 450);
+                    }}
+                    onPointerUp={() => {
+                      if (longPressTimerRef.current) {
+                        window.clearTimeout(longPressTimerRef.current);
+                        longPressTimerRef.current = null;
+                      }
+                    }}
+                    onPointerLeave={() => {
+                      if (longPressTimerRef.current) {
+                        window.clearTimeout(longPressTimerRef.current);
+                        longPressTimerRef.current = null;
+                      }
+                    }}
+                    title="Long press to copy UPI number"
+                    style={{
+                      display: 'inline-block',
+                      padding: '6px 14px',
+                      borderRadius: 8,
+                      background: '#eff6ff',
+                      border: '1px solid #bfdbfe',
+                      fontSize: 13,
+                      fontWeight: 800,
+                      color: '#0f172a',
+                      marginBottom: 8,
+                      userSelect: 'all',
+                      cursor: 'pointer',
+                    }}
+                  >
+                    UPI Payment Number: {paymentRecord.upiNumber}
+                    {upiCopied && (
+                      <span style={{ marginLeft: 8, color: '#16a34a', fontSize: 11.5 }}>
+                        (Copied!)
+                      </span>
+                    )}
+                  </div>
                   <p style={{ margin: '0 0 6px', fontSize: 11.5, color: '#334155' }}>
                     Scan the QR code using Google Pay, PhonePe, Paytm or any supported UPI application and complete your payment.
                   </p>
