@@ -1192,6 +1192,11 @@ export const offlineSqliteDb = {
     };
 
     return configs.map((cfg) => {
+      const RESIDENTIAL_BOOKABLE_ROOMS = new Set([201, 202, 203, 207, 208, 401, 402, 403, 501]);
+      if (!RESIDENTIAL_BOOKABLE_ROOMS.has(cfg.roomNumber)) {
+        return { roomNumber: cfg.roomNumber, floor, bhk: cfg.bhk, status: 'maintenance' };
+      }
+
       const hasConfirmed = db.users.some(
         (u) =>
           !u.is_permanent &&
@@ -1254,6 +1259,9 @@ export const offlineSqliteDb = {
     );
     const target = availability.find((r) => r.roomNumber === roomNumber);
     if (!target) throw new Error(`Room ${roomNumber} not found.`);
+    if (target.status === 'maintenance') {
+      throw new Error('Only residential apartments (1 BHK, 2 BHK, 3 BHK) are available for room booking.');
+    }
     if (target.status === 'booked') {
       throw new Error('This room is already assigned. Please select another available room.');
     }
