@@ -41,7 +41,7 @@ export const ForgotPasswordModal: React.FC<ForgotPasswordModalProps> = ({
   const validateEmail = (): string | null => {
     const trimmed = email.trim().toLowerCase();
     if (!trimmed) {
-      setError('Enter the mail');
+      setError('Enter the registered mail');
       return null;
     }
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(trimmed)) {
@@ -497,7 +497,7 @@ export const ForgotPasswordModal: React.FC<ForgotPasswordModalProps> = ({
             </button>
           </form>
         ) : (
-          <form onSubmit={handleSendOtp}>
+          <form onSubmit={handleSendOtp} noValidate>
             {error && (
               <div
                 role="alert"
