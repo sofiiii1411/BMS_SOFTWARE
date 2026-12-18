@@ -360,8 +360,8 @@ export const RequestAccessModal: React.FC<RequestAccessModalProps> = ({ open, on
                     src="/images/qr-code.png"
                     alt="BMS SENTINELAI-X Payment QR Code"
                     style={{
-                      width: 145,
-                      height: 145,
+                      width: 210,
+                      height: 210,
                       objectFit: 'contain',
                       display: 'block',
                       margin: '0 auto 6px',
