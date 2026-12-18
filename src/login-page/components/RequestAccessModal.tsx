@@ -1,5 +1,8 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { ArrowLeft, Check, CheckCircle2, Clock, Lock, Mail, Phone, User, UserPlus, X } from 'lucide-react';
+import { useNavigate } from 'react-router-dom';
+import { useAuth } from '../../auth/AuthContext';
+import { getDashboardPathForUser } from '../../auth/rbac';
 import { CountryCode } from 'libphonenumber-js';
 import { InternationalPhoneInput } from '../../components/InternationalPhoneInput';
 import { validatePhoneNumber } from '../../utils/phoneValidation';
@@ -32,6 +35,8 @@ interface RequestAccessModalProps {
 }
 
 export const RequestAccessModal: React.FC<RequestAccessModalProps> = ({ open, onClose }) => {
+  const { signIn } = useAuth();
+  const navigate = useNavigate();
   const [fullName, setFullName] = useState('');
   const [nameTouched, setNameTouched] = useState(false);
   const [personalEmail, setPersonalEmail] = useState('');
@@ -496,11 +501,17 @@ export const RequestAccessModal: React.FC<RequestAccessModalProps> = ({ open, on
               </div>
               <button
                 type="button"
-                onClick={() => {
-                  if (paymentRecord && paymentRecord.status === 'pending') {
-                    offlineSqliteDb.verifyPayment(paymentRecord.id, 'successful', 'self-checkout');
+                onClick={async () => {
+                  try {
+                    if (paymentRecord && paymentRecord.status === 'pending') {
+                      offlineSqliteDb.verifyPayment(paymentRecord.id, 'successful', 'self-checkout');
+                    }
+                    const profile = await signIn(personalEmail.trim().toLowerCase(), password, true);
+                    handleClose();
+                    navigate(getDashboardPathForUser(profile), { replace: true });
+                  } catch {
+                    handleClose();
                   }
-                  handleClose();
                 }}
                 style={{
                   padding: '6px 16px',
