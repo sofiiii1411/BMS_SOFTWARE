@@ -1204,10 +1204,12 @@ export const offlineSqliteDb = {
         return { roomNumber: cfg.roomNumber, floor, bhk: cfg.bhk, status: 'booked' };
       }
 
+      const PENDING_HOLD_MS = 10 * 60 * 1000;
       const hasPending = db.registration_requests.some(
         (r) =>
           r.roomNumber === cfg.roomNumber &&
           r.status === 'pending' &&
+          nowMs - new Date(r.createdAt).getTime() < PENDING_HOLD_MS &&
           overlaps(r.createdAt, r.requested_expires_at)
       );
       if (hasPending) {
