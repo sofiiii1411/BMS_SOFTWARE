@@ -12,7 +12,6 @@ import {
   getTimeZoneMeta,
   IST_TIMEZONE,
 } from '../../utils/istTime';
-import { TimeZoneSelector } from '../../components/TimeZoneSelector';
 
 const ROOM_PURPOSES: Record<number, string> = {
   101: 'Main Reception', 102: 'Security Room', 103: 'Supermarket', 104: 'Pharmacy', 105: 'Visitor Assistance',
@@ -749,7 +748,6 @@ export const RequestAccessModal: React.FC<RequestAccessModalProps> = ({ open, on
                 onChange={(e) => setExpiryTime24h(e.target.value)}
                 className="reg-clean-field"
               />
-              <TimeZoneSelector value={expiryTimeZone} onChange={setExpiryTimeZone} />
 
               {(() => {
                 const tiers = offlineSqliteDb.getPricingTiers().filter((t) => t.enabled);
