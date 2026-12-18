@@ -230,7 +230,7 @@ export const RequestAccessModal: React.FC<RequestAccessModalProps> = ({ open, on
             fontFamily: "'Cormorant Garamond', Georgia, serif",
             fontSize: 26,
             fontWeight: 800,
-            color: '#0f172a',
+            color: '#3b4cca',
           }}
         >
           New Registration
