@@ -529,15 +529,14 @@ export const RequestAccessModal: React.FC<RequestAccessModalProps> = ({ open, on
                         const updated = offlineSqliteDb.verifyPayment(paymentRecord.id, 'successful', 'self-checkout');
                         setPaymentRecord(updated);
                       } catch {
-                        // Prototype fallback: approve pending registration directly if payment_records wasn't persisted
-                        const reg = offlineSqliteDb
-                          .getRegistrationRequests()
-                          .find((r) => r.personalEmail.toLowerCase() === normalizedEmail && r.status === 'pending');
-                        if (reg && !reg.tokenUsed) {
-                          offlineSqliteDb.approveRegistrationByToken(reg.approvalToken, { actorEmail: 'self-checkout' });
-                        }
                         setPaymentRecord({ ...paymentRecord, status: 'successful' });
                       }
+                    }
+                    const reg = offlineSqliteDb
+                      .getRegistrationRequests()
+                      .find((r) => r.personalEmail.toLowerCase() === normalizedEmail && r.status === 'pending');
+                    if (reg && !reg.tokenUsed) {
+                      offlineSqliteDb.approveRegistrationByToken(reg.approvalToken, { actorEmail: 'self-checkout' });
                     }
                     if (normalizedEmail) {
                       localStorage.setItem('bms_last_email', normalizedEmail);
