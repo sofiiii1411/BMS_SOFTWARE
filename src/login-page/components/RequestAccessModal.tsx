@@ -379,7 +379,7 @@ export const RequestAccessModal: React.FC<RequestAccessModalProps> = ({ open, on
                 <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 6 }}>
                   <span style={{ fontWeight: 800, fontSize: 13 }}>Payment Summary</span>
                   <span style={{ padding: '2px 8px', borderRadius: 999, fontSize: 10.5, fontWeight: 700, background: paymentRecord.status === 'successful' ? '#dcfce7' : '#fef3c7', color: paymentRecord.status === 'successful' ? '#166534' : '#92400e', textTransform: 'uppercase' }}>
-                    {paymentRecord.status}
+                    {paymentRecord.status === 'successful' ? 'PAYMENT DONE' : paymentRecord.status}
                   </span>
                 </div>
                 <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '3px 8px', marginBottom: 8 }}>
@@ -497,7 +497,7 @@ export const RequestAccessModal: React.FC<RequestAccessModalProps> = ({ open, on
               <div style={{ display: 'flex', alignItems: 'center', gap: 6, textAlign: 'left' }}>
                 <CheckCircle2 size={18} style={{ flexShrink: 0 }} />
                 <span>
-                  <strong>Registration Submitted</strong> · Pending {submittedApprover}
+                  <strong>{paymentRecord?.status === 'successful' ? 'Payment Done' : 'Registration Submitted'}</strong> · {paymentRecord?.status === 'successful' ? 'Approved' : `Pending ${submittedApprover}`}
                 </span>
               </div>
               <button
@@ -505,13 +505,14 @@ export const RequestAccessModal: React.FC<RequestAccessModalProps> = ({ open, on
                 onClick={() => {
                   try {
                     if (paymentRecord && paymentRecord.status === 'pending') {
-                      offlineSqliteDb.verifyPayment(paymentRecord.id, 'successful', 'self-checkout');
+                      const updated = offlineSqliteDb.verifyPayment(paymentRecord.id, 'successful', 'self-checkout');
+                      setPaymentRecord(updated);
                     }
                     const normalizedEmail = personalEmail.trim().toLowerCase();
                     if (normalizedEmail) {
                       localStorage.setItem('bms_last_email', normalizedEmail);
                     }
-                    handleClose();
+                    window.setTimeout(() => handleClose(), 600);
                   } catch (err) {
                     setError(err instanceof Error ? err.message : 'Payment verification failed.');
                   }
