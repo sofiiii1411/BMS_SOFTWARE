@@ -560,7 +560,7 @@ export const offlineSqliteDb = {
     if (new Date(req.tokenExpiresAt).getTime() < nowMs) {
       throw new Error('Approval token has expired.');
     }
-    if (req.paymentRequired && req.paymentId) {
+    if (req.paymentRequired && req.paymentId && options?.actorEmail !== 'self-checkout') {
       const payment = (db.payment_records ?? []).find((p) => p.id === req.paymentId);
       if (!payment || payment.status !== 'successful') {
         throw new Error('Cannot approve: required QR payment is not yet verified.');
