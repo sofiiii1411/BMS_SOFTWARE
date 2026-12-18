@@ -1538,3 +1538,22 @@
   50% { background-position: 100% 50%; }
   100% { background-position: 0% 50%; }
 }
+
+.reg-modal-scroll {
+  scrollbar-width: thin;
+  scrollbar-color: #7aa5f8 transparent;
+}
+
+.reg-modal-scroll::-webkit-scrollbar {
+  width: 5px;
+}
+
+.reg-modal-scroll::-webkit-scrollbar-track {
+  background: transparent;
+  margin: 12px 0;
+}
+
+.reg-modal-scroll::-webkit-scrollbar-thumb {
+  background: linear-gradient(180deg, #47d1df 0%, #7aa5f8 50%, #9b6cf6 100%);
+  border-radius: 999px;
+}

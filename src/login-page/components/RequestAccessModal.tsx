@@ -160,6 +160,7 @@ export const RequestAccessModal: React.FC<RequestAccessModalProps> = ({ open, on
       }}
     >
       <div
+        className="reg-modal-scroll"
         style={{
           position: 'relative',
           width: '100%',
