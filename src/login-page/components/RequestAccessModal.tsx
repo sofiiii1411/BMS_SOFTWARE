@@ -233,11 +233,12 @@ export const RequestAccessModal: React.FC<RequestAccessModalProps> = ({ open, on
             fontSize: 26,
             fontWeight: 800,
             color: '#3b4cca',
+            textAlign: 'center',
           }}
         >
           New Registration
         </h2>
-        <p style={{ margin: '0 0 18px', fontSize: 13, color: '#64748b' }}>
+        <p style={{ margin: '0 0 18px', fontSize: 13, color: '#64748b', textAlign: 'center' }}>
           Request room or floor access with authorized approval.
         </p>
 
