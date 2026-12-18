@@ -405,8 +405,7 @@ export const RequestAccessModal: React.FC<RequestAccessModalProps> = ({ open, on
               <select
                 value={accountType}
                 onChange={(e) => setAccountType(e.target.value as 'room_user' | 'floor_manager')}
-                className="bms-glass-input"
-                style={{ paddingLeft: 12 }}
+                className="reg-clean-field"
               >
                 <option value="room_user">Room Customer</option>
                 <option value="floor_manager">Floor Manager</option>
@@ -415,8 +414,7 @@ export const RequestAccessModal: React.FC<RequestAccessModalProps> = ({ open, on
               <select
                 value={floor}
                 onChange={(e) => handleFloorChange(Number(e.target.value))}
-                className="bms-glass-input"
-                style={{ paddingLeft: 12 }}
+                className="reg-clean-field"
               >
                 {[1, 2, 3, 4, 5].map((f) => (
                   <option key={f} value={f}>
@@ -431,8 +429,7 @@ export const RequestAccessModal: React.FC<RequestAccessModalProps> = ({ open, on
                 <select
                   value={roomNumber}
                   onChange={(e) => setRoomNumber(Number(e.target.value))}
-                  className="bms-glass-input"
-                  style={{ paddingLeft: 12 }}
+                  className="reg-clean-field"
                 >
                   {roomsForFloor.map((r) => (
                     <option key={r} value={r}>
@@ -448,8 +445,7 @@ export const RequestAccessModal: React.FC<RequestAccessModalProps> = ({ open, on
                   value={roomPin}
                   onChange={(e) => setRoomPin(e.target.value)}
                   placeholder="Room PIN (4 digits)"
-                  className="bms-glass-input"
-                  style={{ paddingLeft: 12 }}
+                  className="reg-clean-field"
                   required
                 />
               </div>

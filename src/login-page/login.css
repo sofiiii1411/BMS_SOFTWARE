@@ -1552,3 +1552,22 @@
   background: linear-gradient(180deg, #47d1df 0%, #7aa5f8 50%, #9b6cf6 100%);
   border-radius: 999px;
 }
+
+.reg-clean-field {
+  width: 100%;
+  padding: 10px 12px;
+  border-radius: 12px;
+  border: 1px solid #e2e8f0;
+  background: #ffffff;
+  color: #0f172a;
+  font-size: 13.5px;
+  font-weight: 500;
+  box-shadow: 0 2px 8px rgba(15, 23, 42, 0.04);
+  outline: none;
+  transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.reg-clean-field:focus {
+  border-color: #3b4cca;
+  box-shadow: 0 0 0 3px rgba(59, 76, 202, 0.12);
+}
