@@ -1,5 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { ArrowLeft, Check, CheckCircle2, Clock, Lock, Mail, Phone, User, UserPlus, X } from 'lucide-react';
+import { ArrowLeft, Check, CheckCircle2, Clock, Eye, EyeOff, Lock, Mail, Phone, User, UserPlus, X } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
 import { useAuth } from '../../auth/AuthContext';
 import { getDashboardPathForUser } from '../../auth/rbac';
@@ -48,8 +48,11 @@ export const RequestAccessModal: React.FC<RequestAccessModalProps> = ({ open, on
   const [floor, setFloor] = useState<number>(1);
   const [roomNumber, setRoomNumber] = useState<number>(101);
   const [roomPin, setRoomPin] = useState('');
+  const [showPin, setShowPin] = useState(false);
   const [password, setPassword] = useState('');
+  const [showPassword, setShowPassword] = useState(false);
   const [confirmPassword, setConfirmPassword] = useState('');
+  const [showConfirmPassword, setShowConfirmPassword] = useState(false);
   const [durationPreset, setDurationPreset] = useState<string>('30d');
   const [customDays, setCustomDays] = useState<string>('1');
   const [customHours, setCustomHours] = useState<string>('0');
@@ -808,46 +811,74 @@ export const RequestAccessModal: React.FC<RequestAccessModalProps> = ({ open, on
                   )}
 
                   {lockExpiresAt && (
-                    <input
-                      ref={pinRef}
-                      type="password"
-                      inputMode="numeric"
-                      maxLength={4}
-                      value={roomPin}
-                      onChange={(e) => setRoomPin(e.target.value)}
-                      placeholder={`Room ${roomNumber} PIN (4 digits)`}
-                      className="reg-clean-field"
-                      required
-                    />
+                    <div style={{ position: 'relative' }}>
+                      <input
+                        ref={pinRef}
+                        type={showPin ? 'text' : 'password'}
+                        inputMode="numeric"
+                        maxLength={4}
+                        value={roomPin}
+                        onChange={(e) => setRoomPin(e.target.value)}
+                        placeholder={`Room ${roomNumber} PIN (4 digits)`}
+                        className="reg-clean-field"
+                        style={{ paddingRight: 38 }}
+                        required
+                      />
+                      <button
+                        type="button"
+                        onClick={() => setShowPin((v) => !v)}
+                        aria-label={showPin ? 'Hide Room PIN' : 'Show Room PIN'}
+                        style={{ position: 'absolute', right: 10, top: '50%', transform: 'translateY(-50%)', background: 'transparent', border: 'none', color: '#64748b', cursor: 'pointer', display: 'grid', placeItems: 'center', padding: 4 }}
+                      >
+                        {showPin ? <EyeOff size={16} /> : <Eye size={16} />}
+                      </button>
+                    </div>
                   )}
                 </div>
               );
             })()}
 
-            <div className="bms-glass-input-wrap">
+            <div className="bms-glass-input-wrap" style={{ position: 'relative' }}>
               <Lock size={15} className="bms-glass-input-icon" />
               <input
                 ref={passwordRef}
-                type="password"
+                type={showPassword ? 'text' : 'password'}
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
                 placeholder="Password (min 4 chars)"
                 className="bms-glass-input"
+                style={{ paddingRight: 38 }}
                 required
               />
+              <button
+                type="button"
+                onClick={() => setShowPassword((v) => !v)}
+                aria-label={showPassword ? 'Hide password' : 'Show password'}
+                style={{ position: 'absolute', right: 10, top: '50%', transform: 'translateY(-50%)', background: 'transparent', border: 'none', color: '#64748b', cursor: 'pointer', display: 'grid', placeItems: 'center', padding: 4 }}
+              >
+                {showPassword ? <EyeOff size={16} /> : <Eye size={16} />}
+              </button>
             </div>
 
-            <div className="bms-glass-input-wrap">
+            <div className="bms-glass-input-wrap" style={{ position: 'relative' }}>
               <Lock size={15} className="bms-glass-input-icon" />
               <input
-                ref={passwordRef}
-                type="password"
+                type={showConfirmPassword ? 'text' : 'password'}
                 value={confirmPassword}
                 onChange={(e) => setConfirmPassword(e.target.value)}
                 placeholder="Confirm Password"
                 className="bms-glass-input"
+                style={{ paddingRight: 38 }}
                 required
               />
+              <button
+                type="button"
+                onClick={() => setShowConfirmPassword((v) => !v)}
+                aria-label={showConfirmPassword ? 'Hide confirm password' : 'Show confirm password'}
+                style={{ position: 'absolute', right: 10, top: '50%', transform: 'translateY(-50%)', background: 'transparent', border: 'none', color: '#64748b', cursor: 'pointer', display: 'grid', placeItems: 'center', padding: 4 }}
+              >
+                {showConfirmPassword ? <EyeOff size={16} /> : <Eye size={16} />}
+              </button>
             </div>
 
             <div style={{ display: 'flex', flexDirection: 'column', gap: 8, padding: '10px 12px', borderRadius: 10, background: '#f8fafc', border: '1px solid #e2e8f0' }}>
