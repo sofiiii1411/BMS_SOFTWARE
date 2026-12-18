@@ -481,6 +481,23 @@ export const RequestAccessModal: React.FC<RequestAccessModalProps> = ({ open, on
               </div>
             )}
 
+            {error && (
+              <div
+                role="alert"
+                style={{
+                  padding: '8px 12px',
+                  borderRadius: 10,
+                  background: '#fef2f2',
+                  color: '#ef4444',
+                  fontSize: 12,
+                  fontWeight: 600,
+                  textAlign: 'center',
+                }}
+              >
+                {error}
+              </div>
+            )}
+
             <div
               style={{
                 textAlign: 'center',
