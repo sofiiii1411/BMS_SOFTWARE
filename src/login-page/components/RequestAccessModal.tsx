@@ -511,10 +511,10 @@ export const RequestAccessModal: React.FC<RequestAccessModalProps> = ({ open, on
                     if (normalizedEmail) {
                       localStorage.setItem('bms_last_email', normalizedEmail);
                     }
-                  } catch {
-                    // ignore if already verified
+                    handleClose();
+                  } catch (err) {
+                    setError(err instanceof Error ? err.message : 'Payment verification failed.');
                   }
-                  handleClose();
                 }}
                 style={{
                   padding: '6px 16px',
