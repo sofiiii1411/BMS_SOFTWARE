@@ -331,43 +331,41 @@ export const RequestAccessModal: React.FC<RequestAccessModalProps> = ({ open, on
         </p>
 
         {submittedApprover ? (
-          <div style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
+          <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
             {paymentRecord && (
-              <div style={{ padding: 14, borderRadius: 14, background: '#f8fafc', border: '1px solid #cbd5e1', color: '#0f172a', fontSize: 12.5, textAlign: 'left' }}>
-                <div style={{ fontWeight: 800, fontSize: 14, marginBottom: 8, textAlign: 'center' }}>
-                  Payment Summary
+              <div style={{ padding: '10px 12px', borderRadius: 12, background: '#f8fafc', border: '1px solid #cbd5e1', color: '#0f172a', fontSize: 11.5, textAlign: 'left' }}>
+                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 6 }}>
+                  <span style={{ fontWeight: 800, fontSize: 13 }}>Payment Summary</span>
+                  <span style={{ padding: '2px 8px', borderRadius: 999, fontSize: 10.5, fontWeight: 700, background: paymentRecord.status === 'successful' ? '#dcfce7' : '#fef3c7', color: paymentRecord.status === 'successful' ? '#166534' : '#92400e', textTransform: 'uppercase' }}>
+                    {paymentRecord.status}
+                  </span>
                 </div>
-                <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '4px 10px', marginBottom: 10 }}>
+                <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '3px 8px', marginBottom: 8 }}>
                   <div><strong>Customer:</strong> {paymentRecord.customerName}</div>
                   <div><strong>Mobile:</strong> {paymentRecord.customerPhone}</div>
-                  <div><strong>Floor / Room:</strong> Floor {paymentRecord.floor} · {paymentRecord.roomNumber}</div>
-                  <div><strong>Category:</strong> {paymentRecord.bhk}</div>
+                  <div><strong>Room:</strong> {paymentRecord.roomNumber} ({paymentRecord.bhk})</div>
                   <div><strong>Duration:</strong> {paymentRecord.durationLabel}</div>
-                  <div><strong>Ref:</strong> {paymentRecord.referenceId}</div>
                 </div>
-                <div style={{ padding: '8px 10px', borderRadius: 8, background: '#eff6ff', border: '1px solid #bfdbfe', textAlign: 'center', marginBottom: 10 }}>
-                  <div style={{ fontSize: 15, fontWeight: 800, color: '#1d4ed8' }}>
+                <div style={{ padding: '6px 8px', borderRadius: 8, background: '#eff6ff', border: '1px solid #bfdbfe', textAlign: 'center', marginBottom: 8 }}>
+                  <span style={{ fontSize: 14.5, fontWeight: 800, color: '#1d4ed8' }}>
                     Total Amount: ₹{paymentRecord.amountInr.toLocaleString('en-IN')}
-                  </div>
-                  <div style={{ fontSize: 12, fontWeight: 700, color: '#0f172a', marginTop: 2 }}>
-                    UPI Payment Number: {paymentRecord.upiNumber}
-                  </div>
+                  </span>
                 </div>
                 <div style={{ textAlign: 'center' }}>
                   <img
                     src="/images/qr-code.png"
                     alt="BMS SENTINELAI-X Payment QR Code"
                     style={{
-                      width: 200,
-                      height: 200,
+                      width: 145,
+                      height: 145,
                       objectFit: 'contain',
                       display: 'block',
-                      margin: '0 auto 10px',
-                      borderRadius: 12,
+                      margin: '0 auto 6px',
+                      borderRadius: 10,
                       border: '3px solid transparent',
                       background:
                         'linear-gradient(#ffffff, #ffffff) padding-box, linear-gradient(135deg, #0072ff 0%, #00c6ff 50%, #16a34a 100%) border-box',
-                      padding: 6,
+                      padding: 4,
                     }}
                   />
                   <div
@@ -393,52 +391,48 @@ export const RequestAccessModal: React.FC<RequestAccessModalProps> = ({ open, on
                     title="Long press to copy UPI number"
                     style={{
                       display: 'inline-block',
-                      padding: '6px 14px',
+                      padding: '4px 12px',
                       borderRadius: 8,
                       background: '#eff6ff',
                       border: '1px solid #bfdbfe',
-                      fontSize: 13,
+                      fontSize: 12,
                       fontWeight: 800,
                       color: '#0f172a',
-                      marginBottom: 8,
+                      marginBottom: 6,
                       userSelect: 'all',
                       cursor: 'pointer',
                     }}
                   >
-                    UPI Payment Number: {paymentRecord.upiNumber}
+                    UPI: {paymentRecord.upiNumber}
                     {upiCopied && (
-                      <span style={{ marginLeft: 8, color: '#16a34a', fontSize: 11.5 }}>
+                      <span style={{ marginLeft: 6, color: '#16a34a', fontSize: 11 }}>
                         (Copied!)
                       </span>
                     )}
                   </div>
-                  <p style={{ margin: '0 0 6px', fontSize: 11.5, color: '#334155' }}>
-                    Scan the QR code using Google Pay, PhonePe, Paytm or any supported UPI application and complete your payment.
-                  </p>
-                  <p style={{ margin: '0 0 10px', fontSize: 11, color: '#64748b' }}>
-                    Static Merchant QR: please enter <strong>₹{paymentRecord.amountInr.toLocaleString('en-IN')}</strong> manually if prompted. Payment status remains <strong>PENDING</strong> until verified by an administrator.
-                  </p>
-                  <button
-                    type="button"
-                    onClick={handleSaveQrToGallery}
-                    style={{
-                      padding: '8px 16px',
-                      borderRadius: 8,
-                      border: '1px solid #0284c7',
-                      background: '#0284c7',
-                      color: '#ffffff',
-                      fontWeight: 600,
-                      fontSize: 12.5,
-                      cursor: 'pointer',
-                    }}
-                  >
-                    Save to Gallery
-                  </button>
-                  {saveStatus && (
-                    <div style={{ marginTop: 6, fontSize: 11.5, color: '#0f172a', fontWeight: 500 }}>
-                      {saveStatus}
-                    </div>
-                  )}
+                  <div>
+                    <button
+                      type="button"
+                      onClick={handleSaveQrToGallery}
+                      style={{
+                        padding: '6px 14px',
+                        borderRadius: 8,
+                        border: 'none',
+                        background: '#0284c7',
+                        color: '#ffffff',
+                        fontWeight: 600,
+                        fontSize: 12,
+                        cursor: 'pointer',
+                      }}
+                    >
+                      Save QR Code
+                    </button>
+                    {saveStatus && (
+                      <div style={{ marginTop: 4, fontSize: 11, color: '#0f172a', fontWeight: 500 }}>
+                        {saveStatus}
+                      </div>
+                    )}
+                  </div>
                 </div>
               </div>
             )}
@@ -446,30 +440,37 @@ export const RequestAccessModal: React.FC<RequestAccessModalProps> = ({ open, on
             <div
               style={{
                 textAlign: 'center',
-                padding: '18px 14px',
-                borderRadius: 14,
+                padding: '10px 12px',
+                borderRadius: 12,
                 background: '#f0fdf4',
                 border: '1px solid #bbf7d0',
                 color: '#166534',
-                fontSize: 13.5,
+                fontSize: 12,
+                display: 'flex',
+                alignItems: 'center',
+                justifyContent: 'space-between',
+                gap: 10,
               }}
             >
-              <CheckCircle2 size={26} style={{ margin: '0 auto 8px', display: 'block' }} />
-              <p style={{ margin: '0 0 8px', fontWeight: 700 }}>Registration Request Submitted</p>
-              <p style={{ margin: '0 0 14px' }}>
-                Pending approval from <strong>{submittedApprover}</strong>{paymentRecord ? ' and payment verification' : ''}. Your account will be activated once approved.
-              </p>
+              <div style={{ display: 'flex', alignItems: 'center', gap: 6, textAlign: 'left' }}>
+                <CheckCircle2 size={18} style={{ flexShrink: 0 }} />
+                <span>
+                  <strong>Registration Submitted</strong> · Pending {submittedApprover}
+                </span>
+              </div>
               <button
                 type="button"
                 onClick={handleClose}
                 style={{
-                  padding: '9px 22px',
-                  borderRadius: 10,
+                  padding: '6px 16px',
+                  borderRadius: 8,
                   border: 'none',
                   background: '#16a34a',
                   color: '#ffffff',
                   fontWeight: 600,
+                  fontSize: 12.5,
                   cursor: 'pointer',
+                  flexShrink: 0,
                 }}
               >
                 Done
