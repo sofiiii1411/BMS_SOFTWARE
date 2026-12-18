@@ -502,25 +502,19 @@ export const RequestAccessModal: React.FC<RequestAccessModalProps> = ({ open, on
               </div>
               <button
                 type="button"
-                disabled={completingDone}
-                onClick={async () => {
-                  if (completingDone) return;
-                  setCompletingDone(true);
-                  setError(null);
+                onClick={() => {
                   try {
                     if (paymentRecord && paymentRecord.status === 'pending') {
                       offlineSqliteDb.verifyPayment(paymentRecord.id, 'successful', 'self-checkout');
                     }
                     const normalizedEmail = personalEmail.trim().toLowerCase();
-                    localStorage.setItem('bms_last_email', normalizedEmail);
-                    const profile = await signIn(normalizedEmail, password, true);
-                    handleClose();
-                    navigate(getDashboardPathForUser(profile), { replace: true });
-                  } catch (err) {
-                    setError(err instanceof Error ? err.message : 'Unable to complete sign-in.');
-                  } finally {
-                    setCompletingDone(false);
+                    if (normalizedEmail) {
+                      localStorage.setItem('bms_last_email', normalizedEmail);
+                    }
+                  } catch {
+                    // ignore if already verified
                   }
+                  handleClose();
                 }}
                 style={{
                   padding: '6px 16px',
@@ -530,12 +524,11 @@ export const RequestAccessModal: React.FC<RequestAccessModalProps> = ({ open, on
                   color: '#ffffff',
                   fontWeight: 600,
                   fontSize: 12.5,
-                  cursor: completingDone ? 'wait' : 'pointer',
-                  opacity: completingDone ? 0.7 : 1,
+                  cursor: 'pointer',
                   flexShrink: 0,
                 }}
               >
-                {completingDone ? 'Signing in...' : 'Done'}
+                Done
               </button>
             </div>
           </div>
