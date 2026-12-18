@@ -1,5 +1,7 @@
+import { CountryCode } from 'libphonenumber-js';
 import { AuthenticatedUserProfile } from '../auth/rbac';
 import { computeExpiryUtcIso, formatIST } from '../utils/istTime';
+import { validatePhoneNumber } from '../utils/phoneValidation';
 
 export type AccountLifecycleStatus =
   | 'active'
@@ -393,6 +395,7 @@ export const offlineSqliteDb = {
     fullName: string;
     personalEmail: string;
     phone: string;
+    phoneCountry?: CountryCode;
     accountType: 'room_user' | 'floor_manager';
     floor: number;
     roomNumber: number | null;
@@ -402,6 +405,11 @@ export const offlineSqliteDb = {
     expiryTime24h?: string;
     deletionRetentionDays?: number | null;
   }): RegistrationRequestRow {
+    const phoneCheck = validatePhoneNumber(input.phone, input.phoneCountry ?? 'IN');
+    if (!phoneCheck.valid || !phoneCheck.e164) {
+      throw new Error(phoneCheck.error || 'Invalid phone number.');
+    }
+
     const db = readDb();
     const normalizedEmail = input.personalEmail.trim().toLowerCase();
     if (db.users.some((u) => u.email.toLowerCase() === normalizedEmail)) {
@@ -438,7 +446,7 @@ export const offlineSqliteDb = {
       id: `reg-${Date.now()}`,
       fullName: input.fullName.trim(),
       personalEmail: normalizedEmail,
-      phone: input.phone.trim(),
+      phone: phoneCheck.e164,
       accountType: input.accountType,
       floor: input.floor,
       roomNumber: input.accountType === 'room_user' ? input.roomNumber : null,

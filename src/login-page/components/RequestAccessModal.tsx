@@ -1,5 +1,8 @@
 import React, { useState } from 'react';
 import { CheckCircle2, Lock, Mail, Phone, User, X } from 'lucide-react';
+import { CountryCode } from 'libphonenumber-js';
+import { InternationalPhoneInput } from '../../components/InternationalPhoneInput';
+import { validatePhoneNumber } from '../../utils/phoneValidation';
 import { offlineSqliteDb, PaymentRecordRow } from '../../storage/offlineSqliteDb';
 import { computeExpiryUtcIso, formatIST, formatISTDate, formatISTTime } from '../../utils/istTime';
 
@@ -12,6 +15,8 @@ export const RequestAccessModal: React.FC<RequestAccessModalProps> = ({ open, on
   const [fullName, setFullName] = useState('');
   const [personalEmail, setPersonalEmail] = useState('');
   const [phone, setPhone] = useState('');
+  const [phoneCountry, setPhoneCountry] = useState<CountryCode>('IN');
+  const [phoneE164, setPhoneE164] = useState<string | null>(null);
   const [accountType, setAccountType] = useState<'room_user' | 'floor_manager'>('room_user');
   const [floor, setFloor] = useState<number>(1);
   const [roomNumber, setRoomNumber] = useState<number>(101);
@@ -40,8 +45,13 @@ export const RequestAccessModal: React.FC<RequestAccessModalProps> = ({ open, on
     e.preventDefault();
     setError(null);
 
-    if (!fullName.trim() || !personalEmail.trim() || !phone.trim() || !password) {
+    if (!fullName.trim() || !personalEmail.trim() || !password) {
       setError('Please fill in all required fields.');
+      return;
+    }
+    const phoneCheck = validatePhoneNumber(phone, phoneCountry);
+    if (!phoneCheck.valid || !phoneCheck.e164) {
+      setError(phoneCheck.error || 'Please enter a valid phone number.');
       return;
     }
     if (password.length < 8) {
@@ -67,7 +77,8 @@ export const RequestAccessModal: React.FC<RequestAccessModalProps> = ({ open, on
       const req = offlineSqliteDb.registerCustomerWithPin({
         fullName,
         personalEmail,
-        phone,
+        phone: phoneCheck.e164,
+        phoneCountry,
         accountType,
         floor,
         roomNumber: accountType === 'room_user' ? roomNumber : null,
@@ -346,17 +357,16 @@ export const RequestAccessModal: React.FC<RequestAccessModalProps> = ({ open, on
               />
             </div>
 
-            <div className="bms-glass-input-wrap">
-              <Phone size={15} className="bms-glass-input-icon" />
-              <input
-                type="tel"
-                value={phone}
-                onChange={(e) => setPhone(e.target.value)}
-                placeholder="Phone Number"
-                className="bms-glass-input"
-                required
-              />
-            </div>
+            <InternationalPhoneInput
+              value={phone}
+              country={phoneCountry}
+              onChange={(nextVal, nextCountry, nextE164) => {
+                setPhone(nextVal);
+                setPhoneCountry(nextCountry);
+                setPhoneE164(nextE164);
+              }}
+              required
+            />
 
             <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 10 }}>
               <select
