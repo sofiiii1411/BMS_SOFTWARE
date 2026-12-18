@@ -245,9 +245,6 @@ export const RequestAccessModal: React.FC<RequestAccessModalProps> = ({ open, on
     setSubmittedApprover(null);
     setPaymentRecord(null);
     setSaveStatus(null);
-    setRoomPin('');
-    setPassword('');
-    setConfirmPassword('');
     onClose();
   };
 
