@@ -1,6 +1,6 @@
 import { CountryCode } from 'libphonenumber-js';
 import { AuthenticatedUserProfile } from '../auth/rbac';
-import { computeExpiryUtcIso, formatIST } from '../utils/istTime';
+import { computeExpiryUtcIsoInZone, formatIST, IST_TIMEZONE } from '../utils/istTime';
 import { validatePhoneNumber } from '../utils/phoneValidation';
 import { validateFullName } from '../utils/nameValidation';
 
@@ -66,6 +66,7 @@ export interface RegistrationRequestRow {
   requested_duration_hours?: number;
   requested_duration_label?: string;
   requested_expiry_time_24h?: string;
+  requested_expiry_timezone?: string;
   requested_expires_at?: string;
   deletion_retention_days?: number | null;
   bhk?: BhkCategory | null;
@@ -404,6 +405,7 @@ export const offlineSqliteDb = {
     password: string;
     requestedDurationDays?: number;
     expiryTime24h?: string;
+    expiryTimeZone?: string;
     deletionRetentionDays?: number | null;
   }): RegistrationRequestRow {
     const nameCheck = validateFullName(input.fullName);
@@ -443,9 +445,15 @@ export const offlineSqliteDb = {
 
     const requestedDurationDays = Math.max(1, Math.floor(input.requestedDurationDays ?? 30));
     const expiryTime24h = input.expiryTime24h || '23:59';
+    const expiryTimeZone = input.expiryTimeZone || IST_TIMEZONE;
     const deletionRetentionDays =
       input.deletionRetentionDays === undefined ? 30 : input.deletionRetentionDays;
-    const requestedExpiresAt = computeExpiryUtcIso(Date.now(), requestedDurationDays, expiryTime24h);
+    const requestedExpiresAt = computeExpiryUtcIsoInZone(
+      Date.now(),
+      requestedDurationDays,
+      expiryTime24h,
+      expiryTimeZone
+    );
 
     const row: RegistrationRequestRow = {
       id: `reg-${Date.now()}`,
@@ -464,6 +472,7 @@ export const offlineSqliteDb = {
       createdAt: new Date().toISOString(),
       requested_duration_days: requestedDurationDays,
       requested_expiry_time_24h: expiryTime24h,
+      requested_expiry_timezone: expiryTimeZone,
       requested_expires_at: requestedExpiresAt,
       deletion_retention_days: deletionRetentionDays,
     };
@@ -509,7 +518,12 @@ export const offlineSqliteDb = {
     const accessStartedAt = new Date(nowMs).toISOString();
     const accessExpiresAt =
       options?.customExpiresAtIso ??
-      computeExpiryUtcIso(nowMs, approvedDurationDays, req.requested_expiry_time_24h || '23:59');
+      computeExpiryUtcIsoInZone(
+        nowMs,
+        approvedDurationDays,
+        req.requested_expiry_time_24h || '23:59',
+        req.requested_expiry_timezone || IST_TIMEZONE
+      );
 
     req.status = 'approved';
     req.tokenUsed = true;
@@ -526,7 +540,7 @@ export const offlineSqliteDb = {
       is_permanent: false,
       access_started_at: accessStartedAt,
       access_expires_at: accessExpiresAt,
-      expiry_timezone: 'Asia/Kolkata',
+      expiry_timezone: req.requested_expiry_timezone || IST_TIMEZONE,
       requested_duration_days: req.requested_duration_days ?? 30,
       approved_duration_days: approvedDurationDays,
       deletion_retention_days: req.deletion_retention_days ?? null,

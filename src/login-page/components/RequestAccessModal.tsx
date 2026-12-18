@@ -5,7 +5,14 @@ import { InternationalPhoneInput } from '../../components/InternationalPhoneInpu
 import { validatePhoneNumber } from '../../utils/phoneValidation';
 import { validateFullName } from '../../utils/nameValidation';
 import { offlineSqliteDb, PaymentRecordRow } from '../../storage/offlineSqliteDb';
-import { computeExpiryUtcIso, formatIST, formatISTDate, formatISTTime } from '../../utils/istTime';
+import {
+  computeExpiryUtcIsoInZone,
+  formatDateInTimeZone,
+  formatTimeInTimeZone,
+  getTimeZoneMeta,
+  IST_TIMEZONE,
+} from '../../utils/istTime';
+import { TimeZoneSelector } from '../../components/TimeZoneSelector';
 
 interface RequestAccessModalProps {
   open: boolean;
@@ -28,6 +35,7 @@ export const RequestAccessModal: React.FC<RequestAccessModalProps> = ({ open, on
   const [durationPreset, setDurationPreset] = useState<string>('30d');
   const [customHours, setCustomHours] = useState<string>('24');
   const [expiryTime24h, setExpiryTime24h] = useState<string>('23:59');
+  const [expiryTimeZone, setExpiryTimeZone] = useState<string>(IST_TIMEZONE);
   const [retentionOption, setRetentionOption] = useState<string>('30');
   const [error, setError] = useState<string | null>(null);
   const [submittedApprover, setSubmittedApprover] = useState<string | null>(null);
@@ -94,6 +102,7 @@ export const RequestAccessModal: React.FC<RequestAccessModalProps> = ({ open, on
         password,
         requestedDurationDays: effectiveDays,
         expiryTime24h,
+        expiryTimeZone,
         deletionRetentionDays,
       });
 
@@ -501,7 +510,7 @@ export const RequestAccessModal: React.FC<RequestAccessModalProps> = ({ open, on
               </div>
 
               <label style={{ fontSize: 12, fontWeight: 600, color: '#0f172a', marginTop: 4 }}>
-                At what time should your access expire? (IST – Asia/Kolkata)
+                At what time should your access expire?
               </label>
               <input
                 type="time"
@@ -510,6 +519,7 @@ export const RequestAccessModal: React.FC<RequestAccessModalProps> = ({ open, on
                 className="bms-glass-input"
                 style={{ paddingLeft: 10 }}
               />
+              <TimeZoneSelector value={expiryTimeZone} onChange={setExpiryTimeZone} />
 
               <label style={{ fontSize: 12, fontWeight: 600, color: '#0f172a', marginTop: 4 }}>
                 When should your temporary account be permanently deleted?
@@ -536,13 +546,15 @@ export const RequestAccessModal: React.FC<RequestAccessModalProps> = ({ open, on
                 const hours = durationPreset === 'custom' ? Math.max(1, Math.floor(Number(customHours) || 1)) : (tier?.hours ?? 720);
                 const days = Math.max(1, Math.ceil(hours / 24));
                 const nowMs = Date.now();
-                const previewIso = computeExpiryUtcIso(nowMs, days, expiryTime24h);
+                const previewIso = computeExpiryUtcIsoInZone(nowMs, days, expiryTime24h, expiryTimeZone);
+                const tzMeta = getTimeZoneMeta(expiryTimeZone, new Date(previewIso));
                 const roomCalc = accountType === 'room_user' ? offlineSqliteDb.calculateRoomPrice(roomNumber, durationPreset, hours) : null;
                 return (
                   <div style={{ fontSize: 11.5, color: '#1e293b', background: '#eff6ff', padding: '8px 10px', borderRadius: 8, border: '1px solid #bfdbfe', lineHeight: 1.5 }}>
                     <div><strong>Customer:</strong> {fullName.trim() || '—'} · <strong>Room:</strong> {accountType === 'room_user' ? `${roomNumber} (${roomCalc?.bhk})` : `Floor ${floor} Manager`}</div>
-                    <div><strong>Access Duration:</strong> {roomCalc ? roomCalc.label : `${days} Day(s)`} · <strong>Reg:</strong> {formatISTDate(nowMs)}</div>
-                    <div><strong>Expiry:</strong> {formatISTDate(previewIso)}, {formatISTTime(previewIso)}</div>
+                    <div><strong>Access Duration:</strong> {roomCalc ? roomCalc.label : `${days} Day(s)`} · <strong>Reg:</strong> {formatDateInTimeZone(nowMs, expiryTimeZone)}</div>
+                    <div><strong>Expiry:</strong> {formatDateInTimeZone(previewIso, expiryTimeZone)}, {formatTimeInTimeZone(previewIso, expiryTimeZone)}</div>
+                    <div><strong>Time Zone:</strong> {expiryTimeZone} ({tzMeta.abbr}, {tzMeta.offsetLabel})</div>
                     {roomCalc && roomCalc.paymentEligible && (
                       <div style={{ fontWeight: 700, color: '#1d4ed8', marginTop: 2 }}>
                         Payable Amount: ₹{roomCalc.amountInr.toLocaleString('en-IN')} (QR Payment Enabled)
