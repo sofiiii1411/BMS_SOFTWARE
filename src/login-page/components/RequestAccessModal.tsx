@@ -109,20 +109,17 @@ export const RequestAccessModal: React.FC<RequestAccessModalProps> = ({ open, on
       });
 
       if (accountType === 'room_user') {
-        const roomCfg = offlineSqliteDb.getRoomConfig(roomNumber);
-        if (roomCfg.paymentEligible) {
-          const pay = offlineSqliteDb.createPaymentRequest({
-            registrationId: req.id,
-            customerName: req.fullName,
-            customerEmail: req.personalEmail,
-            customerPhone: req.phone,
-            floor,
-            roomNumber,
-            durationId: durationPreset,
-            customHours: effectiveHours,
-          });
-          setPaymentRecord(pay);
-        }
+        const pay = offlineSqliteDb.createPaymentRequest({
+          registrationId: req.id,
+          customerName: req.fullName,
+          customerEmail: req.personalEmail,
+          customerPhone: req.phone,
+          floor,
+          roomNumber,
+          durationId: durationPreset,
+          customHours: effectiveHours,
+        });
+        setPaymentRecord(pay);
       }
       setSubmittedApprover(req.approverEmail);
     } catch (err) {

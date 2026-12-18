@@ -1024,9 +1024,6 @@ export const offlineSqliteDb = {
     customHours?: number;
   }): PaymentRecordRow {
     const calc = this.calculateRoomPrice(input.roomNumber, input.durationId, input.customHours);
-    if (!calc.paymentEligible) {
-      throw new Error(`Room ${input.roomNumber} is not enabled for QR payment.`);
-    }
     const db = readDb();
     if (!db.payment_records) db.payment_records = [];
     const existing = db.payment_records.find(
