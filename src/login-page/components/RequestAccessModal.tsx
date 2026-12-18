@@ -1,5 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { Check, CheckCircle2, Clock, Lock, Mail, Phone, User, UserPlus, X } from 'lucide-react';
+import { ArrowLeft, Check, CheckCircle2, Clock, Lock, Mail, Phone, User, UserPlus, X } from 'lucide-react';
 import { CountryCode } from 'libphonenumber-js';
 import { InternationalPhoneInput } from '../../components/InternationalPhoneInput';
 import { validatePhoneNumber } from '../../utils/phoneValidation';
@@ -279,6 +279,38 @@ export const RequestAccessModal: React.FC<RequestAccessModalProps> = ({ open, on
           boxShadow: '0 28px 70px rgba(15, 23, 42, 0.35)',
         }}
       >
+        {submittedApprover && (
+          <button
+            type="button"
+            onClick={() => {
+              setSubmittedApprover(null);
+              setPaymentRecord(null);
+              setSaveStatus(null);
+            }}
+            aria-label="Back to registration form"
+            style={{
+              position: 'absolute',
+              top: 16,
+              left: 16,
+              height: 32,
+              padding: '0 10px',
+              borderRadius: 999,
+              border: 'none',
+              background: '#f1f5f9',
+              color: '#475569',
+              display: 'inline-flex',
+              alignItems: 'center',
+              gap: 4,
+              fontSize: 12,
+              fontWeight: 600,
+              cursor: 'pointer',
+            }}
+          >
+            <ArrowLeft size={14} />
+            <span>Back</span>
+          </button>
+        )}
+
         <button
           type="button"
           onClick={handleClose}
