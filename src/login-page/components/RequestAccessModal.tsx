@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useRef, useState } from 'react';
 import { CheckCircle2, Lock, Mail, Phone, User, X } from 'lucide-react';
 import { CountryCode } from 'libphonenumber-js';
 import { InternationalPhoneInput } from '../../components/InternationalPhoneInput';
@@ -9,8 +9,10 @@ import {
   computeExpiryUtcIsoInZone,
   formatDateInTimeZone,
   formatTimeInTimeZone,
+  getTimeZoneMeta,
   IST_TIMEZONE,
 } from '../../utils/istTime';
+import { TimeZoneSelector } from '../../components/TimeZoneSelector';
 
 interface RequestAccessModalProps {
   open: boolean;
@@ -34,11 +36,23 @@ export const RequestAccessModal: React.FC<RequestAccessModalProps> = ({ open, on
   const [customDays, setCustomDays] = useState<string>('1');
   const [customHours, setCustomHours] = useState<string>('0');
   const [expiryTime24h, setExpiryTime24h] = useState<string>('23:59');
-  const expiryTimeZone = IST_TIMEZONE;
+  const [expiryTimeZone, setExpiryTimeZone] = useState<string>(IST_TIMEZONE);
   const [error, setError] = useState<string | null>(null);
   const [submittedApprover, setSubmittedApprover] = useState<string | null>(null);
   const [paymentRecord, setPaymentRecord] = useState<PaymentRecordRow | null>(null);
   const [saveStatus, setSaveStatus] = useState<string | null>(null);
+
+  const nameRef = useRef<HTMLInputElement>(null);
+  const emailRef = useRef<HTMLInputElement>(null);
+  const phoneWrapRef = useRef<HTMLDivElement>(null);
+  const pinRef = useRef<HTMLInputElement>(null);
+  const passwordRef = useRef<HTMLInputElement>(null);
+
+  const focusField = (el: HTMLElement | null) => {
+    if (!el) return;
+    el.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    el.focus();
+  };
 
   if (!open) return null;
 
@@ -57,23 +71,28 @@ export const RequestAccessModal: React.FC<RequestAccessModalProps> = ({ open, on
     if (!nameCheck.valid) {
       setNameTouched(true);
       setError(nameCheck.error || 'Please enter a valid name.');
+      focusField(nameRef.current);
       return;
     }
-    if (!personalEmail.trim() || !password) {
-      setError('Please fill in all required fields.');
+    if (!personalEmail.trim()) {
+      setError('Please enter your email address.');
+      focusField(emailRef.current);
       return;
     }
     const phoneCheck = validatePhoneNumber(phone, phoneCountry);
     if (!phoneCheck.valid || !phoneCheck.e164) {
       setError(phoneCheck.error || 'Please enter a valid phone number.');
+      phoneWrapRef.current?.scrollIntoView({ behavior: 'smooth', block: 'center' });
       return;
     }
     if (password.length < 4 || !/^[a-zA-Z0-9]+$/.test(password)) {
       setError('Password must be at least 4 characters (letters or numbers).');
+      focusField(passwordRef.current);
       return;
     }
     if (password !== confirmPassword) {
       setError('Passwords do not match.');
+      focusField(passwordRef.current);
       return;
     }
 
@@ -121,7 +140,10 @@ export const RequestAccessModal: React.FC<RequestAccessModalProps> = ({ open, on
       }
       setSubmittedApprover(req.approverEmail);
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'Registration failed.');
+      const msg = err instanceof Error ? err.message : 'Registration failed.';
+      setError(msg);
+      if (msg.toLowerCase().includes('email')) focusField(emailRef.current);
+      else if (msg.toLowerCase().includes('pin')) focusField(pinRef.current);
     }
   };
 
@@ -335,12 +357,13 @@ export const RequestAccessModal: React.FC<RequestAccessModalProps> = ({ open, on
             </div>
           </div>
         ) : (
-          <form onSubmit={handleSubmit} style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
+          <form onSubmit={handleSubmit} style={{ display: 'flex', flexDirection: 'column', gap: 12 }} noValidate>
 
             <div>
               <div className="bms-glass-input-wrap">
                 <User size={15} className="bms-glass-input-icon" />
                 <input
+                  ref={nameRef}
                   type="text"
                   value={fullName}
                   onChange={(e) => {
@@ -366,6 +389,7 @@ export const RequestAccessModal: React.FC<RequestAccessModalProps> = ({ open, on
             <div className="bms-glass-input-wrap">
               <Mail size={15} className="bms-glass-input-icon" />
               <input
+                ref={emailRef}
                 type="email"
                 value={personalEmail}
                 onChange={(e) => setPersonalEmail(e.target.value)}
@@ -375,16 +399,18 @@ export const RequestAccessModal: React.FC<RequestAccessModalProps> = ({ open, on
               />
             </div>
 
-            <InternationalPhoneInput
-              value={phone}
-              country={phoneCountry}
-              onChange={(nextVal, nextCountry, nextE164) => {
-                setPhone(nextVal);
-                setPhoneCountry(nextCountry);
-                setPhoneE164(nextE164);
-              }}
-              required
-            />
+            <div ref={phoneWrapRef}>
+              <InternationalPhoneInput
+                value={phone}
+                country={phoneCountry}
+                onChange={(nextVal, nextCountry, nextE164) => {
+                  setPhone(nextVal);
+                  setPhoneCountry(nextCountry);
+                  setPhoneE164(nextE164);
+                }}
+                required
+              />
+            </div>
 
             <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 10 }}>
               <select
@@ -424,6 +450,7 @@ export const RequestAccessModal: React.FC<RequestAccessModalProps> = ({ open, on
                 </select>
 
                 <input
+                  ref={pinRef}
                   type="password"
                   inputMode="numeric"
                   maxLength={4}
@@ -439,6 +466,7 @@ export const RequestAccessModal: React.FC<RequestAccessModalProps> = ({ open, on
             <div className="bms-glass-input-wrap">
               <Lock size={15} className="bms-glass-input-icon" />
               <input
+                ref={passwordRef}
                 type="password"
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
@@ -451,6 +479,7 @@ export const RequestAccessModal: React.FC<RequestAccessModalProps> = ({ open, on
             <div className="bms-glass-input-wrap">
               <Lock size={15} className="bms-glass-input-icon" />
               <input
+                ref={passwordRef}
                 type="password"
                 value={confirmPassword}
                 onChange={(e) => setConfirmPassword(e.target.value)}
@@ -502,7 +531,7 @@ export const RequestAccessModal: React.FC<RequestAccessModalProps> = ({ open, on
               </div>
 
               <label style={{ fontSize: 12, fontWeight: 600, color: '#0f172a', marginTop: 4 }}>
-                At what time should your access expire? (IST – Asia/Kolkata)
+                At what time should your access expire?
               </label>
               <input
                 type="time"
@@ -510,6 +539,7 @@ export const RequestAccessModal: React.FC<RequestAccessModalProps> = ({ open, on
                 onChange={(e) => setExpiryTime24h(e.target.value)}
                 className="reg-clean-field"
               />
+              <TimeZoneSelector value={expiryTimeZone} onChange={setExpiryTimeZone} />
 
               {(() => {
                 const tiers = offlineSqliteDb.getPricingTiers().filter((t) => t.enabled);
@@ -524,12 +554,14 @@ export const RequestAccessModal: React.FC<RequestAccessModalProps> = ({ open, on
                 const days = Math.max(1, Math.ceil(hours / 24));
                 const nowMs = Date.now();
                 const previewIso = computeExpiryUtcIsoInZone(nowMs, days, expiryTime24h, expiryTimeZone);
+                const tzMeta = getTimeZoneMeta(expiryTimeZone, new Date(previewIso));
                 const roomCalc = accountType === 'room_user' ? offlineSqliteDb.calculateRoomPrice(roomNumber, durationPreset, hours) : null;
                 return (
                   <div style={{ fontSize: 11.5, color: '#1e293b', background: '#eff6ff', padding: '8px 10px', borderRadius: 8, border: '1px solid #bfdbfe', lineHeight: 1.5 }}>
                     <div><strong>Customer:</strong> {fullName.trim() || '—'} · <strong>Room:</strong> {accountType === 'room_user' ? `${roomNumber} (${roomCalc?.bhk})` : `Floor ${floor} Manager`}</div>
                     <div><strong>Access Duration:</strong> {roomCalc ? roomCalc.label : `${days} Day(s)`} · <strong>Reg:</strong> {formatDateInTimeZone(nowMs, expiryTimeZone)}</div>
-                    <div><strong>Expiry:</strong> {formatDateInTimeZone(previewIso, expiryTimeZone)}, {formatTimeInTimeZone(previewIso, expiryTimeZone)} IST</div>
+                    <div><strong>Expiry:</strong> {formatDateInTimeZone(previewIso, expiryTimeZone)}, {formatTimeInTimeZone(previewIso, expiryTimeZone)}</div>
+                    <div><strong>Time Zone:</strong> {expiryTimeZone} ({tzMeta.abbr}, {tzMeta.offsetLabel})</div>
                     {roomCalc && roomCalc.paymentEligible && (
                       <div style={{ fontWeight: 700, color: '#1d4ed8', marginTop: 2 }}>
                         Payable Amount: ₹{roomCalc.amountInr.toLocaleString('en-IN')} (QR Payment Enabled)
