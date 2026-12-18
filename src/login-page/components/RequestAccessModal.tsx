@@ -64,6 +64,7 @@ export const RequestAccessModal: React.FC<RequestAccessModalProps> = ({ open, on
   const [paymentRecord, setPaymentRecord] = useState<PaymentRecordRow | null>(null);
   const [saveStatus, setSaveStatus] = useState<string | null>(null);
   const [upiCopied, setUpiCopied] = useState(false);
+  const [completingDone, setCompletingDone] = useState(false);
   const longPressTimerRef = useRef<number | null>(null);
 
   const nameRef = useRef<HTMLInputElement>(null);
@@ -501,16 +502,24 @@ export const RequestAccessModal: React.FC<RequestAccessModalProps> = ({ open, on
               </div>
               <button
                 type="button"
+                disabled={completingDone}
                 onClick={async () => {
+                  if (completingDone) return;
+                  setCompletingDone(true);
+                  setError(null);
                   try {
                     if (paymentRecord && paymentRecord.status === 'pending') {
                       offlineSqliteDb.verifyPayment(paymentRecord.id, 'successful', 'self-checkout');
                     }
-                    const profile = await signIn(personalEmail.trim().toLowerCase(), password, true);
+                    const normalizedEmail = personalEmail.trim().toLowerCase();
+                    localStorage.setItem('bms_last_email', normalizedEmail);
+                    const profile = await signIn(normalizedEmail, password, true);
                     handleClose();
                     navigate(getDashboardPathForUser(profile), { replace: true });
-                  } catch {
-                    handleClose();
+                  } catch (err) {
+                    setError(err instanceof Error ? err.message : 'Unable to complete sign-in.');
+                  } finally {
+                    setCompletingDone(false);
                   }
                 }}
                 style={{
@@ -521,11 +530,12 @@ export const RequestAccessModal: React.FC<RequestAccessModalProps> = ({ open, on
                   color: '#ffffff',
                   fontWeight: 600,
                   fontSize: 12.5,
-                  cursor: 'pointer',
+                  cursor: completingDone ? 'wait' : 'pointer',
+                  opacity: completingDone ? 0.7 : 1,
                   flexShrink: 0,
                 }}
               >
-                Done
+                {completingDone ? 'Signing in...' : 'Done'}
               </button>
             </div>
           </div>
