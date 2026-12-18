@@ -1,5 +1,5 @@
 import React, { useRef, useState } from 'react';
-import { CheckCircle2, Lock, Mail, Phone, User, X } from 'lucide-react';
+import { CheckCircle2, Lock, Mail, Phone, User, UserPlus, X } from 'lucide-react';
 import { CountryCode } from 'libphonenumber-js';
 import { InternationalPhoneInput } from '../../components/InternationalPhoneInput';
 import { validatePhoneNumber } from '../../utils/phoneValidation';
@@ -245,6 +245,22 @@ export const RequestAccessModal: React.FC<RequestAccessModalProps> = ({ open, on
         >
           <X size={16} />
         </button>
+
+        <div
+          style={{
+            width: 48,
+            height: 48,
+            margin: '0 auto 12px',
+            borderRadius: 14,
+            background: 'linear-gradient(135deg, #eef2ff 0%, #e0e7ff 100%)',
+            color: '#3b4cca',
+            display: 'grid',
+            placeItems: 'center',
+            boxShadow: '0 6px 18px rgba(59, 76, 202, 0.14)',
+          }}
+        >
+          <UserPlus size={22} />
+        </div>
 
         <h2
           id="reg-modal-title"
