@@ -573,7 +573,7 @@ export const RequestAccessModal: React.FC<RequestAccessModalProps> = ({ open, on
 
                   <div className="reg-room-grid">
                     {roomGrid.map((item) => {
-                      const isSelected = item.status === 'selected_by_you' || (roomNumber === item.roomNumber && item.status === 'available' && lockExpiresAt !== null);
+                      const isSelected = item.status === 'selected_by_you';
                       const bg = isSelected
                         ? '#eff6ff'
                         : item.status === 'available'
