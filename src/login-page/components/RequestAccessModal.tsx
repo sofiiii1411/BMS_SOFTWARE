@@ -33,7 +33,8 @@ export const RequestAccessModal: React.FC<RequestAccessModalProps> = ({ open, on
   const [password, setPassword] = useState('');
   const [confirmPassword, setConfirmPassword] = useState('');
   const [durationPreset, setDurationPreset] = useState<string>('30d');
-  const [customHours, setCustomHours] = useState<string>('24');
+  const [customDays, setCustomDays] = useState<string>('1');
+  const [customHours, setCustomHours] = useState<string>('0');
   const [expiryTime24h, setExpiryTime24h] = useState<string>('23:59');
   const [expiryTimeZone, setExpiryTimeZone] = useState<string>(IST_TIMEZONE);
   const [retentionOption, setRetentionOption] = useState<string>('30');
@@ -83,7 +84,10 @@ export const RequestAccessModal: React.FC<RequestAccessModalProps> = ({ open, on
     const selectedTier = pricingTiers.find((t) => t.id === durationPreset);
     const effectiveHours =
       durationPreset === 'custom'
-        ? Math.max(1, Math.floor(Number(customHours) || 1))
+        ? Math.max(
+            1,
+            Math.floor(Number(customDays) || 0) * 24 + Math.floor(Number(customHours) || 0)
+          )
         : (selectedTier?.hours ?? 720);
     const effectiveDays = Math.max(1, Math.ceil(effectiveHours / 24));
     const deletionRetentionDays =
@@ -481,7 +485,7 @@ export const RequestAccessModal: React.FC<RequestAccessModalProps> = ({ open, on
               <label style={{ fontSize: 12, fontWeight: 600, color: '#0f172a' }}>
                 How long do you need access to this room?
               </label>
-              <div style={{ display: 'grid', gridTemplateColumns: durationPreset === 'custom' ? '1fr 1fr' : '1fr', gap: 8 }}>
+              <div style={{ display: 'grid', gridTemplateColumns: durationPreset === 'custom' ? '1fr 1fr 1fr' : '1fr', gap: 8 }}>
                 <select
                   value={durationPreset}
                   onChange={(e) => setDurationPreset(e.target.value)}
@@ -493,19 +497,31 @@ export const RequestAccessModal: React.FC<RequestAccessModalProps> = ({ open, on
                       {tier.label}
                     </option>
                   ))}
-                  <option value="custom">Custom Duration (Hours)</option>
+                  <option value="custom">Custom Duration (Days & Hours)</option>
                 </select>
                 {durationPreset === 'custom' && (
-                  <input
-                    type="number"
-                    min={1}
-                    max={8760}
-                    value={customHours}
-                    onChange={(e) => setCustomHours(e.target.value)}
-                    placeholder="Hours"
-                    className="bms-glass-input"
-                    style={{ paddingLeft: 10 }}
-                  />
+                  <>
+                    <input
+                      type="number"
+                      min={0}
+                      max={365}
+                      value={customDays}
+                      onChange={(e) => setCustomDays(e.target.value)}
+                      placeholder="Days"
+                      className="bms-glass-input"
+                      style={{ paddingLeft: 10 }}
+                    />
+                    <input
+                      type="number"
+                      min={0}
+                      max={23}
+                      value={customHours}
+                      onChange={(e) => setCustomHours(e.target.value)}
+                      placeholder="Hours"
+                      className="bms-glass-input"
+                      style={{ paddingLeft: 10 }}
+                    />
+                  </>
                 )}
               </div>
 
@@ -543,7 +559,13 @@ export const RequestAccessModal: React.FC<RequestAccessModalProps> = ({ open, on
               {(() => {
                 const tiers = offlineSqliteDb.getPricingTiers().filter((t) => t.enabled);
                 const tier = tiers.find((t) => t.id === durationPreset);
-                const hours = durationPreset === 'custom' ? Math.max(1, Math.floor(Number(customHours) || 1)) : (tier?.hours ?? 720);
+                const hours =
+                  durationPreset === 'custom'
+                    ? Math.max(
+                        1,
+                        Math.floor(Number(customDays) || 0) * 24 + Math.floor(Number(customHours) || 0)
+                      )
+                    : (tier?.hours ?? 720);
                 const days = Math.max(1, Math.ceil(hours / 24));
                 const nowMs = Date.now();
                 const previewIso = computeExpiryUtcIsoInZone(nowMs, days, expiryTime24h, expiryTimeZone);
