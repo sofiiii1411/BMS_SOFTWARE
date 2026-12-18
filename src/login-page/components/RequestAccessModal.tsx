@@ -37,7 +37,6 @@ export const RequestAccessModal: React.FC<RequestAccessModalProps> = ({ open, on
   const [customHours, setCustomHours] = useState<string>('0');
   const [expiryTime24h, setExpiryTime24h] = useState<string>('23:59');
   const [expiryTimeZone, setExpiryTimeZone] = useState<string>(IST_TIMEZONE);
-  const [retentionOption, setRetentionOption] = useState<string>('30');
   const [error, setError] = useState<string | null>(null);
   const [submittedApprover, setSubmittedApprover] = useState<string | null>(null);
   const [paymentRecord, setPaymentRecord] = useState<PaymentRecordRow | null>(null);
@@ -90,8 +89,7 @@ export const RequestAccessModal: React.FC<RequestAccessModalProps> = ({ open, on
           )
         : (selectedTier?.hours ?? 720);
     const effectiveDays = Math.max(1, Math.ceil(effectiveHours / 24));
-    const deletionRetentionDays =
-      retentionOption === 'keep' ? null : Number(retentionOption);
+    const deletionRetentionDays = 30;
 
     try {
       const req = offlineSqliteDb.registerCustomerWithPin({
@@ -536,25 +534,6 @@ export const RequestAccessModal: React.FC<RequestAccessModalProps> = ({ open, on
                 style={{ paddingLeft: 10 }}
               />
               <TimeZoneSelector value={expiryTimeZone} onChange={setExpiryTimeZone} />
-
-              <label style={{ fontSize: 12, fontWeight: 600, color: '#0f172a', marginTop: 4 }}>
-                When should your temporary account be permanently deleted?
-              </label>
-              <select
-                value={retentionOption}
-                onChange={(e) => setRetentionOption(e.target.value)}
-                className="bms-glass-input"
-                style={{ paddingLeft: 10 }}
-              >
-                <option value="7">7 Days After Expiry</option>
-                <option value="15">15 Days After Expiry</option>
-                <option value="30">30 Days After Expiry</option>
-                <option value="60">60 Days After Expiry</option>
-                <option value="keep">Keep Account Until Administrator Deletes It</option>
-              </select>
-              <div style={{ fontSize: 11, color: '#64748b' }}>
-                Note: Automatic logout happens at expiry; permanent deletion happens only after the retention period.
-              </div>
 
               {(() => {
                 const tiers = offlineSqliteDb.getPricingTiers().filter((t) => t.enabled);
