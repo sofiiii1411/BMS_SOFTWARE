@@ -1,6 +1,6 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
-import { ArrowLeft, LogOut, Menu, ShieldCheck } from 'lucide-react';
+import { ArrowLeft, Clock, LogOut, Menu, ShieldCheck, Sparkles } from 'lucide-react';
 import { useAuth } from '../../auth/AuthContext';
 import { ROLE_LABELS, UserRole } from '../../data/accountsCatalog';
 import { BrandMark } from '../../landing-page/components/Navbar';
@@ -26,6 +26,26 @@ export const DashboardPlaceholder: React.FC<DashboardPlaceholderProps> = ({
   const [mobileSidebarOpen, setMobileSidebarOpen] = useState(false);
   const [fanOn, setFanOn] = useState(true);
   const [lightsOn, setLightsOn] = useState(true);
+  const [istNow, setIstNow] = useState(() => new Date());
+
+  useEffect(() => {
+    const t = window.setInterval(() => setIstNow(new Date()), 1000);
+    return () => window.clearInterval(t);
+  }, []);
+
+  const istFormatted = `${new Intl.DateTimeFormat('en-GB', {
+    timeZone: 'Asia/Kolkata',
+    weekday: 'short',
+    day: '2-digit',
+    month: 'short',
+    year: 'numeric',
+  }).format(istNow)} • ${new Intl.DateTimeFormat('en-GB', {
+    timeZone: 'Asia/Kolkata',
+    hour: '2-digit',
+    minute: '2-digit',
+    second: '2-digit',
+    hour12: false,
+  }).format(istNow)} IST`;
 
   const handleLogout = async () => {
     await logout();
@@ -58,7 +78,47 @@ export const DashboardPlaceholder: React.FC<DashboardPlaceholderProps> = ({
             <Menu size={17} />
             <span>Menu</span>
           </button>
-          <BrandMark compact />
+          <div style={{ display: 'flex', alignItems: 'center', gap: 10, flexWrap: 'wrap', justifyContent: 'flex-end' }}>
+            <button
+              type="button"
+              onClick={() => navigate('/dashboard/admin')}
+              style={{
+                display: 'inline-flex',
+                alignItems: 'center',
+                gap: 6,
+                padding: '7px 14px',
+                borderRadius: 10,
+                border: 'none',
+                background: 'linear-gradient(90deg, #1d4ed8, #7c3aed)',
+                color: '#ffffff',
+                fontSize: 12.5,
+                fontWeight: 700,
+                cursor: 'pointer',
+              }}
+            >
+              <Sparkles size={14} />
+              <span>AI Chatbot</span>
+            </button>
+            <div
+              style={{
+                display: 'inline-flex',
+                alignItems: 'center',
+                gap: 6,
+                padding: '7px 12px',
+                borderRadius: 10,
+                background: '#ffffff',
+                border: '1px solid #cbd5e1',
+                color: '#0f172a',
+                fontSize: 12.5,
+                fontWeight: 600,
+                fontFamily: 'ui-monospace, SFMono-Regular, Menlo, monospace',
+              }}
+            >
+              <Clock size={14} style={{ color: '#2563eb' }} />
+              <span>{istFormatted}</span>
+            </div>
+            <BrandMark compact />
+          </div>
         </div>
 
         <div className="bms-portal-shell" style={{ flex: 1 }}>
