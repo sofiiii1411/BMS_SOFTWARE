@@ -30,16 +30,13 @@ export const TimeZoneSelector: React.FC<TimeZoneSelectorProps> = ({ value, onCha
       <button
         type="button"
         onClick={() => setOpen((o) => !o)}
-        className="bms-glass-input"
+        className="reg-clean-field"
         style={{
           display: 'flex',
           alignItems: 'center',
           justifyContent: 'space-between',
-          paddingLeft: 10,
-          paddingRight: 10,
           cursor: 'pointer',
           textAlign: 'left',
-          width: '100%',
         }}
       >
         <span style={{ display: 'inline-flex', alignItems: 'center', gap: 6, fontSize: 12.5 }}>

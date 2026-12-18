@@ -488,8 +488,7 @@ export const RequestAccessModal: React.FC<RequestAccessModalProps> = ({ open, on
                 <select
                   value={durationPreset}
                   onChange={(e) => setDurationPreset(e.target.value)}
-                  className="bms-glass-input"
-                  style={{ paddingLeft: 10 }}
+                  className="reg-clean-field"
                 >
                   {offlineSqliteDb.getPricingTiers().filter((t) => t.enabled).map((tier) => (
                     <option key={tier.id} value={tier.id}>
@@ -507,8 +506,7 @@ export const RequestAccessModal: React.FC<RequestAccessModalProps> = ({ open, on
                       value={customDays}
                       onChange={(e) => setCustomDays(e.target.value)}
                       placeholder="Days"
-                      className="bms-glass-input"
-                      style={{ paddingLeft: 10 }}
+                      className="reg-clean-field"
                     />
                     <input
                       type="number"
@@ -517,8 +515,7 @@ export const RequestAccessModal: React.FC<RequestAccessModalProps> = ({ open, on
                       value={customHours}
                       onChange={(e) => setCustomHours(e.target.value)}
                       placeholder="Hours"
-                      className="bms-glass-input"
-                      style={{ paddingLeft: 10 }}
+                      className="reg-clean-field"
                     />
                   </>
                 )}
@@ -531,8 +528,7 @@ export const RequestAccessModal: React.FC<RequestAccessModalProps> = ({ open, on
                 type="time"
                 value={expiryTime24h}
                 onChange={(e) => setExpiryTime24h(e.target.value)}
-                className="bms-glass-input"
-                style={{ paddingLeft: 10 }}
+                className="reg-clean-field"
               />
               <TimeZoneSelector value={expiryTimeZone} onChange={setExpiryTimeZone} />
 
