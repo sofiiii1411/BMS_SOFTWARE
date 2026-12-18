@@ -47,3 +47,17 @@ body {
 ::-webkit-scrollbar-thumb:hover {
   background: linear-gradient(180deg, #00c4cc, #8b3dff);
 }
+
+::-webkit-scrollbar {
+  width: 5px;
+  height: 5px;
+}
+
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+::-webkit-scrollbar-thumb {
+  background: linear-gradient(180deg, #47d1df 0%, #7aa5f8 50%, #9b6cf6 100%);
+  border-radius: 999px;
+}
