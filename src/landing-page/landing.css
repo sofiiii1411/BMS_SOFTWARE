@@ -478,6 +478,10 @@
   display: block;
   image-rendering: -webkit-optimize-contrast;
   filter: contrast(1.07) saturate(1.06);
+  border: 3px solid transparent;
+  background: linear-gradient(135deg, #00e5ff, #0099ff, #0055ff, #38bdf8, #0284c7) border-box;
+  background-size: 300% 300%;
+  animation: bmsWordmarkFlow 5s ease infinite;
 }
 
 .vm-bldg-tag {
