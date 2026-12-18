@@ -70,8 +70,8 @@ export const RequestAccessModal: React.FC<RequestAccessModalProps> = ({ open, on
       setError(phoneCheck.error || 'Please enter a valid phone number.');
       return;
     }
-    if (password.length < 8) {
-      setError('Password must be at least 8 characters.');
+    if (password.length < 4 || !/^[a-zA-Z0-9]+$/.test(password)) {
+      setError('Password must be at least 4 characters (letters or numbers).');
       return;
     }
     if (password !== confirmPassword) {
@@ -462,7 +462,7 @@ export const RequestAccessModal: React.FC<RequestAccessModalProps> = ({ open, on
                 type="password"
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
-                placeholder="Password (min 8 chars)"
+                placeholder="Password (min 4 chars)"
                 className="bms-glass-input"
                 required
               />
