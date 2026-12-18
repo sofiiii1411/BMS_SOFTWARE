@@ -352,7 +352,21 @@ export const offlineSqliteDb = {
   verifyCredentials(email: string, password: string, nowMs = Date.now()): AuthenticatedUserProfile {
     this.runExpiryWorker(nowMs);
     const row = this.selectUserByEmail(email);
-    if (!row || row.password !== password) {
+    if (!row) {
+      const normalized = email.trim().toLowerCase();
+      const pendingReq = readDb().registration_requests.find(
+        (r) => r.personalEmail.toLowerCase() === normalized && r.status === 'pending' && r.password === password
+      );
+      if (pendingReq) {
+        throw new Error(
+          pendingReq.paymentRequired
+            ? 'Your registration is pending payment verification.'
+            : 'Your registration is pending administrator approval.'
+        );
+      }
+      throw new Error('Invalid email or password.');
+    }
+    if (row.password !== password) {
       throw new Error('Invalid email or password.');
     }
     if (row.account_status === 'deleted') {
