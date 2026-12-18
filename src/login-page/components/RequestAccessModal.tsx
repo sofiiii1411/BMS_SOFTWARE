@@ -106,6 +106,10 @@ export const RequestAccessModal: React.FC<RequestAccessModalProps> = ({ open, on
   const roomsForFloor = Array.from({ length: 10 }, (_, i) => floor * 100 + (i + 1));
 
   const handleFloorChange = (nextFloor: number) => {
+    offlineSqliteDb.releaseRoomLock(clientLockIdRef.current);
+    setLockExpiresAt(null);
+    setLockSecondsLeft(0);
+    setRoomMessage(null);
     setFloor(nextFloor);
     setRoomNumber(nextFloor * 100 + 1);
   };
@@ -627,7 +631,9 @@ export const RequestAccessModal: React.FC<RequestAccessModalProps> = ({ open, on
 
                   <div className="reg-room-grid">
                     {roomGrid.map((item) => {
-                      const isSelected = item.status === 'selected_by_you';
+                      const isSelected =
+                        item.status === 'selected_by_you' ||
+                        (lockExpiresAt !== null && roomNumber === item.roomNumber && item.status === 'available');
                       const bg = isSelected
                         ? '#15803d'
                         : item.status === 'available'
