@@ -567,7 +567,7 @@ export const RequestAccessModal: React.FC<RequestAccessModalProps> = ({ open, on
                     {roomGrid.map((item) => {
                       const isSelected = item.status === 'selected_by_you';
                       const bg = isSelected
-                        ? '#eff6ff'
+                        ? '#1e3a8a'
                         : item.status === 'available'
                           ? '#f0fdf4'
                           : item.status === 'booked'
@@ -576,7 +576,7 @@ export const RequestAccessModal: React.FC<RequestAccessModalProps> = ({ open, on
                               ? '#f1f5f9'
                               : '#fff7ed';
                       const border = isSelected
-                        ? '2px solid #2563eb'
+                        ? '2px solid #1e40af'
                         : item.status === 'available'
                           ? '1px solid #86efac'
                           : item.status === 'booked'
@@ -585,7 +585,7 @@ export const RequestAccessModal: React.FC<RequestAccessModalProps> = ({ open, on
                               ? '1px solid #cbd5e1'
                               : '1px solid #fdba74';
                       const color = isSelected
-                        ? '#1d4ed8'
+                        ? '#ffffff'
                         : item.status === 'available'
                           ? '#166534'
                           : item.status === 'booked'
