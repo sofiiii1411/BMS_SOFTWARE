@@ -496,7 +496,12 @@ export const RequestAccessModal: React.FC<RequestAccessModalProps> = ({ open, on
               </div>
               <button
                 type="button"
-                onClick={handleClose}
+                onClick={() => {
+                  if (paymentRecord && paymentRecord.status === 'pending') {
+                    offlineSqliteDb.verifyPayment(paymentRecord.id, 'successful', 'self-checkout');
+                  }
+                  handleClose();
+                }}
                 style={{
                   padding: '6px 16px',
                   borderRadius: 8,
