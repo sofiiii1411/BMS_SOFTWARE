@@ -338,21 +338,6 @@ export const RequestAccessModal: React.FC<RequestAccessModalProps> = ({ open, on
           </div>
         ) : (
           <form onSubmit={handleSubmit} style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
-            {error && (
-              <div
-                role="alert"
-                style={{
-                  padding: '10px 14px',
-                  borderRadius: 10,
-                  background: '#fef2f2',
-                  color: '#ef4444',
-                  fontSize: 13,
-                  fontWeight: 500,
-                }}
-              >
-                {error}
-              </div>
-            )}
 
             <div>
               <div className="bms-glass-input-wrap">
@@ -559,6 +544,23 @@ export const RequestAccessModal: React.FC<RequestAccessModalProps> = ({ open, on
                 );
               })()}
             </div>
+
+            {error && (
+              <div
+                role="alert"
+                style={{
+                  padding: '10px 14px',
+                  borderRadius: 10,
+                  background: '#fef2f2',
+                  color: '#ef4444',
+                  fontSize: 13,
+                  fontWeight: 500,
+                  textAlign: 'center',
+                }}
+              >
+                {error}
+              </div>
+            )}
 
             <button
               type="submit"
