@@ -199,7 +199,11 @@ export const RequestAccessModal: React.FC<RequestAccessModalProps> = ({ open, on
           overflowY: 'auto',
           padding: '28px 26px',
           borderRadius: 22,
-          background: '#ffffff',
+          border: '3px solid transparent',
+          background:
+            'linear-gradient(#ffffff, #ffffff) padding-box, linear-gradient(135deg, #ec4899 0%, #8b5cf6 50%, #f97316 100%) border-box',
+          backgroundSize: '200% 200%',
+          animation: 'bmsWordmarkFlow 4s ease infinite',
           boxShadow: '0 28px 70px rgba(15, 23, 42, 0.35)',
         }}
       >
