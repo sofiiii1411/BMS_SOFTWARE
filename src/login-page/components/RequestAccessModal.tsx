@@ -79,6 +79,12 @@ export const RequestAccessModal: React.FC<RequestAccessModalProps> = ({ open, on
     window.addEventListener('storage', onStorage);
     const interval = window.setInterval(() => {
       setGridTick((t) => t + 1);
+      if (paymentRecord && paymentRecord.status === 'pending') {
+        const latest = offlineSqliteDb.getPaymentRecords().find((p) => p.id === paymentRecord.id);
+        if (latest && latest.status !== 'pending') {
+          setPaymentRecord(latest);
+        }
+      }
       if (lockExpiresAt) {
         const secs = Math.max(0, Math.floor((new Date(lockExpiresAt).getTime() - Date.now()) / 1000));
         setLockSecondsLeft(secs);

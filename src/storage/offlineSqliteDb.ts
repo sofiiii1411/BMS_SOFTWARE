@@ -1158,8 +1158,17 @@ export const offlineSqliteDb = {
       details: `Payment marked ${status} for ${db.payment_records[idx].customerEmail} (₹${db.payment_records[idx].amountInr})`,
       createdAt: nowIso,
     });
+    const updatedPayment = db.payment_records[idx];
     writeDb(db);
-    return db.payment_records[idx];
+
+    if (status === 'successful') {
+      const reg = this.getRegistrationRequests().find((r) => r.id === updatedPayment.registrationId);
+      if (reg && reg.status === 'pending' && !reg.tokenUsed) {
+        this.approveRegistrationByToken(reg.approvalToken, { actorEmail });
+      }
+    }
+
+    return updatedPayment;
   },
 
   getRoomAvailabilityForFloor(
