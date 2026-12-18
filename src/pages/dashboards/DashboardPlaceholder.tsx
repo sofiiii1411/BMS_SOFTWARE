@@ -24,6 +24,8 @@ export const DashboardPlaceholder: React.FC<DashboardPlaceholderProps> = ({
   const navigate = useNavigate();
   const params = useParams();
   const [mobileSidebarOpen, setMobileSidebarOpen] = useState(false);
+  const [fanOn, setFanOn] = useState(true);
+  const [lightsOn, setLightsOn] = useState(true);
 
   const handleLogout = async () => {
     await logout();
@@ -74,27 +76,64 @@ export const DashboardPlaceholder: React.FC<DashboardPlaceholderProps> = ({
               <h1>{portalTitle}</h1>
               <p>{portalSubtitle}</p>
 
-              <div className="bms-portal-meta">
-                <div className="bms-portal-meta-item">
-                  <span>Authenticated Account</span>
-                  <strong>{user?.email}</strong>
+              {user?.role === 'room_user' ? (
+                <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(180px, 1fr))', gap: 14, marginTop: 8 }}>
+                  <div style={{ padding: 16, borderRadius: 12, background: '#f8fafc', border: '1px solid #e2e8f0' }}>
+                    <div style={{ fontSize: 12, color: '#64748b', fontWeight: 600 }}>ASSIGNED ROOM</div>
+                    <div style={{ fontSize: 20, fontWeight: 800, color: '#0f172a', marginTop: 4 }}>
+                      Room {user.assignedRoom} · Floor {user.assignedFloor}
+                    </div>
+                  </div>
+                  <div style={{ padding: 16, borderRadius: 12, background: '#f8fafc', border: '1px solid #e2e8f0' }}>
+                    <div style={{ fontSize: 12, color: '#64748b', fontWeight: 600 }}>LIGHTS</div>
+                    <button
+                      type="button"
+                      onClick={() => setLightsOn((v) => !v)}
+                      style={{ marginTop: 8, padding: '6px 14px', borderRadius: 8, border: 'none', background: lightsOn ? '#16a34a' : '#94a3b8', color: '#fff', fontWeight: 700, cursor: 'pointer' }}
+                    >
+                      {lightsOn ? 'ON' : 'OFF'}
+                    </button>
+                  </div>
+                  <div style={{ padding: 16, borderRadius: 12, background: '#f8fafc', border: '1px solid #e2e8f0' }}>
+                    <div style={{ fontSize: 12, color: '#64748b', fontWeight: 600 }}>FAN / HVAC</div>
+                    <button
+                      type="button"
+                      onClick={() => setFanOn((v) => !v)}
+                      style={{ marginTop: 8, padding: '6px 14px', borderRadius: 8, border: 'none', background: fanOn ? '#0284c7' : '#94a3b8', color: '#fff', fontWeight: 700, cursor: 'pointer' }}
+                    >
+                      {fanOn ? 'ON' : 'OFF'}
+                    </button>
+                  </div>
+                  <div style={{ padding: 16, borderRadius: 12, background: '#f8fafc', border: '1px solid #e2e8f0' }}>
+                    <div style={{ fontSize: 12, color: '#64748b', fontWeight: 600 }}>ROOM TELEMETRY</div>
+                    <div style={{ fontSize: 15, fontWeight: 700, color: '#0f172a', marginTop: 6 }}>
+                      24.2 °C · 0.42 kW
+                    </div>
+                  </div>
                 </div>
-                <div className="bms-portal-meta-item">
-                  <span>Server-Verified Role</span>
-                  <strong>{user ? ROLE_LABELS[user.role] : '—'}</strong>
+              ) : (
+                <div className="bms-portal-meta">
+                  <div className="bms-portal-meta-item">
+                    <span>Authenticated Account</span>
+                    <strong>{user?.email}</strong>
+                  </div>
+                  <div className="bms-portal-meta-item">
+                    <span>Server-Verified Role</span>
+                    <strong>{user ? ROLE_LABELS[user.role] : '—'}</strong>
+                  </div>
+                  <div className="bms-portal-meta-item">
+                    <span>Authorized Scope</span>
+                    <strong>{scopeLabel}</strong>
+                  </div>
+                  <div className="bms-portal-meta-item">
+                    <span>Verification Source</span>
+                    <strong style={{ display: 'inline-flex', alignItems: 'center', gap: 6 }}>
+                      <ShieldCheck size={15} className="bms-icon-emerald" />
+                      {user?.verifiedSource}
+                    </strong>
+                  </div>
                 </div>
-                <div className="bms-portal-meta-item">
-                  <span>Authorized Scope</span>
-                  <strong>{scopeLabel}</strong>
-                </div>
-                <div className="bms-portal-meta-item">
-                  <span>Verification Source</span>
-                  <strong style={{ display: 'inline-flex', alignItems: 'center', gap: 6 }}>
-                    <ShieldCheck size={15} className="bms-icon-emerald" />
-                    {user?.verifiedSource}
-                  </strong>
-                </div>
-              </div>
+              )}
             </div>
 
             <div className="bms-portal-actions">
