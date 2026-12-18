@@ -141,6 +141,7 @@ export const ForgotPasswordModal: React.FC<ForgotPasswordModalProps> = ({
   };
 
   const handleClose = () => {
+    setEmail('');
     setOtp('');
     setError(null);
     setOtpSent(false);
