@@ -61,6 +61,8 @@ export const RequestAccessModal: React.FC<RequestAccessModalProps> = ({ open, on
 
   useEffect(() => {
     if (!open) return;
+    const onStorage = () => setGridTick((t) => t + 1);
+    window.addEventListener('storage', onStorage);
     const interval = window.setInterval(() => {
       setGridTick((t) => t + 1);
       if (lockExpiresAt) {
@@ -72,7 +74,10 @@ export const RequestAccessModal: React.FC<RequestAccessModalProps> = ({ open, on
         }
       }
     }, 1000);
-    return () => window.clearInterval(interval);
+    return () => {
+      window.removeEventListener('storage', onStorage);
+      window.clearInterval(interval);
+    };
   }, [open, lockExpiresAt]);
 
   if (!open) return null;

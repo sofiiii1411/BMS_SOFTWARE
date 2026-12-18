@@ -464,6 +464,18 @@ export const offlineSqliteDb = {
       if (!expectedHash || hashPin(input.roomNumber, input.roomPin.trim()) !== expectedHash) {
         throw new Error('Invalid Room PIN for the selected room.');
       }
+      const reqStartIso = new Date().toISOString();
+      const reqEndIso = computeExpiryUtcIsoInZone(
+        Date.now(),
+        Math.max(1, Math.floor(input.requestedDurationDays ?? 30)),
+        input.expiryTime24h || '23:59',
+        input.expiryTimeZone || IST_TIMEZONE
+      );
+      const avail = this.getRoomAvailabilityForFloor(input.floor, reqStartIso, reqEndIso, 'submit-check');
+      const roomItem = avail.find((r) => r.roomNumber === input.roomNumber);
+      if (roomItem && (roomItem.status === 'booked' || roomItem.status === 'pending')) {
+        throw new Error('This room is unavailable during your selected access period. Please choose another time or room.');
+      }
     }
 
     const approverEmail =
@@ -552,6 +564,25 @@ export const offlineSqliteDb = {
         req.requested_expiry_time_24h || '23:59',
         req.requested_expiry_timezone || IST_TIMEZONE
       );
+
+    if (req.accountType === 'room_user' && req.roomNumber) {
+      const reqStart = new Date(accessStartedAt).getTime();
+      const reqEnd = new Date(accessExpiresAt).getTime();
+      const conflict = db.users.some(
+        (u) =>
+          !u.is_permanent &&
+          u.assignedRoom === req.roomNumber &&
+          u.active &&
+          (u.account_status === 'active' || !u.account_status) &&
+          u.access_started_at &&
+          u.access_expires_at &&
+          new Date(u.access_started_at).getTime() < reqEnd &&
+          new Date(u.access_expires_at).getTime() > reqStart
+      );
+      if (conflict) {
+        throw new Error('Cannot approve: room already has an overlapping confirmed assignment.');
+      }
+    }
 
     req.status = 'approved';
     req.tokenUsed = true;
