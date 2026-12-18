@@ -769,17 +769,19 @@ export const RequestAccessModal: React.FC<RequestAccessModalProps> = ({ open, on
                     </div>
                   )}
 
-                  <input
-                    ref={pinRef}
-                    type="password"
-                    inputMode="numeric"
-                    maxLength={4}
-                    value={roomPin}
-                    onChange={(e) => setRoomPin(e.target.value)}
-                    placeholder={`Room ${roomNumber} PIN (4 digits)`}
-                    className="reg-clean-field"
-                    required
-                  />
+                  {lockExpiresAt && (
+                    <input
+                      ref={pinRef}
+                      type="password"
+                      inputMode="numeric"
+                      maxLength={4}
+                      value={roomPin}
+                      onChange={(e) => setRoomPin(e.target.value)}
+                      placeholder={`Room ${roomNumber} PIN (4 digits)`}
+                      className="reg-clean-field"
+                      required
+                    />
+                  )}
                 </div>
               );
             })()}
