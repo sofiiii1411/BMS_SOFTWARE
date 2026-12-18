@@ -14,6 +14,19 @@ import {
 } from '../../utils/istTime';
 import { TimeZoneSelector } from '../../components/TimeZoneSelector';
 
+const ROOM_PURPOSES: Record<number, string> = {
+  101: 'Main Reception', 102: 'Security Room', 103: 'Supermarket', 104: 'Pharmacy', 105: 'Visitor Assistance',
+  106: 'Central Escalator', 107: 'Cafeteria', 108: 'BMS Office', 109: 'Electrical Room', 110: 'Parking Mgmt',
+  201: '2 BHK Apartment', 202: '2 BHK Apartment', 203: '1 BHK Apartment', 204: 'Doctor Clinic', 205: 'Dental Clinic',
+  206: 'Medical Lab', 207: '2 BHK Apartment', 208: '1 BHK Apartment', 209: 'Laundry Room', 210: 'Housekeeping',
+  301: 'IT Office', 302: 'Coworking Space', 303: 'Conference Room', 304: 'Meeting Room', 305: 'Computer Lab',
+  306: 'Server Room', 307: 'Network Ops', 308: 'Accounts Office', 309: 'HR Office', 310: 'Pantry',
+  401: '3 BHK Apartment', 402: '2 BHK Apartment', 403: '2 BHK Apartment', 404: 'Fitness Gym', 405: 'Yoga Room',
+  406: 'Indoor Games', 407: 'Kids Play Area', 408: 'Community Hall', 409: 'Library', 410: 'Common Lounge',
+  501: 'Penthouse Apt', 502: 'Guest Suite', 503: 'Executive Office', 504: 'Boardroom', 505: 'Banquet Hall',
+  506: 'Rooftop Dining', 507: 'Recreation Room', 508: 'HVAC Plant', 509: 'Water Control', 510: 'Solar & Energy',
+};
+
 interface RequestAccessModalProps {
   open: boolean;
   onClose: () => void;
@@ -492,6 +505,10 @@ export const RequestAccessModal: React.FC<RequestAccessModalProps> = ({ open, on
 
               const handleRoomCardClick = (item: (typeof roomGrid)[number]) => {
                 setRoomMessage(null);
+                if (item.status === 'maintenance') {
+                  setRoomMessage('Only residential apartments (201, 202, 203, 207, 208, 401, 402, 403, 501) are available for booking.');
+                  return;
+                }
                 if (item.status === 'booked') {
                   setRoomMessage('This room is already assigned. Please select another available room.');
                   return;
@@ -563,21 +580,27 @@ export const RequestAccessModal: React.FC<RequestAccessModalProps> = ({ open, on
                           ? '#f0fdf4'
                           : item.status === 'booked'
                             ? '#fef2f2'
-                            : '#fff7ed';
+                            : item.status === 'maintenance'
+                              ? '#f1f5f9'
+                              : '#fff7ed';
                       const border = isSelected
                         ? '2px solid #2563eb'
                         : item.status === 'available'
                           ? '1px solid #86efac'
                           : item.status === 'booked'
                             ? '1px solid #fca5a5'
-                            : '1px solid #fdba74';
+                            : item.status === 'maintenance'
+                              ? '1px solid #cbd5e1'
+                              : '1px solid #fdba74';
                       const color = isSelected
                         ? '#1d4ed8'
                         : item.status === 'available'
                           ? '#166534'
                           : item.status === 'booked'
                             ? '#dc2626'
-                            : '#c2410c';
+                            : item.status === 'maintenance'
+                              ? '#64748b'
+                              : '#c2410c';
 
                       return (
                         <button
@@ -590,7 +613,7 @@ export const RequestAccessModal: React.FC<RequestAccessModalProps> = ({ open, on
                             background: bg,
                             border,
                             color,
-                            cursor: item.status === 'booked' ? 'not-allowed' : 'pointer',
+                            cursor: item.status === 'booked' || item.status === 'maintenance' ? 'not-allowed' : 'pointer',
                             textAlign: 'left',
                             display: 'flex',
                             flexDirection: 'column',
@@ -602,13 +625,15 @@ export const RequestAccessModal: React.FC<RequestAccessModalProps> = ({ open, on
                             <span>{item.roomNumber}</span>
                             {isSelected ? (
                               <Check size={13} />
-                            ) : item.status === 'booked' ? (
+                            ) : item.status === 'booked' || item.status === 'maintenance' ? (
                               <Lock size={12} />
                             ) : item.status === 'pending' || item.status === 'held_by_other' ? (
                               <Clock size={12} />
                             ) : null}
                           </div>
-                          <div style={{ fontSize: 10.5, opacity: 0.85 }}>{item.bhk}</div>
+                          <div style={{ fontSize: 10, opacity: 0.9, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
+                            {ROOM_PURPOSES[item.roomNumber] || item.bhk}
+                          </div>
                           <div style={{ fontSize: 10, fontWeight: 700 }}>
                             {isSelected
                               ? `Held ${Math.floor(lockSecondsLeft / 60)}:${String(lockSecondsLeft % 60).padStart(2, '0')}`
@@ -616,9 +641,11 @@ export const RequestAccessModal: React.FC<RequestAccessModalProps> = ({ open, on
                                 ? 'Available'
                                 : item.status === 'booked'
                                   ? 'Booked'
-                                  : item.status === 'held_by_other'
-                                    ? 'Temp Held'
-                                    : 'Pending'}
+                                  : item.status === 'maintenance'
+                                    ? 'Not Bookable'
+                                    : item.status === 'held_by_other'
+                                      ? 'Temp Held'
+                                      : 'Pending'}
                           </div>
                         </button>
                       );
