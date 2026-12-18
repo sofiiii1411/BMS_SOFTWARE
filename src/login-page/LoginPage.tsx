@@ -402,7 +402,11 @@ export const LoginPage: React.FC = () => {
 
       <RequestAccessModal
         open={requestAccessOpen}
-        onClose={() => setRequestAccessOpen(false)}
+        onClose={() => {
+          setRequestAccessOpen(false);
+          const last = localStorage.getItem('bms_last_email');
+          if (last) setEmail(last);
+        }}
       />
     </div>
   );
