@@ -459,28 +459,14 @@ export const RequestAccessModal: React.FC<RequestAccessModalProps> = ({ open, on
               />
             </div>
 
-            <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 10 }}>
-              <select
-                value={accountType}
-                onChange={(e) => setAccountType(e.target.value as 'room_user' | 'floor_manager')}
-                className="reg-clean-field"
-              >
-                <option value="room_user">Room Customer</option>
-                <option value="floor_manager">Floor Manager</option>
-              </select>
-
-              <select
-                value={floor}
-                onChange={(e) => handleFloorChange(Number(e.target.value))}
-                className="reg-clean-field"
-              >
-                {[1, 2, 3, 4, 5].map((f) => (
-                  <option key={f} value={f}>
-                    Floor {f}
-                  </option>
-                ))}
-              </select>
-            </div>
+            <select
+              value={accountType}
+              onChange={(e) => setAccountType(e.target.value as 'room_user' | 'floor_manager')}
+              className="reg-clean-field"
+            >
+              <option value="room_user">Room Customer</option>
+              <option value="floor_manager">Floor Manager</option>
+            </select>
 
             {accountType === 'room_user' && (() => {
               const tiers = offlineSqliteDb.getPricingTiers().filter((t) => t.enabled);
