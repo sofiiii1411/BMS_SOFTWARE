@@ -25,6 +25,14 @@ function saveRegistry(data) {
   fs.writeFileSync(REGISTRY_PATH, JSON.stringify(data, null, 2), 'utf8');
 }
 
+function getPortIndependentKey(d) {
+  if (d.kind === 'pendrive' && d.serial) {
+    return `pendrive:${d.serial}:${d.name || ''}`;
+  }
+  const stableHardwareId = String(d.deviceId || '').split('\\').slice(0, 2).join('\\');
+  return `${d.kind}:${stableHardwareId}:${d.name || ''}`;
+}
+
 function hashDeviceId(rawId) {
   return crypto.createHmac('sha256', SERVER_SECRET).update(String(rawId)).digest('hex');
 }
@@ -89,7 +97,7 @@ const server = http.createServer(async (req, res) => {
       const devicesWithHash = hardware.map((d) => ({
         kind: d.kind,
         name: d.name || 'USB Device',
-        fingerprint: hashDeviceId(`${d.deviceId}|${d.serial || ''}`),
+        fingerprint: hashDeviceId(getPortIndependentKey(d)),
       }));
 
       const matched = devicesWithHash.find((d) =>
