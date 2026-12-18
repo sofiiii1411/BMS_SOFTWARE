@@ -236,7 +236,7 @@ export const RequestAccessModal: React.FC<RequestAccessModalProps> = ({ open, on
           New Registration
         </h2>
         <p style={{ margin: '0 0 18px', fontSize: 13, color: '#64748b' }}>
-          Register for room or floor access. Approval is routed to the authorized room or admin account.
+          Request room or floor access with authorized approval.
         </p>
 
         {submittedApprover ? (
