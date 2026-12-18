@@ -40,7 +40,11 @@ export const ForgotPasswordModal: React.FC<ForgotPasswordModalProps> = ({
 
   const validateEmail = (): string | null => {
     const trimmed = email.trim().toLowerCase();
-    if (!trimmed || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(trimmed)) {
+    if (!trimmed) {
+      setError('Enter the mail');
+      return null;
+    }
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(trimmed)) {
       setError('Invalid mail');
       return null;
     }
@@ -313,9 +317,17 @@ export const ForgotPasswordModal: React.FC<ForgotPasswordModalProps> = ({
           <form onSubmit={handleResetPassword}>
             {error && (
               <div
-                className="bms-glass-error"
                 role="alert"
-                style={{ marginBottom: 14, textAlign: 'center', justifyContent: 'center' }}
+                style={{
+                  marginBottom: 14,
+                  padding: '12px 16px',
+                  borderRadius: 10,
+                  background: '#fef2f2',
+                  color: '#ef4444',
+                  fontSize: 13.5,
+                  fontWeight: 500,
+                  textAlign: 'center',
+                }}
               >
                 <span>{error}</span>
               </div>
@@ -387,9 +399,17 @@ export const ForgotPasswordModal: React.FC<ForgotPasswordModalProps> = ({
           <form onSubmit={handleVerifyOtp}>
             {error && (
               <div
-                className="bms-glass-error"
                 role="alert"
-                style={{ marginBottom: 14, textAlign: 'center', justifyContent: 'center' }}
+                style={{
+                  marginBottom: 14,
+                  padding: '12px 16px',
+                  borderRadius: 10,
+                  background: '#fef2f2',
+                  color: '#ef4444',
+                  fontSize: 13.5,
+                  fontWeight: 500,
+                  textAlign: 'center',
+                }}
               >
                 <span>{error}</span>
               </div>
@@ -477,9 +497,17 @@ export const ForgotPasswordModal: React.FC<ForgotPasswordModalProps> = ({
           <form onSubmit={handleSendOtp}>
             {error && (
               <div
-                className="bms-glass-error"
                 role="alert"
-                style={{ marginBottom: 14, textAlign: 'center', justifyContent: 'center' }}
+                style={{
+                  marginBottom: 14,
+                  padding: '12px 16px',
+                  borderRadius: 10,
+                  background: '#fef2f2',
+                  color: '#ef4444',
+                  fontSize: 13.5,
+                  fontWeight: 500,
+                  textAlign: 'center',
+                }}
               >
                 <span>{error}</span>
               </div>
