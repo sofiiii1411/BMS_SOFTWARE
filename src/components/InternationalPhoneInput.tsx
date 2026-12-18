@@ -75,14 +75,15 @@ export const InternationalPhoneInput: React.FC<InternationalPhoneInputProps> = (
             color: '#0f172a',
             fontSize: 13,
             fontWeight: 600,
+            lineHeight: 1,
             cursor: 'pointer',
             whiteSpace: 'nowrap',
             flexShrink: 0,
           }}
         >
-          <span>{selectedCountry.flag}</span>
-          <span>{selectedCountry.dialCode}</span>
-          <ChevronDown size={14} />
+          <span style={{ display: 'inline-flex', alignItems: 'center', lineHeight: 1 }}>{selectedCountry.flag}</span>
+          <span style={{ display: 'inline-flex', alignItems: 'center', lineHeight: 1 }}>{selectedCountry.dialCode}</span>
+          <ChevronDown size={14} style={{ display: 'block' }} />
         </button>
 
         <div className="bms-glass-input-wrap" style={{ flex: 1, margin: 0 }}>
