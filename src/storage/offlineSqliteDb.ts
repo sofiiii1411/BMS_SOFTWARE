@@ -2,6 +2,7 @@ import { CountryCode } from 'libphonenumber-js';
 import { AuthenticatedUserProfile } from '../auth/rbac';
 import { computeExpiryUtcIso, formatIST } from '../utils/istTime';
 import { validatePhoneNumber } from '../utils/phoneValidation';
+import { validateFullName } from '../utils/nameValidation';
 
 export type AccountLifecycleStatus =
   | 'active'
@@ -405,6 +406,10 @@ export const offlineSqliteDb = {
     expiryTime24h?: string;
     deletionRetentionDays?: number | null;
   }): RegistrationRequestRow {
+    const nameCheck = validateFullName(input.fullName);
+    if (!nameCheck.valid) {
+      throw new Error(nameCheck.error || 'Invalid full name.');
+    }
     const phoneCheck = validatePhoneNumber(input.phone, input.phoneCountry ?? 'IN');
     if (!phoneCheck.valid || !phoneCheck.e164) {
       throw new Error(phoneCheck.error || 'Invalid phone number.');
@@ -444,7 +449,7 @@ export const offlineSqliteDb = {
 
     const row: RegistrationRequestRow = {
       id: `reg-${Date.now()}`,
-      fullName: input.fullName.trim(),
+      fullName: nameCheck.normalized,
       personalEmail: normalizedEmail,
       phone: phoneCheck.e164,
       accountType: input.accountType,

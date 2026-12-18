@@ -3,6 +3,7 @@ import { CheckCircle2, Lock, Mail, Phone, User, X } from 'lucide-react';
 import { CountryCode } from 'libphonenumber-js';
 import { InternationalPhoneInput } from '../../components/InternationalPhoneInput';
 import { validatePhoneNumber } from '../../utils/phoneValidation';
+import { validateFullName } from '../../utils/nameValidation';
 import { offlineSqliteDb, PaymentRecordRow } from '../../storage/offlineSqliteDb';
 import { computeExpiryUtcIso, formatIST, formatISTDate, formatISTTime } from '../../utils/istTime';
 
@@ -13,6 +14,7 @@ interface RequestAccessModalProps {
 
 export const RequestAccessModal: React.FC<RequestAccessModalProps> = ({ open, onClose }) => {
   const [fullName, setFullName] = useState('');
+  const [nameTouched, setNameTouched] = useState(false);
   const [personalEmail, setPersonalEmail] = useState('');
   const [phone, setPhone] = useState('');
   const [phoneCountry, setPhoneCountry] = useState<CountryCode>('IN');
@@ -45,7 +47,13 @@ export const RequestAccessModal: React.FC<RequestAccessModalProps> = ({ open, on
     e.preventDefault();
     setError(null);
 
-    if (!fullName.trim() || !personalEmail.trim() || !password) {
+    const nameCheck = validateFullName(fullName);
+    if (!nameCheck.valid) {
+      setNameTouched(true);
+      setError(nameCheck.error || 'Please enter a valid name.');
+      return;
+    }
+    if (!personalEmail.trim() || !password) {
       setError('Please fill in all required fields.');
       return;
     }
@@ -333,16 +341,30 @@ export const RequestAccessModal: React.FC<RequestAccessModalProps> = ({ open, on
               </div>
             )}
 
-            <div className="bms-glass-input-wrap">
-              <User size={15} className="bms-glass-input-icon" />
-              <input
-                type="text"
-                value={fullName}
-                onChange={(e) => setFullName(e.target.value)}
-                placeholder="Full Name"
-                className="bms-glass-input"
-                required
-              />
+            <div>
+              <div className="bms-glass-input-wrap">
+                <User size={15} className="bms-glass-input-icon" />
+                <input
+                  type="text"
+                  value={fullName}
+                  onChange={(e) => {
+                    if (!nameTouched) setNameTouched(true);
+                    setFullName(e.target.value);
+                  }}
+                  onBlur={() => setNameTouched(true)}
+                  placeholder="Full Name"
+                  className="bms-glass-input"
+                  required
+                />
+              </div>
+              {nameTouched && (() => {
+                const res = validateFullName(fullName);
+                return res.error ? (
+                  <div style={{ marginTop: 4, fontSize: 11.5, color: '#ef4444', fontWeight: 500 }}>
+                    {res.error}
+                  </div>
+                ) : null;
+              })()}
             </div>
 
             <div className="bms-glass-input-wrap">
