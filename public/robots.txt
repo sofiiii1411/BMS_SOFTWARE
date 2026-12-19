@@ -1,0 +1,7 @@
+User-agent: *
+Allow: /
+Allow: /login
+Disallow: /dashboard/
+Disallow: /unauthorized
+
+Sitemap: https://bmssentinelai-x.netlify.app/sitemap.xml
