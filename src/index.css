@@ -61,3 +61,28 @@ body {
   background: linear-gradient(180deg, #47d1df 0%, #7aa5f8 50%, #9b6cf6 100%);
   border-radius: 999px;
 }
+
+/* PWA standalone safe-area & small-mobile (320px+) overflow protection */
+html, body {
+  overflow-x: hidden;
+  max-width: 100%;
+  -webkit-tap-highlight-color: transparent;
+}
+
+@media (display-mode: standalone) {
+  body {
+    padding-top: env(safe-area-inset-top);
+    padding-bottom: env(safe-area-inset-bottom);
+    padding-left: env(safe-area-inset-left);
+    padding-right: env(safe-area-inset-right);
+  }
+}
+
+@media (max-width: 360px) {
+  .bms-portal-main {
+    padding: 12px 8px;
+  }
+  .bms-portal-card {
+    padding: 14px 10px;
+  }
+}
