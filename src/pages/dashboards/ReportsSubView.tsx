@@ -1,6 +1,7 @@
 import React from 'react';
 import { BUILDING_FLOORS } from '../../data/buildingDirectory';
 import { offlineSqliteDb } from '../../storage/offlineSqliteDb';
+import { AnalyticsDashboard } from './AnalyticsDashboard';
 
 export type ReportTabKey =
   | 'rep-building'
@@ -80,50 +81,13 @@ export const ReportsSubView: React.FC<{ tab: ReportTabKey }> = ({ tab }) => {
   const allRooms = BUILDING_FLOORS.flatMap((f) => f.rooms);
 
   if (tab === 'rep-building') {
-    const bookedCount = Array.from(BOOKABLE_SET).filter((n) => offlineSqliteDb.getActiveBookedUserForRoom(n)).length;
-    const totalRevenue = payments
-      .filter((p) => p.status === 'successful')
-      .reduce((sum, p) => sum + p.amountInr, 0);
-
-    return (
-      <div style={cardStyle}>
-        <h2 style={{ margin: '0 0 6px', fontSize: 18, color: '#0f172a' }}>Building Reports</h2>
-        <p style={{ margin: '0 0 14px', fontSize: 13.5, color: '#64748b' }}>
-          Executive summary for BMS SENTINELAI-X across all 5 floors and 50 rooms.
-        </p>
-        <div style={statGrid}>
-          <div style={statBox}>
-            <div style={{ fontSize: 11.5, fontWeight: 700, color: '#64748b' }}>TOTAL FLOORS</div>
-            <div style={{ fontSize: 22, fontWeight: 800, color: '#0f172a', marginTop: 4 }}>5</div>
-          </div>
-          <div style={statBox}>
-            <div style={{ fontSize: 11.5, fontWeight: 700, color: '#64748b' }}>TOTAL ROOMS</div>
-            <div style={{ fontSize: 22, fontWeight: 800, color: '#0f172a', marginTop: 4 }}>{allRooms.length}</div>
-          </div>
-          <div style={statBox}>
-            <div style={{ fontSize: 11.5, fontWeight: 700, color: '#64748b' }}>BOOKABLE BHK</div>
-            <div style={{ fontSize: 22, fontWeight: 800, color: '#6d28d9', marginTop: 4 }}>
-              {bookedCount} / {BOOKABLE_SET.size} Booked
-            </div>
-          </div>
-          <div style={statBox}>
-            <div style={{ fontSize: 11.5, fontWeight: 700, color: '#64748b' }}>VERIFIED REVENUE</div>
-            <div style={{ fontSize: 22, fontWeight: 800, color: '#047857', marginTop: 4 }}>
-              ₹{totalRevenue.toLocaleString('en-IN')}
-            </div>
-          </div>
-        </div>
-        <div style={{ fontSize: 13, color: '#475569' }}>
-          Pending Registration Requests: <strong>{requests.filter((r) => r.status === 'pending').length}</strong> · Total Payment Records: <strong>{payments.length}</strong>
-        </div>
-      </div>
-    );
+    return <AnalyticsDashboard />;
   }
 
   if (tab === 'rep-floor') {
     return (
       <div style={cardStyle}>
-        <h2 style={{ margin: '0 0 6px', fontSize: 18, color: '#0f172a' }}>Floor Reports</h2>
+        <h2 style={{ margin: '0 0 6px', fontSize: 20, color: '#2563eb', fontFamily: "'Manrope', 'Inter', sans-serif" }}>Floor Reports</h2>
         <p style={{ margin: '0 0 14px', fontSize: 13.5, color: '#64748b' }}>
           Floor-by-floor capacity, bookable BHK count, and active booking summary.
         </p>
@@ -166,7 +130,7 @@ export const ReportsSubView: React.FC<{ tab: ReportTabKey }> = ({ tab }) => {
   if (tab === 'rep-room') {
     return (
       <div style={cardStyle}>
-        <h2 style={{ margin: '0 0 6px', fontSize: 18, color: '#0f172a' }}>Room Reports</h2>
+        <h2 style={{ margin: '0 0 6px', fontSize: 20, color: '#7c3aed', fontFamily: "'Manrope', 'Inter', sans-serif" }}>Room Reports</h2>
         <p style={{ margin: '0 0 14px', fontSize: 13.5, color: '#64748b' }}>
           Complete 50-room inventory report with live booking eligibility and status.
         </p>
@@ -218,7 +182,7 @@ export const ReportsSubView: React.FC<{ tab: ReportTabKey }> = ({ tab }) => {
     ];
     return (
       <div style={cardStyle}>
-        <h2 style={{ margin: '0 0 6px', fontSize: 18, color: '#0f172a' }}>Device Reports</h2>
+        <h2 style={{ margin: '0 0 6px', fontSize: 20, color: '#0891b2', fontFamily: "'Manrope', 'Inter', sans-serif" }}>Device Reports</h2>
         <p style={{ margin: '0 0 14px', fontSize: 13.5, color: '#64748b' }}>
           Operational health and uptime summary for connected BMS hardware.
         </p>
@@ -260,7 +224,7 @@ export const ReportsSubView: React.FC<{ tab: ReportTabKey }> = ({ tab }) => {
     ];
     return (
       <div style={cardStyle}>
-        <h2 style={{ margin: '0 0 6px', fontSize: 18, color: '#0f172a' }}>Energy Reports</h2>
+        <h2 style={{ margin: '0 0 6px', fontSize: 20, color: '#d97706', fontFamily: "'Manrope', 'Inter', sans-serif" }}>Energy Reports</h2>
         <p style={{ margin: '0 0 14px', fontSize: 13.5, color: '#64748b' }}>
           Reference power profile across Floors 1–5 (live sub-meter integration ready).
         </p>
@@ -300,7 +264,7 @@ export const ReportsSubView: React.FC<{ tab: ReportTabKey }> = ({ tab }) => {
     ];
     return (
       <div style={cardStyle}>
-        <h2 style={{ margin: '0 0 6px', fontSize: 18, color: '#0f172a' }}>Environmental Reports</h2>
+        <h2 style={{ margin: '0 0 6px', fontSize: 20, color: '#059669', fontFamily: "'Manrope', 'Inter', sans-serif" }}>Environmental Reports</h2>
         <p style={{ margin: '0 0 14px', fontSize: 13.5, color: '#64748b' }}>
           Target indoor comfort, temperature, humidity, and air quality baselines.
         </p>
@@ -333,7 +297,7 @@ export const ReportsSubView: React.FC<{ tab: ReportTabKey }> = ({ tab }) => {
   // rep-fault-performance
   return (
     <div style={cardStyle}>
-      <h2 style={{ margin: '0 0 6px', fontSize: 18, color: '#0f172a' }}>Fault & Performance Reports</h2>
+      <h2 style={{ margin: '0 0 6px', fontSize: 20, color: '#dc2626', fontFamily: "'Manrope', 'Inter', sans-serif" }}>Fault & Performance Reports</h2>
       <p style={{ margin: '0 0 14px', fontSize: 13.5, color: '#64748b' }}>
         Active alarms, preventive maintenance indicators, and SLA tracking.
       </p>

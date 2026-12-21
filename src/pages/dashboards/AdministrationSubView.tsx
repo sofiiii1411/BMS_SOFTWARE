@@ -69,7 +69,7 @@ export const AdministrationSubView: React.FC<AdministrationSubViewProps> = ({ ta
 
     return (
       <div style={cardStyle}>
-        <h2 style={{ margin: '0 0 6px', fontSize: 18, color: '#0f172a' }}>Role & Permissions Matrix (RBAC)</h2>
+        <h2 style={{ margin: '0 0 6px', fontSize: 20, color: '#6d28d9', fontFamily: "'Manrope', 'Inter', sans-serif" }}>Role & Permissions Matrix (RBAC)</h2>
         <p style={{ margin: '0 0 14px', fontSize: 13.5, color: '#64748b' }}>
           Server-enforced access control boundaries across all 60 permanent accounts and temporary registrations.
         </p>
@@ -115,7 +115,7 @@ export const AdministrationSubView: React.FC<AdministrationSubViewProps> = ({ ta
 
     return (
       <div style={cardStyle}>
-        <h2 style={{ margin: '0 0 6px', fontSize: 18, color: '#0f172a' }}>Device Configuration</h2>
+        <h2 style={{ margin: '0 0 6px', fontSize: 20, color: '#2563eb', fontFamily: "'Manrope', 'Inter', sans-serif" }}>Device Configuration</h2>
         <p style={{ margin: '0 0 14px', fontSize: 13.5, color: '#64748b' }}>
           BMS controllers, MQTT/ESP32 edge nodes, and protocol mappings for SentinelAI-X.
         </p>
@@ -161,23 +161,27 @@ export const AdministrationSubView: React.FC<AdministrationSubViewProps> = ({ ta
 
     return (
       <div style={cardStyle}>
-        <h2 style={{ margin: '0 0 6px', fontSize: 18, color: '#0f172a' }}>System Configuration</h2>
+        <h2 style={{ margin: '0 0 6px', fontSize: 20, color: '#0891b2', fontFamily: "'Manrope', 'Inter', sans-serif" }}>System Configuration</h2>
         <p style={{ margin: '0 0 14px', fontSize: 13.5, color: '#64748b' }}>
           Global platform parameters and active service endpoints.
         </p>
-        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(260px, 1fr))', gap: 12 }}>
+        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(320px, 1fr))', gap: 14 }}>
           {settings.map((s) => (
             <div
               key={s.key}
               style={{
-                padding: '12px 14px',
-                borderRadius: 10,
+                padding: '16px 18px',
+                borderRadius: 12,
                 background: '#f8fafc',
                 border: '1px solid #e2e8f0',
+                borderLeft: '4px solid #0891b2',
+                display: 'flex',
+                flexDirection: 'column',
+                gap: 6,
               }}
             >
-              <div style={{ fontSize: 11.5, fontWeight: 700, color: '#64748b', textTransform: 'uppercase' }}>{s.key}</div>
-              <div style={{ fontSize: 13.5, fontWeight: 600, color: '#0f172a', marginTop: 4 }}>{s.value}</div>
+              <div style={{ fontSize: 11, fontWeight: 700, color: '#0891b2', textTransform: 'uppercase', letterSpacing: '0.04em' }}>{s.key}</div>
+              <div style={{ fontSize: 14, fontWeight: 600, color: '#0f172a', lineHeight: 1.4 }}>{s.value}</div>
             </div>
           ))}
         </div>
@@ -207,7 +211,7 @@ export const AdministrationSubView: React.FC<AdministrationSubViewProps> = ({ ta
 
   return (
     <div style={cardStyle}>
-      <h2 style={{ margin: '0 0 6px', fontSize: 18, color: '#0f172a' }}>Audit Logs</h2>
+      <h2 style={{ margin: '0 0 6px', fontSize: 20, color: '#d97706', fontFamily: "'Manrope', 'Inter', sans-serif" }}>Audit Logs</h2>
       <p style={{ margin: '0 0 14px', fontSize: 13.5, color: '#64748b' }}>
         Chronological record of registration requests, room bookings, and payment events.
       </p>
