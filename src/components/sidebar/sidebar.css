@@ -60,11 +60,19 @@
   line-height: 1.15;
 }
 
+.bms-sb-brand img {
+  width: 38px !important;
+  height: 38px !important;
+}
+
 .bms-sb-brand-copy strong {
-  font-size: 13px;
+  font-size: 16px;
   font-weight: 800;
-  letter-spacing: 0.04em;
-  color: #0d1216;
+  letter-spacing: 0.03em;
+  background: linear-gradient(120deg, #1d4ed8 0%, #0284c7 45%, #6d28d9 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
 }
 
 .bms-sb-brand-copy span {
@@ -78,8 +86,8 @@
   width: 34px;
   height: 34px;
   border-radius: 8px;
-  border: 1px solid #e2e6f0;
-  background: #f6f7fb;
+  border: none;
+  background: transparent;
   color: #555e6e;
   display: grid;
   place-items: center;
@@ -120,8 +128,8 @@
   border: 1px solid #dbeafe;
   border-radius: 14px;
   background: #ffffff;
-  padding: 6px;
-  margin-bottom: 8px;
+  padding: 2px;
+  margin-bottom: 6px;
 }
 
 .bms-sb-section-btn {
@@ -130,7 +138,7 @@
   display: flex;
   align-items: center;
   gap: 10px;
-  padding: 10px 11px;
+  padding: 7px 10px;
   border-radius: 10px;
   border: 1px solid transparent;
   background: transparent;
@@ -175,14 +183,16 @@
   flex: 1;
   min-width: 0;
   white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.01em;
 }
 
 .bms-sb-order {
   color: #7d2ae8;
-  font-family: 'JetBrains Mono', monospace;
+  font-family: 'Inter', 'Manrope', system-ui, sans-serif;
   font-size: 11px;
+  font-weight: 700;
 }
 
 .bms-sb-chevron {
@@ -365,9 +375,10 @@
   border-radius: 6px;
   border: none;
   background: transparent;
-  color: #555e6e;
-  font-family: 'JetBrains Mono', monospace;
-  font-size: 11.5px;
+  color: #0f172a;
+  font-family: 'Inter', 'Manrope', system-ui, sans-serif;
+  font-size: 12.5px;
+  font-weight: 600;
   text-align: left;
   cursor: pointer;
   transition: background-color 0.14s ease, color 0.14s ease;

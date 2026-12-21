@@ -7,6 +7,8 @@ import {
   Building2,
   ChevronDown,
   ChevronRight,
+  ChevronsDownUp,
+  ChevronsUpDown,
   ClipboardList,
   Cpu,
   DoorOpen,
@@ -16,8 +18,7 @@ import {
   LayoutDashboard,
   Lightbulb,
   LogOut,
-  PanelLeftClose,
-  PanelLeftOpen,
+  PanelLeft,
   Settings,
   ShieldCheck,
   Sliders,
@@ -87,6 +88,7 @@ export const BmsSidebar: React.FC<BmsSidebarProps> = ({ mobileOpen, onCloseMobil
   const { user, logout } = useAuth();
 
   const [collapsed, setCollapsed] = useState(false);
+  const [expandAll, setExpandAll] = useState(false);
   const [expandedSectionId, setExpandedSectionId] = useState<string>('dashboard');
   const [floorManagementOpen, setFloorManagementOpen] = useState(false);
   const [expandedFloorId, setExpandedFloorId] = useState<string | null>(null);
@@ -191,6 +193,17 @@ export const BmsSidebar: React.FC<BmsSidebarProps> = ({ mobileOpen, onCloseMobil
             </div>
           )}
 
+          {!collapsed && (
+            <button
+              type="button"
+              className="bms-sb-collapse-btn"
+              onClick={() => setExpandAll((prev) => !prev)}
+              aria-label={expandAll ? 'Collapse all sections' : 'View all sections'}
+              title={expandAll ? 'Collapse all' : 'View all'}
+            >
+              {expandAll ? <ChevronsDownUp size={16} /> : <ChevronsUpDown size={16} />}
+            </button>
+          )}
           <button
             type="button"
             className="bms-sb-collapse-btn"
@@ -198,7 +211,15 @@ export const BmsSidebar: React.FC<BmsSidebarProps> = ({ mobileOpen, onCloseMobil
             aria-label={collapsed ? 'Expand sidebar' : 'Collapse sidebar'}
             title={collapsed ? 'Expand sidebar' : 'Collapse sidebar'}
           >
-            {collapsed ? <PanelLeftOpen size={17} /> : <PanelLeftClose size={17} />}
+            {collapsed ? (
+              <img
+                src="/icons/icon-48x48.png"
+                alt="Expand sidebar"
+                style={{ width: 32, height: 32, objectFit: 'contain' }}
+              />
+            ) : (
+              <PanelLeft size={17} />
+            )}
           </button>
 
           <button
@@ -214,7 +235,7 @@ export const BmsSidebar: React.FC<BmsSidebarProps> = ({ mobileOpen, onCloseMobil
         {/* Scrollable 6-Section Menu */}
         <nav className="bms-sb-nav" aria-label="BMS Sections">
           {BMS_SIDEBAR_SECTIONS.map((section) => {
-            const isSectionOpen = !collapsed && expandedSectionId === section.id;
+            const isSectionOpen = !collapsed && (expandAll || expandedSectionId === section.id);
             const isSectionActive =
               expandedSectionId === section.id ||
               section.items.some(
@@ -287,12 +308,12 @@ export const BmsSidebar: React.FC<BmsSidebarProps> = ({ mobileOpen, onCloseMobil
                             {hasFloors && item.floors && (
                               <div
                                 className={`bms-sb-nested-wrap ${
-                                  floorManagementOpen ? 'open' : ''
+                                  expandAll || floorManagementOpen ? 'open' : ''
                                 }`}
                               >
                                 <div className="bms-sb-floor-list">
                                   {item.floors.map((floor) => {
-                                    const isFloorOpen = expandedFloorId === floor.id;
+                                    const isFloorOpen = expandAll || expandedFloorId === floor.id;
                                     const isFloorActive = activeItemId === floor.id;
 
                                     return (

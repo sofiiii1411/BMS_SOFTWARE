@@ -6,6 +6,8 @@
   min-height: 0;
   background: #f8fafc;
   color: #0f172a;
+  font-family: 'Inter', 'Manrope', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  -webkit-font-smoothing: antialiased;
 }
 
 .bm-topbar {
@@ -224,21 +226,23 @@
   display: flex;
   flex-direction: column;
   justify-content: space-between;
-  gap: 8px;
-  padding: 14px;
-  background: #ffffff;
-  border: 1px solid #e2e8f0;
-  border-radius: 12px;
+  gap: 10px;
+  padding: 16px;
+  background: linear-gradient(145deg, #ffffff 0%, #f5f7ff 100%);
+  border: 1px solid #dbe4ff;
+  border-top: 3px solid #6366f1;
+  border-radius: 14px;
   text-align: left;
   cursor: pointer;
+  box-shadow: 0 2px 8px rgba(15, 23, 42, 0.04);
   transition: border-color 0.15s ease, box-shadow 0.15s ease, transform 0.15s ease;
-  min-height: 88px;
+  min-height: 96px;
 }
 
 .bm-room-card:hover {
-  border-color: #8b5cf6;
-  box-shadow: 0 4px 12px rgba(109, 40, 217, 0.08);
-  transform: translateY(-1px);
+  border-color: #7c3aed;
+  box-shadow: 0 8px 20px rgba(99, 102, 241, 0.14);
+  transform: translateY(-2px);
 }
 
 .bm-room-card.is-active {
@@ -261,9 +265,12 @@
 }
 
 .bm-room-open {
-  font-size: 11.5px;
-  font-weight: 600;
+  font-size: 11px;
+  font-weight: 700;
   color: #6d28d9;
+  background: #ede9fe;
+  padding: 3px 9px;
+  border-radius: 999px;
 }
 
 .bm-room-name {

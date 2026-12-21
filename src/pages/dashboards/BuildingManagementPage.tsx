@@ -1,5 +1,5 @@
 import React, { useCallback, useEffect, useState } from 'react';
-import { Clock, Menu, Sparkles } from 'lucide-react';
+import { Clock, Menu, Moon, Sparkles, Sun } from 'lucide-react';
 import { useLocation, useNavigate, useParams } from 'react-router-dom';
 import { useAuth } from '../../auth/AuthContext';
 import { BmsSidebar } from '../../components/sidebar/BmsSidebar';
@@ -16,7 +16,16 @@ export const BuildingManagementPage: React.FC = () => {
   const navigate = useNavigate();
   const { floorId, roomId } = useParams<{ floorId?: string; roomId?: string }>();
   const [mobileOpen, setMobileOpen] = useState(false);
+  const [darkMode, setDarkMode] = useState(() => localStorage.getItem('bms_theme') === 'dark');
   const [istTime, setIstTime] = useState('');
+
+  const toggleTheme = () => {
+    setDarkMode((prev) => {
+      const next = !prev;
+      localStorage.setItem('bms_theme', next ? 'dark' : 'light');
+      return next;
+    });
+  };
 
   useEffect(() => {
     const formatIst = () => {
@@ -28,9 +37,9 @@ export const BuildingManagementPage: React.FC = () => {
         month: 'short',
         year: 'numeric',
       });
-      const timeStr = now.toLocaleTimeString('en-GB', {
+      const timeStr = now.toLocaleTimeString('en-US', {
         timeZone: 'Asia/Kolkata',
-        hour12: false,
+        hour12: true,
         hour: '2-digit',
         minute: '2-digit',
         second: '2-digit',
@@ -96,8 +105,74 @@ export const BuildingManagementPage: React.FC = () => {
     }
   };
 
+  const headerControls = (
+    <div style={{ display: 'flex', alignItems: 'center', gap: 8, flexWrap: 'wrap' }}>
+      <button
+        type="button"
+        onClick={toggleTheme}
+        aria-label={darkMode ? 'Switch to light theme' : 'Switch to dark theme'}
+        title={darkMode ? 'Light theme' : 'Dark theme'}
+        style={{
+          width: 34,
+          height: 34,
+          borderRadius: 8,
+          border: '1px solid #e2e8f0',
+          background: darkMode ? '#1e293b' : '#ffffff',
+          color: darkMode ? '#f8fafc' : '#334155',
+          display: 'inline-flex',
+          alignItems: 'center',
+          justifyContent: 'center',
+          cursor: 'pointer',
+        }}
+      >
+        {darkMode ? <Sun size={16} /> : <Moon size={16} />}
+      </button>
+      <button
+        type="button"
+        onClick={() => navigate('/dashboard/manager')}
+        style={{
+          display: 'inline-flex',
+          alignItems: 'center',
+          gap: 6,
+          padding: '6px 14px',
+          borderRadius: 8,
+          border: 'none',
+          background: 'linear-gradient(135deg, #2563eb, #7c3aed)',
+          color: '#ffffff',
+          fontSize: 12.5,
+          fontWeight: 600,
+          cursor: 'pointer',
+          minHeight: 34,
+        }}
+      >
+        <Sparkles size={14} />
+        AI Chatbot
+      </button>
+      <div
+        style={{
+          display: 'inline-flex',
+          alignItems: 'center',
+          gap: 6,
+          padding: '6px 12px',
+          borderRadius: 8,
+          border: '1px solid #e2e8f0',
+          background: darkMode ? '#1e293b' : '#f8fafc',
+          color: darkMode ? '#f8fafc' : '#1e293b',
+          fontSize: 12,
+          fontFamily: 'ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace',
+          minHeight: 34,
+          whiteSpace: 'nowrap',
+        }}
+      >
+        <Clock size={14} color="#2563eb" />
+        <span>{istTime}</span>
+      </div>
+    </div>
+  );
+
   return (
     <div
+      className={darkMode ? 'bm-theme-dark' : 'bm-theme-light'}
       style={{
         display: 'flex',
         width: '100%',
@@ -107,87 +182,19 @@ export const BuildingManagementPage: React.FC = () => {
         paddingBottom: 'env(safe-area-inset-bottom)',
         paddingLeft: 'env(safe-area-inset-left)',
         paddingRight: 'env(safe-area-inset-right)',
-        background: '#f8fafc',
+        background: darkMode ? '#0f172a' : '#f8fafc',
       }}
     >
       <BmsSidebar mobileOpen={mobileOpen} onCloseMobile={() => setMobileOpen(false)} />
 
       <div style={{ flex: 1, minWidth: 0, display: 'flex', flexDirection: 'column', height: '100%' }}>
-        {/* Top bar with mobile menu + AI Chatbot & IST Time */}
-        <div
-          style={{
-            display: 'flex',
-            alignItems: 'center',
-            justifyContent: 'space-between',
-            gap: 10,
-            padding: '6px 14px',
-            background: '#ffffff',
-            borderBottom: '1px solid #e2e8f0',
-            minHeight: 48,
-            flexShrink: 0,
-          }}
-        >
-          <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
-            <button
-              type="button"
-              className="bm-btn bm-mobile-only-btn"
-              aria-label="Open navigation menu"
-              onClick={() => setMobileOpen(true)}
-              style={{ minWidth: 44, minHeight: 44 }}
-            >
-              <Menu size={20} />
-            </button>
-          </div>
-
-          <div style={{ display: 'flex', alignItems: 'center', gap: 8, flexWrap: 'wrap' }}>
-            <button
-              type="button"
-              onClick={() => navigate('/dashboard/manager')}
-              style={{
-                display: 'inline-flex',
-                alignItems: 'center',
-                gap: 6,
-                padding: '6px 14px',
-                borderRadius: 8,
-                border: 'none',
-                background: 'linear-gradient(135deg, #2563eb, #7c3aed)',
-                color: '#ffffff',
-                fontSize: 12.5,
-                fontWeight: 600,
-                cursor: 'pointer',
-                minHeight: 34,
-              }}
-            >
-              <Sparkles size={14} />
-              AI Chatbot
-            </button>
-            <div
-              style={{
-                display: 'inline-flex',
-                alignItems: 'center',
-                gap: 6,
-                padding: '6px 12px',
-                borderRadius: 8,
-                border: '1px solid #e2e8f0',
-                background: '#f8fafc',
-                color: '#1e293b',
-                fontSize: 12,
-                fontFamily: 'ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace',
-                minHeight: 34,
-                whiteSpace: 'nowrap',
-              }}
-            >
-              <Clock size={14} color="#2563eb" />
-              <span>{istTime}</span>
-            </div>
-          </div>
-        </div>
-
         <div style={{ flex: 1, minHeight: 0 }}>
           <BuildingManagementView
             routeState={routeState}
             onNavigate={handleNavigate}
             userRole={user?.role}
+            rightControls={headerControls}
+            onOpenMobileMenu={() => setMobileOpen(true)}
           />
         </div>
       </div>
@@ -200,6 +207,27 @@ export const BuildingManagementPage: React.FC = () => {
           .bm-mobile-only-btn {
             display: inline-flex;
           }
+        }
+        .bm-theme-dark .bm-shell {
+          background: #0f172a;
+          color: #f1f5f9;
+        }
+        .bm-theme-dark .bm-topbar {
+          background: #1e293b;
+          border-bottom-color: #334155;
+        }
+        .bm-theme-dark .bm-room-card {
+          background: linear-gradient(145deg, #1e293b 0%, #0f172a 100%);
+          border-color: #334155;
+          color: #f1f5f9;
+        }
+        .bm-theme-dark .bm-room-num,
+        .bm-theme-dark .bm-floor-heading,
+        .bm-theme-dark .bm-breadcrumb-current {
+          color: #f8fafc;
+        }
+        .bm-theme-dark .bm-room-name {
+          color: #94a3b8;
         }
       `}</style>
     </div>

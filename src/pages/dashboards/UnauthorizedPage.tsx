@@ -19,7 +19,7 @@ export const UnauthorizedPage: React.FC = () => {
 
   return (
     <div className="bms-portal-shell">
-      <div className="bms-portal-card">
+      <div className="bms-portal-card bms-portal-card--animated">
         <div className="bms-portal-top">
           <BrandMark />
           {user && (
@@ -67,6 +67,35 @@ export const UnauthorizedPage: React.FC = () => {
           </Link>
         </div>
       </div>
+      <style>{`
+        .bms-portal-card--animated {
+          position: relative;
+          border: 2px solid transparent;
+          background:
+            linear-gradient(#ffffff, #ffffff) padding-box,
+            linear-gradient(120deg, #00c4cc, #2563eb, #7d2ae8, #00c4cc) border-box;
+          background-size: 100% 100%, 240% 240%;
+          animation: bmsPortalBorderFlow 5s ease infinite;
+        }
+        @keyframes bmsPortalBorderFlow {
+          0% { background-position: 0 0, 0% 50%; }
+          50% { background-position: 0 0, 100% 50%; }
+          100% { background-position: 0 0, 0% 50%; }
+        }
+        .bms-portal-card--animated .bms-brand-icon {
+          background: transparent !important;
+          border: none !important;
+          box-shadow: none !important;
+          width: 48px !important;
+          height: 48px !important;
+        }
+        .bms-portal-card--animated .bms-brand-title {
+          display: inline-flex;
+          align-items: center;
+          gap: 6px;
+          font-variant-numeric: lining-nums;
+        }
+      `}</style>
     </div>
   );
 };
