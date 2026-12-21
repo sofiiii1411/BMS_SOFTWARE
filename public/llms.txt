@@ -1,0 +1,7 @@
+# SENTINELAI-X
+
+SENTINELAI-X (BMS SENTINELAI-X) is an AI-powered Smart Building Management System (BMS) for centralized monitoring, automation, energy management, device control, and 3D building operations across 5 floors and 50 rooms.
+
+## Key Links
+- Homepage: https://bmssentinelai-x.netlify.app/
+- Sign In / Registration: https://bmssentinelai-x.netlify.app/login
