@@ -15,6 +15,7 @@ import {
   Layers,
   LayoutDashboard,
   Lightbulb,
+  LogOut,
   PanelLeftClose,
   PanelLeftOpen,
   Settings,
@@ -25,6 +26,7 @@ import {
   Wrench,
   X,
 } from 'lucide-react';
+import { useAuth } from '../../auth/AuthContext';
 import {
   BMS_SIDEBAR_SECTIONS,
   SidebarFloorItem,
@@ -82,6 +84,7 @@ function renderSubItemIcon(id: string) {
 export const BmsSidebar: React.FC<BmsSidebarProps> = ({ mobileOpen, onCloseMobile }) => {
   const location = useLocation();
   const navigate = useNavigate();
+  const { user, logout } = useAuth();
 
   const [collapsed, setCollapsed] = useState(false);
   const [expandedSectionId, setExpandedSectionId] = useState<string>('dashboard');
@@ -184,7 +187,6 @@ export const BmsSidebar: React.FC<BmsSidebarProps> = ({ mobileOpen, onCloseMobil
               />
               <div className="bms-sb-brand-copy">
                 <strong>BMS SENTINELAI-X</strong>
-                <span>BMS Navigation</span>
               </div>
             </div>
           )}
@@ -371,6 +373,115 @@ export const BmsSidebar: React.FC<BmsSidebarProps> = ({ mobileOpen, onCloseMobil
             );
           })}
         </nav>
+
+        {/* Bottom User Profile & Logout Footer */}
+        {user && (
+          <div
+            style={{
+              borderTop: '1px solid #e2e8f0',
+              padding: collapsed ? '10px 8px' : '12px 14px',
+              display: 'flex',
+              alignItems: 'center',
+              justifyContent: collapsed ? 'center' : 'space-between',
+              gap: 10,
+              background: '#ffffff',
+              flexShrink: 0,
+            }}
+          >
+            <div style={{ display: 'flex', alignItems: 'center', gap: 10, minWidth: 0 }}>
+              <div
+                style={{
+                  position: 'relative',
+                  width: 38,
+                  height: 38,
+                  borderRadius: 10,
+                  background: 'linear-gradient(135deg, #2563eb, #6d28d9)',
+                  color: '#ffffff',
+                  fontWeight: 700,
+                  fontSize: 13,
+                  display: 'flex',
+                  alignItems: 'center',
+                  justifyContent: 'center',
+                  flexShrink: 0,
+                }}
+              >
+                {(user.displayName || user.email || 'U')
+                  .split(/\s+/)
+                  .map((w) => w[0])
+                  .join('')
+                  .slice(0, 2)
+                  .toUpperCase()}
+                <span
+                  style={{
+                    position: 'absolute',
+                    bottom: -2,
+                    right: -2,
+                    width: 10,
+                    height: 10,
+                    borderRadius: '50%',
+                    background: '#10b981',
+                    border: '2px solid #ffffff',
+                  }}
+                />
+              </div>
+
+              {!collapsed && (
+                <div style={{ minWidth: 0 }}>
+                  <div
+                    style={{
+                      fontSize: 13,
+                      fontWeight: 700,
+                      color: '#0f172a',
+                      whiteSpace: 'nowrap',
+                      overflow: 'hidden',
+                      textOverflow: 'ellipsis',
+                    }}
+                  >
+                    {user.displayName}
+                  </div>
+                  <div
+                    style={{
+                      fontSize: 11.5,
+                      color: '#64748b',
+                      whiteSpace: 'nowrap',
+                      overflow: 'hidden',
+                      textOverflow: 'ellipsis',
+                    }}
+                  >
+                    {user.email}
+                  </div>
+                </div>
+              )}
+            </div>
+
+            {!collapsed && (
+              <button
+                type="button"
+                aria-label="Log out"
+                title="Log out"
+                onClick={async () => {
+                  await logout();
+                  navigate('/login', { replace: true });
+                }}
+                style={{
+                  width: 34,
+                  height: 34,
+                  borderRadius: 9,
+                  border: '1px solid #e2e8f0',
+                  background: '#ffffff',
+                  color: '#475569',
+                  display: 'inline-flex',
+                  alignItems: 'center',
+                  justifyContent: 'center',
+                  cursor: 'pointer',
+                  flexShrink: 0,
+                }}
+              >
+                <LogOut size={16} />
+              </button>
+            )}
+          </div>
+        )}
       </aside>
     </>
   );

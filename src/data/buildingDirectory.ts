@@ -101,7 +101,7 @@ export function getRoomName(roomNumber: number): string {
 }
 
 export function getRoomTourUrl(roomNumber: number): string {
-  return `/site/tours/${roomNumber}.html`;
+  return `/virtual-tour-site/tours/${roomNumber}.html`;
 }
 
 export const BUILDING_FLOORS: BuildingFloorInfo[] = [1, 2, 3, 4, 5].map((floorNumber) => {

@@ -1,6 +1,7 @@
 import React, { useCallback, useEffect, useState } from 'react';
-import { Menu } from 'lucide-react';
+import { Clock, Menu, Sparkles } from 'lucide-react';
 import { useLocation, useNavigate, useParams } from 'react-router-dom';
+import { useAuth } from '../../auth/AuthContext';
 import { BmsSidebar } from '../../components/sidebar/BmsSidebar';
 import {
   BuildingManagementView,
@@ -10,10 +11,36 @@ import {
 } from '../../components/building-management/BuildingManagementView';
 
 export const BuildingManagementPage: React.FC = () => {
+  const { user } = useAuth();
   const location = useLocation();
   const navigate = useNavigate();
   const { floorId, roomId } = useParams<{ floorId?: string; roomId?: string }>();
   const [mobileOpen, setMobileOpen] = useState(false);
+  const [istTime, setIstTime] = useState('');
+
+  useEffect(() => {
+    const formatIst = () => {
+      const now = new Date();
+      const dateStr = now.toLocaleDateString('en-GB', {
+        timeZone: 'Asia/Kolkata',
+        weekday: 'short',
+        day: '2-digit',
+        month: 'short',
+        year: 'numeric',
+      });
+      const timeStr = now.toLocaleTimeString('en-GB', {
+        timeZone: 'Asia/Kolkata',
+        hour12: false,
+        hour: '2-digit',
+        minute: '2-digit',
+        second: '2-digit',
+      });
+      setIstTime(`${dateStr} • ${timeStr} IST`);
+    };
+    formatIst();
+    const timer = window.setInterval(formatIst, 1000);
+    return () => window.clearInterval(timer);
+  }, []);
 
   const deriveInitialState = useCallback((): BuildingRouteState => {
     if (window.location.hash) {
@@ -86,41 +113,92 @@ export const BuildingManagementPage: React.FC = () => {
       <BmsSidebar mobileOpen={mobileOpen} onCloseMobile={() => setMobileOpen(false)} />
 
       <div style={{ flex: 1, minWidth: 0, display: 'flex', flexDirection: 'column', height: '100%' }}>
-        {/* Mobile/Tablet hamburger bar */}
-        <div className="bm-mobile-header">
-          <button
-            type="button"
-            className="bm-btn"
-            aria-label="Open navigation menu"
-            onClick={() => setMobileOpen(true)}
-            style={{ minWidth: 44, minHeight: 44 }}
-          >
-            <Menu size={20} />
-          </button>
-          <span style={{ fontWeight: 700, fontSize: 14, color: '#0f172a' }}>
-            SENTINELAI-X
-          </span>
+        {/* Top bar with mobile menu + AI Chatbot & IST Time */}
+        <div
+          style={{
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'space-between',
+            gap: 10,
+            padding: '6px 14px',
+            background: '#ffffff',
+            borderBottom: '1px solid #e2e8f0',
+            minHeight: 48,
+            flexShrink: 0,
+          }}
+        >
+          <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
+            <button
+              type="button"
+              className="bm-btn bm-mobile-only-btn"
+              aria-label="Open navigation menu"
+              onClick={() => setMobileOpen(true)}
+              style={{ minWidth: 44, minHeight: 44 }}
+            >
+              <Menu size={20} />
+            </button>
+          </div>
+
+          <div style={{ display: 'flex', alignItems: 'center', gap: 8, flexWrap: 'wrap' }}>
+            <button
+              type="button"
+              onClick={() => navigate('/dashboard/manager')}
+              style={{
+                display: 'inline-flex',
+                alignItems: 'center',
+                gap: 6,
+                padding: '6px 14px',
+                borderRadius: 8,
+                border: 'none',
+                background: 'linear-gradient(135deg, #2563eb, #7c3aed)',
+                color: '#ffffff',
+                fontSize: 12.5,
+                fontWeight: 600,
+                cursor: 'pointer',
+                minHeight: 34,
+              }}
+            >
+              <Sparkles size={14} />
+              AI Chatbot
+            </button>
+            <div
+              style={{
+                display: 'inline-flex',
+                alignItems: 'center',
+                gap: 6,
+                padding: '6px 12px',
+                borderRadius: 8,
+                border: '1px solid #e2e8f0',
+                background: '#f8fafc',
+                color: '#1e293b',
+                fontSize: 12,
+                fontFamily: 'ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace',
+                minHeight: 34,
+                whiteSpace: 'nowrap',
+              }}
+            >
+              <Clock size={14} color="#2563eb" />
+              <span>{istTime}</span>
+            </div>
+          </div>
         </div>
 
         <div style={{ flex: 1, minHeight: 0 }}>
-          <BuildingManagementView routeState={routeState} onNavigate={handleNavigate} />
+          <BuildingManagementView
+            routeState={routeState}
+            onNavigate={handleNavigate}
+            userRole={user?.role}
+          />
         </div>
       </div>
 
       <style>{`
-        .bm-mobile-header {
+        .bm-mobile-only-btn {
           display: none;
-          align-items: center;
-          gap: 10px;
-          padding: 6px 12px;
-          background: #ffffff;
-          border-bottom: 1px solid #e2e8f0;
-          min-height: 48px;
-          flex-shrink: 0;
         }
         @media (max-width: 1023px) {
-          .bm-mobile-header {
-            display: flex;
+          .bm-mobile-only-btn {
+            display: inline-flex;
           }
         }
       `}</style>

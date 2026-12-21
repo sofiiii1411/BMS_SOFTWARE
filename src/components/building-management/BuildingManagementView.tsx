@@ -1,5 +1,5 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
-import { ChevronLeft, ChevronRight, Search } from 'lucide-react';
+import { ChevronLeft, ChevronRight, Maximize2, Search } from 'lucide-react';
 import {
   BUILDING_FLOORS,
   BuildingRoomInfo,
@@ -57,14 +57,19 @@ export function formatBuildingHash(state: BuildingRouteState): string {
 interface BuildingManagementViewProps {
   routeState: BuildingRouteState;
   onNavigate: (next: BuildingRouteState) => void;
+  userRole?: string;
 }
 
 export const BuildingManagementView: React.FC<BuildingManagementViewProps> = ({
   routeState,
   onNavigate,
+  userRole,
 }) => {
+  const isFloorScoped = userRole === 'floor_manager';
+  const isRoomScoped = userRole === 'room_user';
   const [searchQuery, setSearchQuery] = useState('');
   const contentRef = useRef<HTMLDivElement | null>(null);
+  const buildingIframeRef = useRef<HTMLIFrameElement | null>(null);
   const tourIframeRef = useRef<HTMLIFrameElement | null>(null);
 
   const activeRoomNumber = routeState.view === 'room' ? routeState.roomNumber : null;
@@ -183,15 +188,28 @@ export const BuildingManagementView: React.FC<BuildingManagementViewProps> = ({
               All 50 rooms
             </button>
           </div>
+          {isBuildingTab && (
+            <button
+              type="button"
+              className="bm-btn"
+              onClick={() => buildingIframeRef.current?.requestFullscreen?.()}
+            >
+              <Maximize2 size={14} />
+              Open Full Screen
+            </button>
+          )}
         </div>
 
         {isBuildingTab ? (
-          <div className="bm-content bm-content--iframe" ref={contentRef}>
+          <div className="bm-content bm-content--iframe bm-content--building" ref={contentRef}>
             <iframe
-              src="/site/index.html"
-              title="Sentinel AI-X Building Scene"
+              ref={buildingIframeRef}
+              src="/virtual-tour-site/index.html"
+              title="Sentinel AI-X Building Walkthrough"
               className="bm-building-iframe"
+              allow="fullscreen"
               allowFullScreen
+              loading="lazy"
             />
           </div>
         ) : (
@@ -235,37 +253,43 @@ export const BuildingManagementView: React.FC<BuildingManagementViewProps> = ({
       <div className="bm-shell">
         <div className="bm-topbar">
           <nav className="bm-breadcrumb" aria-label="Breadcrumb">
-            <button
-              type="button"
-              className="bm-breadcrumb-link"
-              onClick={() => onNavigate({ view: 'overview-building' })}
-            >
-              Building
-            </button>
-            <span>&gt;</span>
+            {!isFloorScoped && (
+              <>
+                <button
+                  type="button"
+                  className="bm-breadcrumb-link"
+                  onClick={() => onNavigate({ view: 'overview-building' })}
+                >
+                  Building
+                </button>
+                <span>&gt;</span>
+              </>
+            )}
             <span className="bm-breadcrumb-current">{floor.label}</span>
           </nav>
 
-          <div className="bm-nav-actions">
-            <button
-              type="button"
-              className="bm-btn"
-              disabled={floor.floorNumber <= 1}
-              onClick={() => onNavigate({ view: 'floor', floorNumber: floor.floorNumber - 1 })}
-            >
-              <ChevronLeft size={15} />
-              Previous floor
-            </button>
-            <button
-              type="button"
-              className="bm-btn"
-              disabled={floor.floorNumber >= 5}
-              onClick={() => onNavigate({ view: 'floor', floorNumber: floor.floorNumber + 1 })}
-            >
-              Next floor
-              <ChevronRight size={15} />
-            </button>
-          </div>
+          {!isFloorScoped && (
+            <div className="bm-nav-actions">
+              <button
+                type="button"
+                className="bm-btn"
+                disabled={floor.floorNumber <= 1}
+                onClick={() => onNavigate({ view: 'floor', floorNumber: floor.floorNumber - 1 })}
+              >
+                <ChevronLeft size={15} />
+                Previous floor
+              </button>
+              <button
+                type="button"
+                className="bm-btn"
+                disabled={floor.floorNumber >= 5}
+                onClick={() => onNavigate({ view: 'floor', floorNumber: floor.floorNumber + 1 })}
+              >
+                Next floor
+                <ChevronRight size={15} />
+              </button>
+            </div>
+          )}
         </div>
 
         <div className="bm-content" ref={contentRef}>
@@ -288,84 +312,81 @@ export const BuildingManagementView: React.FC<BuildingManagementViewProps> = ({
   const floorEnd = floorNumber * 100 + 10;
   const roomName = getRoomName(roomNumber);
 
-  const shouldFitAspect =
-    containerSize.w >= 900 &&
-    containerSize.h >= 480 &&
-    dynamicAspect !== null &&
-    dynamicAspect > 0;
-
-  let iframeStyle: React.CSSProperties = {
+  const iframeStyle: React.CSSProperties = {
     width: '100%',
     height: '100%',
   };
-
-  if (shouldFitAspect && dynamicAspect) {
-    const w = Math.min(containerSize.w, containerSize.h * dynamicAspect);
-    const h = w / dynamicAspect;
-    iframeStyle = {
-      width: `${Math.floor(w)}px`,
-      height: `${Math.floor(h)}px`,
-    };
-  }
 
   return (
     <div className="bm-shell">
       <div className="bm-topbar bm-topbar--slim">
         <div className="bm-nav-actions">
-          <button
-            type="button"
-            className="bm-btn"
-            onClick={() => onNavigate({ view: 'floor', floorNumber })}
-          >
-            <ChevronLeft size={15} />
-            Back
-          </button>
-
-          <nav className="bm-breadcrumb" aria-label="Breadcrumb">
+          {!isRoomScoped && (
             <button
               type="button"
-              className="bm-breadcrumb-link"
-              onClick={() => onNavigate({ view: 'overview-building' })}
-            >
-              Building
-            </button>
-            <span>&gt;</span>
-            <button
-              type="button"
-              className="bm-breadcrumb-link"
+              className="bm-btn"
               onClick={() => onNavigate({ view: 'floor', floorNumber })}
             >
-              Floor {floorNumber}
+              <ChevronLeft size={15} />
+              Back
             </button>
-            <span>&gt;</span>
+          )}
+
+          <nav className="bm-breadcrumb" aria-label="Breadcrumb">
+            {!isFloorScoped && !isRoomScoped && (
+              <>
+                <button
+                  type="button"
+                  className="bm-breadcrumb-link"
+                  onClick={() => onNavigate({ view: 'overview-building' })}
+                >
+                  Building
+                </button>
+                <span>&gt;</span>
+              </>
+            )}
+            {!isRoomScoped && (
+              <>
+                <button
+                  type="button"
+                  className="bm-breadcrumb-link"
+                  onClick={() => onNavigate({ view: 'floor', floorNumber })}
+                >
+                  Floor {floorNumber}
+                </button>
+                <span>&gt;</span>
+              </>
+            )}
             <span className="bm-breadcrumb-current">Room {roomNumber}</span>
           </nav>
         </div>
 
-        <div className="bm-nav-actions">
-          <button
-            type="button"
-            className="bm-btn"
-            disabled={roomNumber <= floorStart}
-            onClick={() =>
-              onNavigate({ view: 'room', floorNumber, roomNumber: roomNumber - 1 })
-            }
-          >
-            <ChevronLeft size={15} />
-            Prev room
-          </button>
-          <button
-            type="button"
-            className="bm-btn"
-            disabled={roomNumber >= floorEnd}
-            onClick={() =>
-              onNavigate({ view: 'room', floorNumber, roomNumber: roomNumber + 1 })
-            }
-          >
-            Next room
-            <ChevronRight size={15} />
-          </button>
-        </div>
+        {!isRoomScoped && (
+          <div className="bm-nav-actions">
+            <button
+              type="button"
+              className="bm-btn"
+              disabled={roomNumber <= floorStart}
+              onClick={() =>
+                onNavigate({ view: 'room', floorNumber, roomNumber: roomNumber - 1 })
+              }
+            >
+              <ChevronLeft size={15} />
+              Prev room
+            </button>
+            <button
+              type="button"
+              className="bm-btn"
+              disabled={roomNumber >= floorEnd}
+              onClick={() =>
+                onNavigate({ view: 'room', floorNumber, roomNumber: roomNumber + 1 })
+              }
+            >
+              Next room
+              <ChevronRight size={15} />
+            </button>
+          </div>
+        )}
       </div>
 
       <div className="bm-content bm-content--iframe" ref={contentRef}>
