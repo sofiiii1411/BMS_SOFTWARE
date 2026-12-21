@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { Link, useNavigate, useParams } from 'react-router-dom';
+import { Link, useNavigate, useParams, useSearchParams } from 'react-router-dom';
 import { ArrowLeft, Clock, LogOut, Menu, ShieldCheck, Sparkles } from 'lucide-react';
 import { useAuth } from '../../auth/AuthContext';
 import { ROLE_LABELS, UserRole } from '../../data/accountsCatalog';
@@ -7,6 +7,10 @@ import { BrandMark } from '../../landing-page/components/Navbar';
 import { BmsSidebar } from '../../components/sidebar/BmsSidebar';
 import { AccountLifecyclePanel } from './AccountLifecyclePanel';
 import { AdminBillingPanel } from './AdminBillingPanel';
+import { AdministrationSubView, AdminTabKey } from './AdministrationSubView';
+import { ReportsSubView, ReportTabKey } from './ReportsSubView';
+import { SectionSubView, SectionTabKey } from './SectionSubView';
+import { SentinelAiChatbotModal } from '../../components/chatbot/SentinelAiChatbotModal';
 import '../../login-page/login.css';
 
 interface DashboardPlaceholderProps {
@@ -23,7 +27,10 @@ export const DashboardPlaceholder: React.FC<DashboardPlaceholderProps> = ({
   const { user, logout } = useAuth();
   const navigate = useNavigate();
   const params = useParams();
+  const [searchParams] = useSearchParams();
+  const adminTab = (searchParams.get('tab') as AdminTabKey | null) || 'users';
   const [mobileSidebarOpen, setMobileSidebarOpen] = useState(false);
+  const [chatbotOpen, setChatbotOpen] = useState(false);
   const [fanOn, setFanOn] = useState(true);
   const [lightsOn, setLightsOn] = useState(true);
   const [istNow, setIstNow] = useState(() => new Date());
@@ -60,6 +67,8 @@ export const DashboardPlaceholder: React.FC<DashboardPlaceholderProps> = ({
         ? 'All 5 Floors · 50 Rooms (101–510)'
         : ROLE_LABELS[expectedRole];
 
+  const isSubTabActive = Boolean(searchParams.get('tab'));
+
   return (
     <div className="bms-shell-with-sidebar">
       <BmsSidebar
@@ -67,21 +76,45 @@ export const DashboardPlaceholder: React.FC<DashboardPlaceholderProps> = ({
         onCloseMobile={() => setMobileSidebarOpen(false)}
       />
 
+      {chatbotOpen && (
+        <SentinelAiChatbotModal
+          user={user}
+          onClose={() => setChatbotOpen(false)}
+        />
+      )}
+
       <div className="bms-shell-main">
-        <div className="bms-sb-mobile-bar">
-          <button
-            type="button"
-            className="bms-sb-mobile-trigger"
-            onClick={() => setMobileSidebarOpen(true)}
-            aria-label="Open BMS navigation sidebar"
-          >
-            <Menu size={17} />
-            <span>Menu</span>
-          </button>
+        <div
+          style={{
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'space-between',
+            gap: 12,
+            padding: '10px 18px',
+            background: '#ffffff',
+            borderBottom: '1px solid #e2e8f0',
+            flexShrink: 0,
+            flexWrap: 'wrap',
+          }}
+        >
+          <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
+            <button
+              type="button"
+              className="bms-sb-mobile-trigger"
+              onClick={() => setMobileSidebarOpen(true)}
+              aria-label="Open BMS navigation sidebar"
+            >
+              <Menu size={17} />
+              <span>Menu</span>
+            </button>
+            <div style={{ fontWeight: 700, fontSize: 13.5, color: '#0f172a' }}>
+              BMS SENTINELAI-X
+            </div>
+          </div>
           <div style={{ display: 'flex', alignItems: 'center', gap: 10, flexWrap: 'wrap', justifyContent: 'flex-end' }}>
             <button
               type="button"
-              onClick={() => navigate('/dashboard/admin')}
+              onClick={() => setChatbotOpen(true)}
               style={{
                 display: 'inline-flex',
                 alignItems: 'center',
@@ -106,7 +139,7 @@ export const DashboardPlaceholder: React.FC<DashboardPlaceholderProps> = ({
                 gap: 6,
                 padding: '7px 12px',
                 borderRadius: 10,
-                background: '#ffffff',
+                background: '#f8fafc',
                 border: '1px solid #cbd5e1',
                 color: '#0f172a',
                 fontSize: 12.5,
@@ -117,20 +150,13 @@ export const DashboardPlaceholder: React.FC<DashboardPlaceholderProps> = ({
               <Clock size={14} style={{ color: '#2563eb' }} />
               <span>{istFormatted}</span>
             </div>
-            <BrandMark compact />
           </div>
         </div>
 
         <div className="bms-portal-shell" style={{ flex: 1 }}>
           <div className="bms-portal-card">
-            <div className="bms-portal-top">
-              <BrandMark />
-              <button type="button" className="bms-btn bms-btn-secondary" onClick={handleLogout}>
-                <LogOut size={15} />
-                <span>Sign Out</span>
-              </button>
-            </div>
-
+            {!isSubTabActive && (
+            <>
             <div className="bms-portal-body">
               <span className="bms-section-tag">Phase 1 Route Verification Shell</span>
               <h1>{portalTitle}</h1>
@@ -202,13 +228,32 @@ export const DashboardPlaceholder: React.FC<DashboardPlaceholderProps> = ({
                 <span>Public Landing Page</span>
               </Link>
             </div>
-
-            {user?.role === 'super_admin' && (
-              <>
-                <AccountLifecyclePanel actorEmail={user.email} />
-                <AdminBillingPanel actorEmail={user.email} />
-              </>
+            </>
             )}
+
+            {(adminTab.startsWith('dash-') ||
+              adminTab.startsWith('bm-') ||
+              adminTab.startsWith('dev-') ||
+              adminTab.startsWith('ops-')) && (
+              <SectionSubView tab={adminTab as SectionTabKey} />
+            )}
+
+            {user?.role === 'super_admin' &&
+              !adminTab.startsWith('dash-') &&
+              !adminTab.startsWith('bm-') &&
+              !adminTab.startsWith('dev-') &&
+              !adminTab.startsWith('ops-') && (
+                adminTab.startsWith('rep-') ? (
+                  <ReportsSubView tab={adminTab as ReportTabKey} />
+                ) : adminTab === 'users' ? (
+                  <>
+                    <AccountLifecyclePanel actorEmail={user.email} />
+                    <AdminBillingPanel actorEmail={user.email} />
+                  </>
+                ) : (
+                  <AdministrationSubView tab={adminTab} />
+                )
+              )}
           </div>
         </div>
       </div>

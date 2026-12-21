@@ -8,6 +8,7 @@ import { InternationalPhoneInput } from '../../components/InternationalPhoneInpu
 import { validatePhoneNumber } from '../../utils/phoneValidation';
 import { validateFullName } from '../../utils/nameValidation';
 import { offlineSqliteDb, PaymentRecordRow } from '../../storage/offlineSqliteDb';
+import { SentinelPayPanel } from '../../components/payments/SentinelPayPanel';
 import {
   computeExpiryUtcIsoInZone,
   formatDateInTimeZone,
@@ -47,6 +48,7 @@ export const RequestAccessModal: React.FC<RequestAccessModalProps> = ({ open, on
   const [accountType, setAccountType] = useState<'room_user' | 'floor_manager'>('room_user');
   const [floor, setFloor] = useState<number>(1);
   const [roomNumber, setRoomNumber] = useState<number>(101);
+  const [selectedRooms, setSelectedRooms] = useState<number[]>([]);
   const [roomPin, setRoomPin] = useState('');
   const [showPin, setShowPin] = useState(false);
   const [password, setPassword] = useState('');
@@ -384,6 +386,26 @@ export const RequestAccessModal: React.FC<RequestAccessModalProps> = ({ open, on
                     {paymentRecord.status === 'successful' ? 'PAYMENT DONE' : paymentRecord.status}
                   </span>
                 </div>
+                <SentinelPayPanel
+                  bookingId={paymentRecord.id}
+                  roomNumber={paymentRecord.roomNumber}
+                  customerUserId={paymentRecord.customerEmail}
+                  customerName={paymentRecord.customerName}
+                  customerEmail={paymentRecord.customerEmail}
+                  customerPhone={paymentRecord.customerPhone}
+                  durationLabel={paymentRecord.durationLabel}
+                  amountInr={paymentRecord.amountInr}
+                  onVerified={() => {
+                    const updated = offlineSqliteDb.verifyPayment(
+                      paymentRecord.id,
+                      'successful',
+                      'sentinelpay_verified'
+                    );
+                    if (updated) {
+                      setPaymentRecord(updated);
+                    }
+                  }}
+                />
                 <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '3px 8px', marginBottom: 8 }}>
                   <div><strong>Customer:</strong> {paymentRecord.customerName}</div>
                   <div><strong>Mobile:</strong> {paymentRecord.customerPhone}</div>
@@ -396,22 +418,6 @@ export const RequestAccessModal: React.FC<RequestAccessModalProps> = ({ open, on
                   </span>
                 </div>
                 <div style={{ textAlign: 'center' }}>
-                  <img
-                    src="/images/qr-code.png"
-                    alt="BMS SENTINELAI-X Payment QR Code"
-                    style={{
-                      width: 210,
-                      height: 210,
-                      objectFit: 'contain',
-                      display: 'block',
-                      margin: '0 auto 6px',
-                      borderRadius: 10,
-                      border: '3px solid transparent',
-                      background:
-                        'linear-gradient(#ffffff, #ffffff) padding-box, linear-gradient(135deg, #0072ff 0%, #00c6ff 50%, #16a34a 100%) border-box',
-                      padding: 4,
-                    }}
-                  />
                   <div
                     onPointerDown={() => {
                       longPressTimerRef.current = window.setTimeout(() => {
@@ -672,17 +678,32 @@ export const RequestAccessModal: React.FC<RequestAccessModalProps> = ({ open, on
                   return;
                 }
                 try {
-                  const lock = offlineSqliteDb.acquireRoomLock(
-                    item.roomNumber,
-                    floor,
-                    clientLockIdRef.current,
-                    reqStartIso,
-                    reqEndIso
-                  );
-                  setRoomNumber(item.roomNumber);
-                  setLockExpiresAt(lock.lockExpiresAt);
-                  setLockSecondsLeft(300);
-                  setRoomMessage('Room successfully reserved temporarily. Complete registration within 5 minutes.');
+                  const alreadySelected = selectedRooms.includes(item.roomNumber);
+                  let nextRooms: number[];
+                  if (alreadySelected) {
+                    nextRooms = selectedRooms.filter((r) => r !== item.roomNumber);
+                  } else {
+                    const lock = offlineSqliteDb.acquireRoomLock(
+                      item.roomNumber,
+                      floor,
+                      clientLockIdRef.current,
+                      reqStartIso,
+                      reqEndIso
+                    );
+                    setLockExpiresAt(lock.lockExpiresAt);
+                    setLockSecondsLeft(300);
+                    nextRooms = [...selectedRooms, item.roomNumber].sort((a, b) => a - b);
+                  }
+                  setSelectedRooms(nextRooms);
+                  if (nextRooms.length > 0) {
+                    setRoomNumber(nextRooms[0]);
+                    setRoomMessage(
+                      `Selected rooms: ${nextRooms.join(', ')}. PIN will be set for Room ${nextRooms[0]}. Complete registration within 5 minutes.`
+                    );
+                  } else {
+                    setLockExpiresAt(null);
+                    setRoomMessage('Room deselected. Please select at least one available room.');
+                  }
                 } catch (err) {
                   setRoomMessage(err instanceof Error ? err.message : 'Unable to lock room.');
                 }
@@ -724,6 +745,7 @@ export const RequestAccessModal: React.FC<RequestAccessModalProps> = ({ open, on
                   <div className="reg-room-grid">
                     {roomGrid.map((item) => {
                       const isSelected =
+                        selectedRooms.includes(item.roomNumber) ||
                         item.status === 'selected_by_you' ||
                         (lockExpiresAt !== null && roomNumber === item.roomNumber && item.status === 'available');
                       const bg = isSelected
@@ -807,6 +829,12 @@ export const RequestAccessModal: React.FC<RequestAccessModalProps> = ({ open, on
                   {roomMessage && (
                     <div style={{ fontSize: 11.5, fontWeight: 600, color: lockExpiresAt ? '#1d4ed8' : '#dc2626' }}>
                       {roomMessage}
+                    </div>
+                  )}
+
+                  {selectedRooms.length > 0 && (
+                    <div style={{ fontSize: 11.5, fontWeight: 600, color: '#166534', background: '#dcfce7', padding: '6px 10px', borderRadius: 8, border: '1px solid #86efac' }}>
+                      Selected Rooms (ascending): {selectedRooms.join(', ')} · PIN Room: <strong>{selectedRooms[0]}</strong>
                     </div>
                   )}
 

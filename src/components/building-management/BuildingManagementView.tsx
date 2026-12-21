@@ -7,6 +7,8 @@ import {
   getRoomName,
   getRoomTourUrl,
 } from '../../data/buildingDirectory';
+import { offlineSqliteDb } from '../../storage/offlineSqliteDb';
+import { ROOM_HD_IMAGES } from '../../data/roomHdImages';
 import './buildingManagement.css';
 
 export type BuildingRouteState =
@@ -72,6 +74,7 @@ export const BuildingManagementView: React.FC<BuildingManagementViewProps> = ({
   const isFloorScoped = userRole === 'floor_manager';
   const isRoomScoped = userRole === 'room_user';
   const [searchQuery, setSearchQuery] = useState('');
+  const [refreshTick, setRefreshTick] = useState(0);
   const contentRef = useRef<HTMLDivElement | null>(null);
   const buildingIframeRef = useRef<HTMLIFrameElement | null>(null);
   const tourIframeRef = useRef<HTMLIFrameElement | null>(null);
@@ -149,13 +152,33 @@ export const BuildingManagementView: React.FC<BuildingManagementViewProps> = ({
     })).filter((floor) => floor.rooms.length > 0);
   }, [searchQuery]);
 
+  const canManageRooms =
+    userRole === 'floor_manager' ||
+    userRole === 'super_admin' ||
+    userRole === 'building_manager';
+
+  const BOOKABLE_ROOMS = new Set([201, 202, 203, 207, 208, 401, 402, 403, 501]);
+  const UTILITY_ONLY_ROOMS = new Set([106, 110]);
+
   const renderRoomCard = (room: BuildingRoomInfo) => {
     const isActive = activeRoomNumber === room.roomNumber;
+    const isUtilityOnly = UTILITY_ONLY_ROOMS.has(room.roomNumber);
+    const isBookable = !isUtilityOnly && BOOKABLE_ROOMS.has(room.roomNumber);
+    const payments = offlineSqliteDb.getPaymentRecords();
+    const roomPayment = isBookable ? payments.find((p) => p.roomNumber === room.roomNumber) : undefined;
+    const bookedUser = isBookable ? offlineSqliteDb.getActiveBookedUserForRoom(room.roomNumber) : null;
+    const isBooked = isBookable && Boolean(bookedUser || roomPayment);
+    const roomEmail = `room${room.roomNumber}@sentinelai-x.com`;
+    const roomUser = offlineSqliteDb.selectUserByEmail(roomEmail);
+    const roomPassword = roomUser?.password ?? 'Sobia123@';
+    const backdropUrl = ROOM_HD_IMAGES[room.roomNumber] || `/virtual-tour-site/backdrops/${room.roomNumber}.jpg`;
+    void refreshTick;
+
     return (
-      <button
-        key={room.roomNumber}
-        type="button"
+      <div
+        key={`${room.roomNumber}-${refreshTick}`}
         className={`bm-room-card ${isActive ? 'is-active' : ''}`}
+        style={{ padding: 0, overflow: 'hidden', cursor: 'pointer' }}
         onClick={() =>
           onNavigate({
             view: 'room',
@@ -164,12 +187,80 @@ export const BuildingManagementView: React.FC<BuildingManagementViewProps> = ({
           })
         }
       >
-        <div className="bm-room-card-top">
-          <span className="bm-room-num">{room.roomNumber}</span>
-          <span className="bm-room-open">Open</span>
+        <div style={{ width: '100%', aspectRatio: '16 / 9', overflow: 'hidden', background: '#e2e8f0', position: 'relative' }}>
+          <img
+            src={backdropUrl}
+            alt={`Room ${room.roomNumber} - ${room.name}`}
+            loading="lazy"
+            style={{ width: '100%', height: '100%', objectFit: 'cover', display: 'block', imageRendering: 'auto' }}
+            onError={(e) => {
+              (e.currentTarget as HTMLImageElement).style.display = 'none';
+            }}
+          />
+          <span
+            style={{
+              position: 'absolute',
+              top: 8,
+              left: 8,
+              padding: '2px 8px',
+              borderRadius: 999,
+              background: 'rgba(15, 23, 42, 0.78)',
+              color: '#ffffff',
+              fontSize: 11,
+              fontWeight: 700,
+            }}
+          >
+            {room.roomNumber}
+          </span>
+          <span
+            className="bm-room-open"
+            style={{ position: 'absolute', top: 8, right: 8 }}
+          >
+            Open
+          </span>
         </div>
-        <div className="bm-room-name">{room.name}</div>
-      </button>
+
+        <div style={{ padding: '10px 12px', display: 'flex', flexDirection: 'column', gap: 4 }}>
+          <div className="bm-room-card-title">{room.name}</div>
+          {isUtilityOnly ? (
+            <div className="bm-room-status is-active">Status: Active</div>
+          ) : isBooked ? (
+            <div className="bm-room-card-meta">
+              <div className="bm-room-status is-booked">Status: Booked</div>
+              <div><strong>Owner:</strong> {bookedUser?.displayName || roomPayment?.customerName || 'N/A'}</div>
+              <div><strong>Email:</strong> {bookedUser?.email || roomPayment?.customerEmail || 'N/A'}</div>
+              {bookedUser?.password && (
+                <div><strong>Password:</strong> {bookedUser.password}</div>
+              )}
+              {roomPayment && (
+                <>
+                  <div>
+                    <strong>Payment:</strong>{' '}
+                    <span className={roomPayment.status === 'successful' ? 'bm-pay-ok' : 'bm-pay-pending'}>
+                      {roomPayment.status.toUpperCase()} (₹{roomPayment.amountInr.toLocaleString('en-IN')})
+                    </span>
+                  </div>
+                  <div><strong>Duration:</strong> {roomPayment.durationLabel}</div>
+                </>
+              )}
+            </div>
+          ) : isBookable ? (
+            <div className="bm-room-status is-available">Status: Available (Bookable)</div>
+          ) : (
+            <div className="bm-room-status is-unavailable">Status: Not Bookable</div>
+          )}
+
+          {canManageRooms && (
+            <div
+              className="bm-room-card-creds"
+              onClick={(e) => e.stopPropagation()}
+            >
+              <div><strong>Email:</strong> {roomEmail}</div>
+              <div><strong>Pass:</strong> {roomPassword}</div>
+            </div>
+          )}
+        </div>
+      </div>
     );
   };
 
@@ -217,7 +308,7 @@ export const BuildingManagementView: React.FC<BuildingManagementViewProps> = ({
               <button
                 type="button"
                 className="bm-btn"
-                onClick={() => buildingIframeRef.current?.requestFullscreen?.()}
+                onClick={() => contentRef.current?.requestFullscreen?.()}
               >
                 <Maximize2 size={14} />
                 Open Full Screen
@@ -229,6 +320,33 @@ export const BuildingManagementView: React.FC<BuildingManagementViewProps> = ({
 
         {isBuildingTab ? (
           <div className="bm-content bm-content--iframe bm-content--building" ref={contentRef}>
+            {isFullscreen && (
+              <button
+                type="button"
+                aria-label="Exit full view"
+                title="Exit Full View"
+                onClick={() => document.exitFullscreen?.()}
+                style={{
+                  position: 'absolute',
+                  top: 14,
+                  right: 14,
+                  zIndex: 50,
+                  width: 38,
+                  height: 38,
+                  borderRadius: 10,
+                  border: '1px solid rgba(255,255,255,0.45)',
+                  background: 'rgba(15, 23, 42, 0.22)',
+                  color: '#ffffff',
+                  display: 'inline-flex',
+                  alignItems: 'center',
+                  justifyContent: 'center',
+                  cursor: 'pointer',
+                  backdropFilter: 'blur(6px)',
+                }}
+              >
+                <X size={18} />
+              </button>
+            )}
             <iframe
               ref={buildingIframeRef}
               src="/virtual-tour-site/index.html"

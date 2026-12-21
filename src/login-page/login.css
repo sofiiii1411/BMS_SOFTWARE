@@ -718,26 +718,29 @@
 }
 
 .bms-portal-shell {
-  min-height: 100vh;
-  background:
-    radial-gradient(circle at 12% 16%, rgba(0, 196, 204, 0.1), transparent 40%),
-    radial-gradient(circle at 86% 84%, rgba(125, 42, 232, 0.08), transparent 42%),
-    #f6f7fb;
+  min-height: 100dvh;
+  background: #f6f7fb;
   color: #0d1216;
   display: flex;
-  align-items: center;
-  justify-content: center;
-  padding: 24px;
+  align-items: stretch;
+  justify-content: stretch;
+  padding: 0;
 }
 
 .bms-portal-card {
   width: 100%;
-  max-width: 720px;
-  padding: 32px;
-  border-radius: 20px;
+  max-width: 100%;
+  min-height: 100dvh;
+  padding: 28px 32px;
+  border-radius: 0;
   background: #ffffff;
-  border: 1px solid #e2e6f0;
-  box-shadow: 0 22px 54px rgba(13, 18, 22, 0.08);
+  border: none;
+  box-shadow: none;
+}
+
+.bms-portal-card button {
+  min-height: 38px;
+  touch-action: manipulation;
 }
 
 .bms-portal-top {

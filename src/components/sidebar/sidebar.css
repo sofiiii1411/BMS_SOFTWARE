@@ -66,9 +66,10 @@
 }
 
 .bms-sb-brand-copy strong {
-  font-size: 16px;
+  font-size: 14px;
   font-weight: 800;
-  letter-spacing: 0.03em;
+  letter-spacing: 0.02em;
+  white-space: nowrap;
   background: linear-gradient(120deg, #1d4ed8 0%, #0284c7 45%, #6d28d9 100%);
   -webkit-background-clip: text;
   background-clip: text;
@@ -125,31 +126,36 @@
 
 .bms-sb-section {
   position: relative;
-  border: 1px solid #dbeafe;
-  border-radius: 14px;
-  background: #ffffff;
-  padding: 2px;
-  margin-bottom: 6px;
+  flex-shrink: 0;
+  border: none;
+  border-radius: 10px;
+  background: transparent;
+  padding: 0;
+  overflow: hidden;
+  margin-bottom: 2px;
 }
 
 .bms-sb-section-btn {
   position: relative;
   width: 100%;
+  min-height: 40px;
   display: flex;
   align-items: center;
+  justify-content: space-between;
   gap: 10px;
-  padding: 7px 10px;
+  padding: 0 12px;
+  line-height: 1;
   border-radius: 10px;
-  border: 1px solid transparent;
+  border: none;
   background: transparent;
-  color: #3d4656;
-  font-family: inherit;
-  font-size: 11.5px;
-  font-weight: 700;
-  letter-spacing: 0.05em;
+  color: #1e293b;
+  font-family: 'Inter', 'Manrope', system-ui, sans-serif;
+  font-size: 13px;
+  font-weight: 500;
+  letter-spacing: 0.01em;
   text-align: left;
   cursor: pointer;
-  transition: background-color 0.18s ease, border-color 0.18s ease, color 0.18s ease;
+  transition: background-color 0.16s ease, color 0.16s ease;
 }
 
 .bms-sb-collapsed .bms-sb-section-btn {
@@ -183,7 +189,7 @@
   flex: 1;
   min-width: 0;
   white-space: nowrap;
-  font-size: 11px;
+  font-size: 12px;
   font-weight: 700;
   letter-spacing: 0.01em;
 }
@@ -304,9 +310,11 @@
   display: flex;
   flex-direction: column;
   gap: 2px;
-  padding: 3px 0 4px 14px;
-  margin-left: 10px;
-  border-left: 1px solid #e2e6f0;
+  padding: 4px 0 6px 4px;
+  margin: 2px 0 4px 0;
+  border: none;
+  border-radius: 0;
+  background: transparent;
 }
 
 .bms-sb-floor-btn {
@@ -360,51 +368,89 @@
 .bms-sb-room-list {
   display: flex;
   flex-direction: column;
-  gap: 1px;
-  padding: 2px 0 4px 12px;
-  margin-left: 10px;
-  border-left: 1px solid #d5e8ec;
+  gap: 3px;
+  padding: 4px 0 6px 6px;
+  margin: 2px 0 2px 2px;
+  border: none;
+  border-radius: 0;
+  background: transparent;
 }
 
 .bms-sb-room-btn {
   width: 100%;
   display: flex;
   align-items: center;
-  gap: 8px;
-  padding: 6px 9px;
-  border-radius: 6px;
-  border: none;
+  gap: 9px;
+  padding: 5px 8px;
+  border-radius: 8px;
+  border: 1px solid transparent;
   background: transparent;
-  color: #0f172a;
+  color: #1e293b;
   font-family: 'Inter', 'Manrope', system-ui, sans-serif;
   font-size: 12.5px;
-  font-weight: 600;
+  font-weight: 500;
   text-align: left;
   cursor: pointer;
-  transition: background-color 0.14s ease, color 0.14s ease;
+  transition: background-color 0.14s ease, color 0.14s ease, border-color 0.14s ease;
+  min-width: 0;
 }
 
 .bms-sb-room-btn:hover {
-  background: #f6f7fb;
-  color: #0d1216;
+  background: #f5f3ff;
+  border-color: #e9d5ff;
+  color: #4c1d95;
 }
 
 .bms-sb-room-btn.active {
   background: #f3ecff;
-  color: #7d2ae8;
-  font-weight: 700;
+  border-color: #d8b4fe;
+  color: #6d28d9;
+  font-weight: 600;
 }
 
-.bms-sb-room-line {
-  width: 8px;
-  height: 1px;
-  background: #c7cedd;
+.bms-sb-room-badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 34px;
+  height: 22px;
+  padding: 0 6px;
+  border-radius: 6px;
+  background: #f1f5f9;
+  color: #334155;
+  font-size: 11px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0.01em;
   flex-shrink: 0;
+  transition: background-color 0.14s ease, color 0.14s ease;
+}
+
+.bms-sb-room-btn:hover .bms-sb-room-badge {
+  background: #ede9fe;
+  color: #6d28d9;
+}
+
+.bms-sb-room-btn.active .bms-sb-room-badge {
+  background: #7c3aed;
+  color: #ffffff;
+}
+
+.bms-sb-room-name {
+  flex: 1;
+  min-width: 0;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  font-size: 12.5px;
+  line-height: 1.3;
 }
 
 /* Dashboard Shell Layout Integration */
 .bms-shell-with-sidebar {
-  min-height: 100vh;
+  height: 100vh;
+  max-height: 100vh;
+  overflow: hidden;
   display: flex;
   background: #f6f7fb;
   color: #0d1216;
@@ -413,6 +459,9 @@
 .bms-shell-main {
   flex: 1;
   min-width: 0;
+  height: 100vh;
+  overflow-y: auto;
+  overflow-x: hidden;
   display: flex;
   flex-direction: column;
 }
@@ -461,6 +510,9 @@
   .bms-sb-collapse-btn {
     display: none;
   }
+  .bms-sb-expand-all-btn {
+    display: grid;
+  }
   .bms-sb-mobile-close {
     display: grid;
   }
@@ -495,4 +547,71 @@
 
 .bms-sb-room-btn.active .bms-sb-room-subname {
   color: #7c3aed;
+}
+
+.bms-sb-user-footer {
+  background: #ffffff;
+}
+
+.bms-sb-user-name {
+  color: #0f172a;
+}
+
+.bms-sb-user-email {
+  color: #64748b;
+}
+
+.bms-sb-logout-btn {
+  border: 1px solid #e2e8f0;
+  background: #ffffff;
+  color: #475569;
+}
+
+.bms-sb-section-icon,
+.bms-sb-subitem-icon {
+  color: #0f172a;
+}
+
+.bms-sb-section-btn.active .bms-sb-section-icon {
+  color: #6d28d9;
+}
+
+.bms-sb-collapsed {
+  background: #f5f3ff;
+  border-right: 1px solid #e9d5ff;
+}
+
+.bms-sb-collapsed .bms-sb-collapse-btn:focus,
+.bms-sb-collapsed .bms-sb-collapse-btn:focus-visible {
+  outline: none;
+  box-shadow: none;
+}
+
+.bms-sb-collapsed .bms-sb-section-icon {
+  color: #5b21b6;
+}
+
+.bms-sb-collapsed .bms-sb-section-btn.active {
+  background: #ede9fe;
+  border-radius: 12px;
+}
+
+.bms-sb-collapsed .bms-sb-section-btn.active .bms-sb-section-icon {
+  color: #6d28d9;
+}
+
+.bms-sb-collapsed .bms-sb-section-btn {
+  flex-direction: column;
+  justify-content: center;
+  gap: 3px;
+  padding: 8px 4px;
+}
+
+.bms-sb-rail-label {
+  font-size: 9.5px;
+  font-weight: 600;
+  color: #5b21b6;
+  line-height: 1.1;
+  text-align: center;
+  letter-spacing: 0.01em;
 }

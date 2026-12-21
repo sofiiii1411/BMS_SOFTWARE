@@ -26,14 +26,14 @@ export const ROOM_NAMES: Record<number, string> = {
   110: 'Backside Parking',
 
   // Floor 2 (201-210)
-  201: 'Apartment',
-  202: 'Apartment',
-  203: 'Suite',
+  201: '2 BHK Apartment',
+  202: '2 BHK Apartment',
+  203: '1 BHK Apartment',
   204: 'Wellness Care',
   205: 'Dental Clinic',
   206: 'Medical Laboratory',
-  207: 'Sage Residence',
-  208: 'Green Apartment',
+  207: '2 BHK Residence',
+  208: '1 BHK Green Apartment',
   209: 'Laundry Room',
   210: 'Housekeeping',
 

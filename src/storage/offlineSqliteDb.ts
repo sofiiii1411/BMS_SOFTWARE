@@ -667,6 +667,15 @@ export const offlineSqliteDb = {
     return req;
   },
 
+  setUserActiveState(email: string, active: boolean): void {
+    const db = readDb();
+    const user = db.users.find((u) => u.email.toLowerCase() === email.trim().toLowerCase());
+    if (!user) return;
+    user.active = active;
+    user.account_status = active ? 'active' : 'revoked';
+    writeDb(db);
+  },
+
   revokeCustomerAccess(uid: string): void {
     const db = readDb();
     const user = db.users.find((u) => u.uid === uid);
@@ -1221,6 +1230,19 @@ export const offlineSqliteDb = {
     return updatedPayment;
   },
 
+  getActiveBookedUserForRoom(roomNumber: number, nowMs = Date.now()): OfflineUserRow | null {
+    const db = readDb();
+    const defaultRoomEmail = `room${roomNumber}@sentinelai-x.com`;
+    const user = db.users.find((u) => {
+      if (u.is_permanent || u.assignedRoom !== roomNumber || !u.active) return false;
+      if (u.email.toLowerCase() === defaultRoomEmail) return false;
+      if (u.account_status && u.account_status !== 'active') return false;
+      if (!u.access_expires_at) return true;
+      return new Date(u.access_expires_at).getTime() > nowMs;
+    });
+    return user ?? null;
+  },
+
   getRoomAvailabilityForFloor(
     floor: number,
     requestedStartIso: string,
@@ -1256,9 +1278,11 @@ export const offlineSqliteDb = {
         return { roomNumber: cfg.roomNumber, floor, bhk: cfg.bhk, status: 'maintenance' };
       }
 
+      const defaultRoomEmail = `room${cfg.roomNumber}@sentinelai-x.com`;
       const hasConfirmed = db.users.some(
         (u) =>
           !u.is_permanent &&
+          u.email.toLowerCase() !== defaultRoomEmail &&
           u.assignedRoom === cfg.roomNumber &&
           u.active &&
           (u.account_status === 'active' || !u.account_status) &&

@@ -196,8 +196,18 @@ export const BmsSidebar: React.FC<BmsSidebarProps> = ({ mobileOpen, onCloseMobil
           {!collapsed && (
             <button
               type="button"
-              className="bms-sb-collapse-btn"
-              onClick={() => setExpandAll((prev) => !prev)}
+              className="bms-sb-collapse-btn bms-sb-expand-all-btn"
+              onClick={() => {
+                setExpandAll((prev) => {
+                  const next = !prev;
+                  if (!next) {
+                    setExpandedSectionId('');
+                    setFloorManagementOpen(false);
+                    setExpandedFloorId(null);
+                  }
+                  return next;
+                });
+              }}
               aria-label={expandAll ? 'Collapse all sections' : 'View all sections'}
               title={expandAll ? 'Collapse all' : 'View all'}
             >
@@ -234,7 +244,24 @@ export const BmsSidebar: React.FC<BmsSidebarProps> = ({ mobileOpen, onCloseMobil
 
         {/* Scrollable 6-Section Menu */}
         <nav className="bms-sb-nav" aria-label="BMS Sections">
-          {BMS_SIDEBAR_SECTIONS.map((section) => {
+          {BMS_SIDEBAR_SECTIONS.filter((section) => {
+            if (!user) return true;
+            if (user.role === 'super_admin' || user.role === 'building_manager') return true;
+            if (user.role === 'room_user' || user.role === 'floor_manager') {
+              return section.id === 'building-management';
+            }
+            if (user.role === 'maintenance') {
+              return section.id === 'devices-systems' || section.id === 'operations';
+            }
+            if (user.role === 'security') {
+              return section.id === 'dashboard' || section.id === 'operations';
+            }
+            if (user.role === 'reception') {
+              return section.id === 'dashboard' || section.id === 'building-management';
+            }
+            return true;
+          }).map((section, sectionIdx) => {
+            const displayOrderLabel = String(sectionIdx + 1).padStart(2, '0');
             const isSectionOpen = !collapsed && (expandAll || expandedSectionId === section.id);
             const isSectionActive =
               expandedSectionId === section.id ||
@@ -253,17 +280,32 @@ export const BmsSidebar: React.FC<BmsSidebarProps> = ({ mobileOpen, onCloseMobil
                   type="button"
                   className={`bms-sb-section-btn ${isSectionActive ? 'active' : ''}`}
                   aria-expanded={isSectionOpen}
-                  data-tooltip={`${section.orderLabel}. ${section.title}`}
+                  data-tooltip={`${displayOrderLabel}. ${section.title}`}
                   onClick={() => handleToggleSection(section.id)}
                 >
                   <span className="bms-sb-section-icon">
                     {renderSectionIcon(section.iconName)}
                   </span>
+                  {collapsed && (
+                    <span className="bms-sb-rail-label">
+                      {section.id === 'dashboard'
+                        ? 'Home'
+                        : section.id === 'building-management'
+                        ? 'Building'
+                        : section.id === 'devices-systems'
+                        ? 'Devices'
+                        : section.id === 'operations'
+                        ? 'Ops'
+                        : section.id === 'reports-analytics'
+                        ? 'Reports'
+                        : 'Admin'}
+                    </span>
+                  )}
 
                   {!collapsed && (
                     <>
                       <span className="bms-sb-section-label">
-                        <span className="bms-sb-order">{section.orderLabel}.</span> {section.title}
+                        <span className="bms-sb-order">{displayOrderLabel}.</span> {section.title}
                       </span>
                       <span className="bms-sb-chevron">
                         {isSectionOpen ? <ChevronDown size={15} /> : <ChevronRight size={15} />}
@@ -276,7 +318,14 @@ export const BmsSidebar: React.FC<BmsSidebarProps> = ({ mobileOpen, onCloseMobil
                 {!collapsed && (
                   <div className={`bms-sb-sublist-wrap ${isSectionOpen ? 'open' : ''}`}>
                     <div className="bms-sb-sublist">
-                      {section.items.map((item) => {
+                      {section.items
+                        .filter((item) => {
+                          if (user?.role === 'room_user' || user?.role === 'floor_manager') {
+                            return item.id === 'bm-floor-management';
+                          }
+                          return true;
+                        })
+                        .map((item) => {
                         const isItemActive = activeItemId === item.id;
                         const hasFloors = Boolean(item.floors && item.floors.length > 0);
 
@@ -312,7 +361,17 @@ export const BmsSidebar: React.FC<BmsSidebarProps> = ({ mobileOpen, onCloseMobil
                                 }`}
                               >
                                 <div className="bms-sb-floor-list">
-                                  {item.floors.map((floor) => {
+                                  {item.floors
+                                    .filter((floor) => {
+                                      if (user?.role === 'floor_manager' && user.assignedFloor) {
+                                        return floor.floorNumber === user.assignedFloor;
+                                      }
+                                      if (user?.role === 'room_user' && user.assignedRoom) {
+                                        return floor.floorNumber === Math.floor(user.assignedRoom / 100);
+                                      }
+                                      return true;
+                                    })
+                                    .map((floor) => {
                                     const isFloorOpen = expandAll || expandedFloorId === floor.id;
                                     const isFloorActive = activeItemId === floor.id;
 
@@ -347,7 +406,14 @@ export const BmsSidebar: React.FC<BmsSidebarProps> = ({ mobileOpen, onCloseMobil
                                           }`}
                                         >
                                           <div className="bms-sb-room-list">
-                                            {floor.rooms.map((room) => {
+                                            {floor.rooms
+                                              .filter((room) => {
+                                                if (user?.role === 'room_user' && user.assignedRoom) {
+                                                  return room.roomNumber === user.assignedRoom;
+                                                }
+                                                return true;
+                                              })
+                                              .map((room) => {
                                               const isRoomActive = activeItemId === room.id;
                                               return (
                                                 <button
@@ -368,10 +434,11 @@ export const BmsSidebar: React.FC<BmsSidebarProps> = ({ mobileOpen, onCloseMobil
                                                     }
                                                   }}
                                                 >
-                                                  <span className="bms-sb-room-line" />
-                                                  <span className="bms-sb-room-text-wrap">
-                                                    <span>{room.label}</span>
-                                                    <span className="bms-sb-room-subname">{room.name}</span>
+                                                  <span className="bms-sb-room-badge">
+                                                    {room.roomNumber}
+                                                  </span>
+                                                  <span className="bms-sb-room-name" title={`${room.label} — ${room.name}`}>
+                                                    {room.name}
                                                   </span>
                                                 </button>
                                               );
@@ -405,9 +472,9 @@ export const BmsSidebar: React.FC<BmsSidebarProps> = ({ mobileOpen, onCloseMobil
               alignItems: 'center',
               justifyContent: collapsed ? 'center' : 'space-between',
               gap: 10,
-              background: '#ffffff',
               flexShrink: 0,
             }}
+            className="bms-sb-user-footer"
           >
             <div style={{ display: 'flex', alignItems: 'center', gap: 10, minWidth: 0 }}>
               <div
@@ -449,10 +516,10 @@ export const BmsSidebar: React.FC<BmsSidebarProps> = ({ mobileOpen, onCloseMobil
               {!collapsed && (
                 <div style={{ minWidth: 0 }}>
                   <div
+                    className="bms-sb-user-name"
                     style={{
                       fontSize: 13,
                       fontWeight: 700,
-                      color: '#0f172a',
                       whiteSpace: 'nowrap',
                       overflow: 'hidden',
                       textOverflow: 'ellipsis',
@@ -461,9 +528,9 @@ export const BmsSidebar: React.FC<BmsSidebarProps> = ({ mobileOpen, onCloseMobil
                     {user.displayName}
                   </div>
                   <div
+                    className="bms-sb-user-email"
                     style={{
                       fontSize: 11.5,
-                      color: '#64748b',
                       whiteSpace: 'nowrap',
                       overflow: 'hidden',
                       textOverflow: 'ellipsis',
@@ -478,6 +545,7 @@ export const BmsSidebar: React.FC<BmsSidebarProps> = ({ mobileOpen, onCloseMobil
             {!collapsed && (
               <button
                 type="button"
+                className="bms-sb-logout-btn"
                 aria-label="Log out"
                 title="Log out"
                 onClick={async () => {
@@ -488,9 +556,6 @@ export const BmsSidebar: React.FC<BmsSidebarProps> = ({ mobileOpen, onCloseMobil
                   width: 34,
                   height: 34,
                   borderRadius: 9,
-                  border: '1px solid #e2e8f0',
-                  background: '#ffffff',
-                  color: '#475569',
                   display: 'inline-flex',
                   alignItems: 'center',
                   justifyContent: 'center',
