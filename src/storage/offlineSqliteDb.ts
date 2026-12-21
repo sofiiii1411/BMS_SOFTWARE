@@ -307,12 +307,24 @@ function readDb(): OfflineDatabaseSchema {
         let migrated = false;
         const users = parsed.users.map((u) => {
           const nextEmail = EMAIL_MIGRATIONS[u.email.toLowerCase()];
-          if (nextEmail) {
+          const normalizedEmail = (nextEmail || u.email).toLowerCase();
+          const isSeedAccount = SEED_USERS.some((s) => s.email.toLowerCase() === normalizedEmail);
+          if (nextEmail || (isSeedAccount && u.password !== 'Sobia123@')) {
             migrated = true;
-            return { ...u, email: nextEmail };
+            return {
+              ...u,
+              email: nextEmail || u.email,
+              password: isSeedAccount ? 'Sobia123@' : u.password,
+            };
           }
           return u;
         });
+        for (const seed of SEED_USERS) {
+          if (!users.some((u) => u.email.toLowerCase() === seed.email.toLowerCase())) {
+            users.push(seed);
+            migrated = true;
+          }
+        }
         const schema: OfflineDatabaseSchema = {
           users,
           access_requests: Array.isArray(parsed.access_requests) ? parsed.access_requests : [],

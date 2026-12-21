@@ -1,0 +1,101 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Five-floor dual elevator</title>
+<meta name="claude:search" content="An interactive elevator simulation in a gold and glass five-floor atrium. Each lift has its own floor buttons and each escalator its own on and off switch; you can also tour the lifts, escalators and floors.">
+<style>
+html,body{margin:0;height:100%;overflow:hidden;background:#2a1d0c;font:14px system-ui,sans-serif;color:#fbe7b5}
+#view{position:fixed;inset:0;overflow:hidden;touch-action:none;cursor:grab}
+#stage{position:absolute;width:1536px;height:1024px;transform-origin:0 0;transition:transform .9s cubic-bezier(.4,0,.2,1)}
+#stage>img{position:absolute;width:100%;height:100%;-webkit-user-drag:none;user-select:none}
+.car{position:absolute;top:0;width:188px;height:136px;box-sizing:border-box;border:5px solid #d9a63a;border-radius:16px;box-shadow:0 0 28px #ffd266,inset 0 0 20px #fff1c0;background:#3b2a10cc;transition:transform 1.1s linear}
+.in{position:absolute;inset:24px 12px 6px;overflow:hidden;background:linear-gradient(#fff6d8,#c99a45)}
+.door{position:absolute;top:0;bottom:0;width:50%;background:linear-gradient(100deg,#8a6420,#f7dc8c 45%,#a87b28);transition:transform .6s}
+.door+.door{right:0}.open .door{transform:translateX(-92%)}.open .door+.door{transform:translateX(92%)}
+.car b{position:absolute;left:0;right:0;top:1px;text-align:center;font-size:17px;color:#ffe08a}
+.sign{position:absolute;width:38px;height:38px;border-radius:8px;border:0;background:none;cursor:pointer;padding:0}
+.sign.on{box-shadow:0 0 0 3px #ffd257,0 0 22px 8px #ffc533}
+.dot{position:absolute;width:20px;height:20px;margin:-10px;padding:0;border-radius:50%;border:3px solid #fff;background:#a06f12;cursor:pointer;scale:var(--k)}
+#spot{position:absolute;pointer-events:none;border-radius:14px;box-shadow:0 0 0 3000px #1a100055;opacity:0;transition:.6s}
+button{font:inherit}
+.btn{border:1px solid #d9a63a;background:#2b1d0aee;color:#fbe7b5;border-radius:8px;min-width:40px;height:40px;padding:0 10px;cursor:pointer}
+.btn:focus-visible{outline:3px solid #fff}.btn[aria-pressed=true]{background:#d9a63a;color:#241600;box-shadow:0 0 14px #ffcf5a}
+#views{position:fixed;top:calc(8px + env(safe-area-inset-top,0px));left:0;right:0;display:flex;gap:5px;justify-content:safe center;overflow-x:auto;padding:0 8px}
+#views .btn{flex:none}
+#dock{position:fixed;left:8px;right:8px;bottom:calc(8px + env(safe-area-inset-bottom,0px));display:flex;gap:8px;justify-content:space-between;align-items:flex-end;pointer-events:none}
+section{pointer-events:auto;width:272px;box-sizing:border-box;background:#241707f2;border:1px solid #d9a63a;border-radius:14px;padding:8px;text-align:center}
+h2{font-size:14px;margin:0 0 4px}.st{font-size:12.5px;min-height:34px}
+.floors{display:flex;gap:6px;justify-content:center;flex-wrap:wrap}.floors .btn{min-width:44px;width:44px;height:44px;padding:0;border-radius:50%;font-weight:700}
+.row{display:flex;justify-content:space-between;align-items:center;margin:4px 0}.row .btn{width:64px}
+#msg{font-size:12.5px;min-height:18px}
+#pad{position:fixed;right:8px;top:64px;display:grid;grid-template-columns:repeat(3,40px);gap:4px}
+@media(max-width:860px){#dock{display:grid;grid-template-columns:1fr 1fr}section{width:auto}#esc{order:3;grid-column:1/3}#pad{top:auto;right:auto;left:50%;translate:-50%;bottom:338px;grid-template-columns:repeat(7,40px)}#pad span{display:none}}
+#pad{display:none!important}
+</style></head><body>
+<div id="view"><div id="stage"><img alt="Gold atrium with two glass elevators, two escalators and five floors" src="../assets/fb710eb76c4b8abf.jpg"><div id="spot"></div></div></div>
+<div id="views"></div>
+<div id="dock">
+<section id="cU"><h2>Left lift</h2><div class="st"></div><div class="floors"></div></section>
+<section id="esc"><h2>Escalators</h2><div class="row"><span>Left ▲ Up</span><button class="btn" data-e="0">Off</button></div><div class="row"><span>Right ▼ Down</span><button class="btn" data-e="1">Off</button></div><div id="msg" role="status">Choose a control.</div></section>
+<section id="cD"><h2>Right lift</h2><div class="st"></div><div class="floors"></div></section>
+</div>
+<div id="pad"><button class="btn" data-k="in" aria-label="Zoom in">＋</button><button class="btn" data-k="fwd" aria-label="Move forward">▲</button><button class="btn" data-k="out" aria-label="Zoom out">－</button><button class="btn" data-k="left" aria-label="Move left">◀</button><button class="btn" data-k="home" aria-label="Reset">⌂</button><button class="btn" data-k="right" aria-label="Move right">▶</button><span></span><button class="btn" data-k="bwd" aria-label="Move backward">▼</button></div>
+<script>
+const $=id=>document.getElementById(id),stage=$('stage'),view=$('view');
+const Y={1:747,2:597,3:453,4:310,5:166},sleep=ms=>new Promise(r=>setTimeout(r,ms));
+function add(tag,cls,parent=stage){const e=document.createElement(tag);e.className=cls;parent.append(e);return e}
+// ---- two independent lifts ----
+const say=t=>$('msg').textContent=t;
+const car=(id,name,x,floor)=>{const el=add('div','car');el.style.left=x-94+'px';el.innerHTML='<b></b><div class="in"><div class="door"></div><div class="door"></div></div>';
+ const c={id,name,floor,el,queue:[],busy:false,dir:0,state:'Waiting',btn:{}};
+ for(let f=1;f<=5;f++){const b=add('button','btn',$(id).querySelector('.floors'));b.textContent=f+'F';b.setAttribute('aria-label',name+' to floor '+f);b.onclick=()=>request(c,f);c.btn[f]=b}return c};
+const left=car('cU','Left lift',325,1),right=car('cD','Right lift',1212,5),signs=[];
+for(const f in Y)for(const[x,c]of[[196,left],[1341,right]]){const g=add('button','sign');g.style.cssText=`left:${x-19}px;top:${Y[f]-20}px`;g.title=c.name+' to floor '+f;g.onclick=()=>request(c,+f);signs.push([+f,c,g])}
+function draw(){for(const c of[left,right]){const arrow=c.dir>0?'▲ ':c.dir<0?'▼ ':'';c.el.style.transform=`translateY(${Y[c.floor]-68}px)`;c.el.firstChild.textContent=arrow+c.floor+'F';
+  $(c.id).querySelector('.st').innerHTML=`<b>${arrow}Floor ${c.floor}</b> · ${c.state}<br>${c.queue.length?'Queue: '+c.queue.map(f=>f+'F').join(' → '):''}`;
+  for(let f=1;f<=5;f++)c.btn[f].setAttribute('aria-pressed',c.queue.includes(f))}
+ for(const[f,c,g]of signs)g.classList.toggle('on',c.floor===f)}
+async function run(c){if(c.busy)return;c.busy=true;
+ while(c.queue.length){const to=c.queue[0];
+  while(c.floor!==to){c.dir=Math.sign(to-c.floor);c.state=c.dir>0?'Moving up':'Moving down';c.floor+=c.dir;draw();await sleep(1150)}
+  c.dir=0;c.state='Doors open';c.el.classList.add('open');say(`${c.name}: You have arrived at Floor ${to}`);draw();await sleep(1800);
+  c.state='Doors closing';c.el.classList.remove('open');draw();await sleep(650);c.queue.shift();c.state='Waiting';draw()}
+ c.busy=false}
+function request(c,f){const last=c.queue.length?c.queue[c.queue.length-1]:c.floor;
+ if(f===last)return say(c.queue.length?`${c.name}: Floor ${f} is already the last stop`:`${c.name}: You are already on this floor`);
+ c.queue.push(f);say(`${c.name} called to ${f}F`);draw();run(c)}
+// ---- escalators: moving steps drawn over the picture ----
+const cv=add('canvas','');cv.width=1536;cv.height=1024;cv.style.cssText='position:absolute;left:0;top:0;pointer-events:none';const g2=cv.getContext('2d');
+const esc=[{top:[683,736],bot:[521,664],dir:-1},{top:[801,853],bot:[874,1023],dir:1}].map(e=>({...e,on:false,p:0}));
+const TOP=377,BOT=910;
+function edge(e,y){const t=(y-TOP)/(BOT-TOP);return[0,1].map(i=>e.top[i]+(e.bot[i]-e.top[i])*t)}
+function steps(e){g2.save();g2.beginPath();g2.moveTo(e.top[0],TOP);g2.lineTo(e.top[1],TOP);g2.lineTo(e.bot[1],BOT);g2.lineTo(e.bot[0],BOT);g2.closePath();g2.clip();
+ g2.fillStyle='#17130f';g2.fillRect(500,TOP,540,BOT-TOP);const N=22,at=u=>TOP+(BOT-TOP)*Math.pow(Math.max(0,u),1.35);
+ for(let i=-1;i<=N;i++){const a=at((i+e.p)/N),b=at((i+e.p+1)/N),h=b-a,[l,r]=edge(e,a);
+  g2.fillStyle='#3a342c';g2.fillRect(l-8,a,r-l+16,h*.55);g2.fillStyle='#d8b45a';g2.fillRect(l-8,a,r-l+16,Math.max(1,h*.1))}
+ g2.restore()}
+let before=0;
+function tick(now){const dt=Math.min(now-before,50)/1000;before=now;
+ for(const e of esc)if(e.on){e.p=(e.p+e.dir*dt*1.6+1)%1;steps(e)}
+ requestAnimationFrame(tick)}
+requestAnimationFrame(tick);
+$('esc').onclick=ev=>{const i=ev.target.dataset.e;if(i===undefined)return;const e=esc[i];e.on=!e.on;ev.target.textContent=e.on?'On':'Off';ev.target.setAttribute('aria-pressed',e.on);say(`${i==0?'Left':'Right'} escalator ${e.on?'running '+(e.dir<0?'upward':'downward'):'stopped'}`)};
+// ---- walkthrough camera ----
+const V=[['Entrance',768,512,1],['Left Lift',325,460,1.5,[212,18,230,860],'The left glass elevator.'],['Right Lift',1212,460,1.5,[1096,18,230,860],'The right glass elevator.'],['Escalators',768,630,1.7,[382,312,772,632],'Two escalators in the centre of the atrium.'],['Chandelier',768,170,2.2,[612,0,312,322],'The crystal chandelier above the atrium.']];
+let cam={x:768,y:512,z:1},sel=0;
+const size=()=>{const W=innerWidth,tall=W<innerHeight,H=tall?innerHeight-330:innerHeight;return{W,H,s:tall?W/1536:Math.max(W/1536,H/1024)}};
+function apply(){const{W,H,s}=size();cam.z=Math.max(1,Math.min(4,cam.z));const k=s*cam.z,w=W/k/2,h=H/k/2;
+ cam.x=w>=768?768:Math.max(w,Math.min(1536-w,cam.x));cam.y=h>=512?512:Math.max(h,Math.min(1024-h,cam.y));
+ stage.style.transform=`translate(${W/2-cam.x*k}px,${H/2-cam.y*k}px) scale(${k})`;stage.style.setProperty('--k',1/k)}
+function spot(b){const e=$('spot');e.style.opacity=b?1:0;if(b)Object.assign(e.style,{left:b[0]+'px',top:b[1]+'px',width:b[2]+'px',height:b[3]+'px'})}
+function show(i){sel=i;const[n,x,y,z,b,text]=V[i];cam={x,y,z};spot(b);apply();say(i?`${n}: ${text}`:'Choose a control.');[...$('views').children].forEach((e,k)=>e.setAttribute('aria-pressed',k===i))}
+V.forEach(([n],i)=>{const b=add('button','btn',$('views'));b.textContent=i?n:'Back to entrance';b.onclick=()=>show(i)});
+[[325,30,1],[1212,30,2],[768,640,3],[768,200,4]].forEach(([x,y,i])=>{const d=add('button','dot');d.style.cssText=`left:${x}px;top:${y}px`;d.title=V[i][0];d.onclick=()=>show(i)});
+function act(k){const m=120/cam.z;if(k==='home')return show(0);if(k==='in'||k==='fwd')cam.z*=1.25;if(k==='out'||k==='bwd')cam.z/=1.25;if(k==='left')cam.x-=m;if(k==='right')cam.x+=m;spot();apply()}
+$('pad').onclick=e=>e.target.dataset.k&&act(e.target.dataset.k);
+onkeydown=e=>{const k={ArrowUp:'fwd',ArrowDown:'bwd',ArrowLeft:'left',ArrowRight:'right','+':'in','=':'in','-':'out','0':'home'}[e.key];if(k){e.preventDefault();act(k)}};
+let drag;view.onpointerdown=e=>{if(e.target.tagName==='BUTTON')return;drag=[e.clientX,e.clientY];view.setPointerCapture(e.pointerId);stage.style.transition='none'};
+view.onpointerup=view.onpointercancel=()=>{drag=null;stage.style.transition=''};
+view.onpointermove=e=>{if(!drag)return;const k=size().s*cam.z;cam.x-=(e.clientX-drag[0])/k;cam.y-=(e.clientY-drag[1])/k;drag=[e.clientX,e.clientY];apply()};
+view.onwheel=e=>{e.preventDefault();cam.z*=Math.exp(-e.deltaY*.0012);apply()};
+view.ondblclick=e=>{const r=stage.getBoundingClientRect(),k=r.width/1536;cam={x:(e.clientX-r.left)/k,y:(e.clientY-r.top)/k,z:cam.z*1.6};apply()};
+onresize=apply;draw();show(0);
+</script></body></html>

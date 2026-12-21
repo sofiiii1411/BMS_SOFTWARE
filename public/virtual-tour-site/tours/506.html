@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Skyline Lounge Walkthrough</title>
+<meta name="claude:search" content="A guided image-based walkthrough of a luxury rooftop restaurant and bar at sunset. Visitors click glowing dots or buttons to glide to the chandelier, bar, lounge, dining tables and skyline view, or drag, zoom and use arrow keys. Gold and cream styling; similar to a virtual venue tour.">
+<style>
+:root{--gold:#d9a441;--gold2:#f3d58a;--ink:rgba(38,24,12,.72);--cream:#fff4dc}
+*{box-sizing:border-box}html,body{margin:0;height:100%;overflow:hidden;background:#2a1a0d;font-family:Georgia,"Times New Roman",serif;color:var(--cream);-webkit-tap-highlight-color:transparent}
+#wrap{position:fixed;inset:0;overflow:hidden;touch-action:none;cursor:grab;perspective:1400px}
+#wrap.drag{cursor:grabbing}
+#view{position:absolute;inset:0;transform-style:preserve-3d}
+#stage{position:absolute;left:0;top:0;transform-origin:0 0;will-change:transform;backface-visibility:hidden}
+#stage img{width:100%;height:100%;display:block;user-select:none;-webkit-user-drag:none;pointer-events:none;image-rendering:auto}
+#vig{position:absolute;inset:0;pointer-events:none;background:radial-gradient(ellipse at center,transparent 55%,rgba(30,15,5,.55) 100%);opacity:0;transition:opacity .4s}
+.dot{position:absolute;width:26px;height:26px;border-radius:50%;border:2px solid var(--cream);background:radial-gradient(circle,var(--gold2),var(--gold));box-shadow:0 0 0 5px rgba(243,213,138,.3),0 2px 10px rgba(0,0,0,.5);transform:translate(-50%,-50%) scale(var(--inv,1));padding:0;cursor:pointer}
+.dot::after{content:attr(data-n);position:absolute;left:50%;bottom:140%;transform:translateX(-50%);white-space:nowrap;font-size:13px;background:var(--ink);padding:3px 9px;border-radius:12px;opacity:0;transition:.2s;pointer-events:none}
+.dot:hover::after,.dot.on::after{opacity:1}
+.dot.on{box-shadow:0 0 0 8px rgba(243,213,138,.5),0 0 24px var(--gold2)}
+#hl{position:absolute;width:20%;aspect-ratio:1.4;border-radius:50%;border:2px solid var(--gold2);box-shadow:0 0 40px 8px rgba(243,213,138,.55),inset 0 0 40px rgba(243,213,138,.25);transform:translate(-50%,-50%);opacity:0;transition:opacity .5s;pointer-events:none}
+#hl.on{opacity:1}
+button{font:inherit;color:var(--cream);cursor:pointer}
+.ui{position:fixed;z-index:5}
+#nav{left:0;right:0;bottom:max(12px,env(safe-area-inset-bottom));display:flex;gap:8px;justify-content:center;padding:0 12px;overflow-x:auto;scrollbar-width:none}
+#nav button{flex:none;padding:10px 16px;border-radius:22px;border:1px solid var(--gold);background:var(--ink);backdrop-filter:blur(6px);font-size:14px;white-space:nowrap}
+#nav button:hover,#nav button.on{background:linear-gradient(var(--gold2),var(--gold));color:#2a1a0d;font-weight:bold}
+#info{left:16px;bottom:calc(max(12px,env(safe-area-inset-bottom)) + 58px);width:min(340px,calc(100vw - 32px));padding:14px 18px;border-radius:16px;background:var(--ink);backdrop-filter:blur(8px);border:1px solid var(--gold);transition:.4s;opacity:0;transform:translateY(10px);pointer-events:none}
+#info.on{opacity:1;transform:none;pointer-events:auto}
+#info h2{margin:0 0 4px;font-size:20px;color:var(--gold2)}#info p{margin:0 0 10px;font-size:14px;line-height:1.45}
+#back{padding:7px 14px;border-radius:18px;border:1px solid var(--gold);background:transparent;font-size:13px}
+#back:hover{background:var(--gold);color:#2a1a0d}
+#ctl{right:max(12px,env(safe-area-inset-right));top:50%;transform:translateY(-50%);display:grid;grid-template-columns:repeat(2,44px);gap:6px}
+#ctl button{height:44px;border-radius:12px;border:1px solid var(--gold);background:var(--ink);font-size:18px;padding:0}
+#ctl button:hover{background:var(--gold);color:#2a1a0d}#ctl .w{grid-column:span 2;font-size:13px}
+@media(max-width:700px){#ctl{top:max(12px,env(safe-area-inset-top));transform:none;grid-template-columns:repeat(2,38px)}#ctl button{height:38px;font-size:16px}#info{left:10px;width:calc(100vw - 20px - 92px);padding:10px 14px}#info h2{font-size:17px}#info p{font-size:13px;margin-bottom:8px}#nav button{padding:9px 13px;font-size:13px}.dot{width:22px;height:22px}}
+</style></head><body>
+<div id="wrap"><div id="view"><div id="stage"><img id="img" src="../assets/0059a3e65af57276.jpg" alt="Rooftop restaurant interior at sunset" decoding="async"><div id="hl"></div></div><div id="vig"></div></div></div>
+<div class="ui" id="info"><h2 id="t"></h2><p id="d"></p><button id="back">← Back to entrance</button></div>
+<div class="ui" id="ctl"></div>
+<div class="ui" id="nav"></div>
+<script>
+const S=[
+{n:"Entrance",x:.5,y:.5,z:1,d:"The full rooftop dining room, with the bar on the left and the city skyline beyond the glass."},
+{n:"Chandelier",x:.52,y:.14,z:2.2,d:"Four golden rings of light hang above the room, glowing against the cream ceiling."},
+{n:"Bar",x:.25,y:.42,z:2.6,d:"A backlit bottle wall with a curved brass canopy and marble counter, served from tall stools."},
+{n:"Lounge",x:.14,y:.62,z:2.6,d:"Soft sofas and cushions beside a small table, tucked among tall indoor trees."},
+{n:"Window Dining",x:.66,y:.6,z:2.4,d:"Cream armchairs and dark marble tables set beside the floor-to-ceiling windows."},
+{n:"Skyline View",x:.8,y:.4,z:2.4,d:"A sunset sky over the city, seen through the full-height glass wall."},
+{n:"Featured Table",x:.57,y:.8,z:2.2,d:"A set marble table with white flowers, crystal glasses and gold accents, ready for guests."}];
+const $=id=>document.getElementById(id),wrap=$("wrap"),stage=$("stage"),view=$("view"),hl=$("hl"),info=$("info");
+const lite=matchMedia("(max-width:700px)").matches;
+let AR=3344/1882,vw,vh,bw,bh,tx=0,ty=0,z=1,cur=null,anim=0;
+function size(){vw=innerWidth;vh=innerHeight;bw=Math.max(vw,vh*AR);bh=bw/AR;stage.style.width=bw+"px";stage.style.height=bh+"px";set(tx,ty,z)}
+function clamp(a,b,c){return Math.min(c,Math.max(b,a))}
+function set(x,y,s){z=clamp(s,1,4.5);tx=clamp(x,vw-bw*z,0);ty=clamp(y,vh-bh*z,0);
+stage.style.transform=`translate(${tx}px,${ty}px) scale(${z})`;stage.style.setProperty("--inv",1/z);$("vig").style.opacity=Math.min(1,(z-1)/2.5)}
+function target(s){const zz=clamp(s.z,1,4.5);return{z:zz,x:clamp(vw/2-s.x*bw*zz,vw-bw*zz,0),y:clamp(vh/2-s.y*bh*zz,vh-bh*zz,0)}}
+function glide(T,ms=1200){cancelAnimationFrame(anim);const a={x:tx,y:ty,z},t0=performance.now(),dx=T.x-a.x;
+const f=t=>{const k=clamp((t-t0)/ms,0,1),e=k<.5?4*k*k*k:1-Math.pow(-2*k+2,3)/2;
+set(a.x+(T.x-a.x)*e,a.y+(T.y-a.y)*e,a.z+(T.z-a.z)*e);
+view.style.transform=lite?"":`rotateY(${Math.sin(Math.PI*k)*Math.sign(-dx)*Math.min(2.5,Math.abs(dx)/300)}deg)`;
+if(k<1)anim=requestAnimationFrame(f);else view.style.transform=""};anim=requestAnimationFrame(f)}
+function go(i){cur=i;const s=S[i];glide(target(s));
+document.querySelectorAll("#nav button").forEach((b,j)=>b.classList.toggle("on",j==i));
+document.querySelectorAll(".dot").forEach(d=>d.classList.toggle("on",+d.dataset.i==i));
+if(i==0){info.classList.remove("on");hl.classList.remove("on");return}
+hl.style.left=s.x*100+"%";hl.style.top=s.y*100+"%";hl.classList.add("on");
+$("t").textContent=s.n;$("d").textContent=s.d;info.classList.add("on")}
+S.forEach((s,i)=>{const b=document.createElement("button");b.textContent=s.n;b.onclick=()=>go(i);$("nav").append(b);
+if(i){const d=document.createElement("button");d.className="dot";d.dataset.n=s.n;d.dataset.i=i;d.style.left=s.x*100+"%";d.style.top=(s.y*100-(i==1?0:3))+"%";d.setAttribute("aria-label",s.n);d.onclick=()=>go(i);stage.append(d)}});
+$("back").onclick=()=>go(0);
+function zoomAt(f,px=vw/2,py=vh/2){cancelAnimationFrame(anim);const n=clamp(z*f,1,4.5),r=n/z;set(px-(px-tx)*r,py-(py-ty)*r,n)}
+function pan(dx,dy){cancelAnimationFrame(anim);set(tx+dx,ty+dy,z)}
+const C=[["↑","Forward",()=>zoomAt(1.3)],["↓","Backward",()=>zoomAt(1/1.3)],["←","Left",()=>pan(vw*.18,0)],["→","Right",()=>pan(-vw*.18,0)],["＋","Zoom In",()=>zoomAt(1.2)],["－","Zoom Out",()=>zoomAt(1/1.2)]];
+C.forEach(([l,n,f])=>{const b=document.createElement("button");b.textContent=l;b.title=n;b.setAttribute("aria-label",n);b.onclick=f;$("ctl").append(b)});
+const R=document.createElement("button");R.textContent="Reset";R.className="w";R.onclick=()=>go(0);$("ctl").append(R);
+wrap.addEventListener("wheel",e=>{e.preventDefault();zoomAt(e.deltaY<0?1.12:1/1.12,e.clientX,e.clientY)},{passive:false});
+wrap.addEventListener("dblclick",e=>{if(!e.target.closest(".dot"))zoomAt(1.6,e.clientX,e.clientY)});
+const P=new Map();let pd=0;
+wrap.addEventListener("pointerdown",e=>{if(e.target.closest(".dot"))return;wrap.setPointerCapture(e.pointerId);P.set(e.pointerId,[e.clientX,e.clientY]);wrap.classList.add("drag");cancelAnimationFrame(anim);pd=0});
+wrap.addEventListener("pointermove",e=>{if(!P.has(e.pointerId))return;const o=P.get(e.pointerId),n=[e.clientX,e.clientY];
+if(P.size==1)pan(n[0]-o[0],n[1]-o[1]);
+else{const q=[...P].find(([k])=>k!=e.pointerId)[1],d0=Math.hypot(o[0]-q[0],o[1]-q[1]),d1=Math.hypot(n[0]-q[0],n[1]-q[1]);if(d0)zoomAt(d1/d0,(n[0]+q[0])/2,(n[1]+q[1])/2)}
+P.set(e.pointerId,n)});
+["pointerup","pointercancel"].forEach(t=>wrap.addEventListener(t,e=>{P.delete(e.pointerId);if(!P.size)wrap.classList.remove("drag")}));
+addEventListener("keydown",e=>{const k=e.key,m={ArrowUp:()=>zoomAt(1.3),ArrowDown:()=>zoomAt(1/1.3),ArrowLeft:()=>pan(vw*.18,0),ArrowRight:()=>pan(-vw*.18,0),"+":()=>zoomAt(1.2),"=":()=>zoomAt(1.2),"-":()=>zoomAt(1/1.2),"0":()=>go(0),Escape:()=>go(0)};if(m[k]){e.preventDefault();m[k]()}});
+addEventListener("resize",size);size();go(0);
+</script></body></html>

@@ -1,0 +1,79 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>410 Common Lounge walkthrough</title>
+<meta name="claude:search" content="A guided tour of the 410 Common Lounge in warm wood, gold, olive and rust, with seating areas, dining and a TV wall. Choose a department or tap a marker and the view glides there, with simple move and zoom buttons.">
+<style>
+html,body{margin:0;height:100%;overflow:hidden;background:#2a1a10;font:14px system-ui,sans-serif;color:#3a1f10}
+canvas{position:fixed;inset:0;width:100%;height:100%;touch-action:none;cursor:grab}
+button{font:inherit;border:1px solid #9a431755;background:#fffffff0;color:#3a1f10;border-radius:8px;min-width:44px;height:44px;cursor:pointer}
+button:focus-visible{outline:3px solid #d9691f}
+nav{position:fixed;left:0;right:0;bottom:0;display:flex;gap:6px;overflow-x:auto;padding:10px 10px calc(10px + env(safe-area-inset-bottom,0px));justify-content:safe center}
+nav button{flex:none;padding:0 14px}nav button[aria-pressed=true]{background:#9a4317;color:#fff}
+#pad{position:fixed;right:10px;bottom:calc(66px + env(safe-area-inset-bottom,0px));display:grid;grid-template-columns:repeat(3,44px);gap:4px}
+#card{position:fixed;left:10px;top:calc(10px + env(safe-area-inset-top,0px));max-width:260px;background:#fffffff2;border-left:4px solid #9a4317;border-radius:8px;padding:12px 14px}
+#card h1{font-size:17px;margin:0 0 4px}#card p{margin:0 0 8px}#card[hidden]{display:none}#card,#pad,nav{z-index:2}
+.dot{position:fixed;width:20px;height:20px;min-width:0;margin:-10px;padding:0;border-radius:50%;border:3px solid #fff;background:#d9691f;box-shadow:0 0 0 4px #9a431755}
+.dot::after{content:'';position:absolute;inset:-14px}
+</style></head><body>
+<canvas aria-label="410 Common Lounge"></canvas><div id="card" hidden><h1></h1><p></p><button id="back" style="padding:0 12px">Back to entrance</button></div>
+<div id="pad">
+<button data-k="in" aria-label="Zoom in">＋</button><button data-k="fwd" aria-label="Move forward">▲</button><button data-k="out" aria-label="Zoom out">－</button>
+<button data-k="left" aria-label="Move left">◀</button><button data-k="home" aria-label="Reset camera">⌂</button><button data-k="right" aria-label="Move right">▶</button>
+<span></span><button data-k="bwd" aria-label="Move backward">▼</button></div><nav></nav>
+<script>
+const SRC='../assets/a23289fe54943dbb.jpg',V=[800,380];
+// name, camera x, y, zoom, forward step, marker, highlight box, description
+const P=[['Entrance',728,410,1,0],
+['Welcome Wall',313,255,2.4,.35,[322,116],[146,88,476,368],'410 - Common Lounge: Relax, Connect, Belong.'],
+['Main Lounge',540,610,1.7,.35,[346,450],[96,453,1108,798],'Sofa and armchairs around the round marble table.'],
+['Dining Area',742,420,3.4,.6,[740,382],[634,384,864,468],'Tables and chairs beside the tall windows.'],
+['Window Lounge',935,450,3,.55,[934,388],[794,394,1098,516],'A quieter seating circle with a view outside.'],
+['TV Lounge',1263,440,2.1,.4,[1275,262],[1019,278,1420,576],'Sofas facing the wall-mounted television.'],
+['Library Shelves',1306,270,2.2,.3,[1306,130],[1146,126,1448,444],'Lit shelves with books, plants and decor.']];
+const cv=document.querySelector('canvas'),gl2=cv.getContext('webgl2',{powerPreference:'high-performance'}),gl=gl2||cv.getContext('webgl'),pr=gl.createProgram();
+[[gl.VERTEX_SHADER,'attribute vec2 a;varying vec2 u;void main(){u=vec2(a.x,-a.y)*.5;gl_Position=vec4(a,0,1);}'],
+[gl.FRAGMENT_SHADER,`precision highp float;varying vec2 u;uniform sampler2D s;uniform vec2 c,span,t;uniform float d,h;uniform vec4 b;
+void main(){vec2 R=vec2(1456.,819.),V=vec2(800.,380.),q=c+u*span,p=q;
+for(int i=0;i<10;i++){vec2 a=abs(p-V)/vec2(330.,190.);float z=1./max(max(a.x,a.y),1.);
+z=mix(z,1.,1.-smoothstep(0.,120.,length(max(abs(p-vec2(1260.,300.))-vec2(180.,170.),0.))));p=mix(p,V+(q-V)*(z-d)/z+t*(1./z-1.),.7);}
+vec2 v=p/R;vec4 k=texture2D(s,v);
+float o=length(max(max(b.xy-p,p-b.zw),0.));gl_FragColor=k*(1.-.4*h*smoothstep(0.,50.,o));}`]].forEach(([k,s])=>{const x=gl.createShader(k);gl.shaderSource(x,s);gl.compileShader(x);gl.attachShader(pr,x)});
+gl.linkProgram(pr);gl.useProgram(pr);gl.bindBuffer(gl.ARRAY_BUFFER,gl.createBuffer());gl.bufferData(gl.ARRAY_BUFFER,new Float32Array([-1,-1,1,-1,-1,1,1,1]),gl.STATIC_DRAW);gl.enableVertexAttribArray(0);gl.vertexAttribPointer(0,2,gl.FLOAT,false,0,0);
+const U=n=>gl.getUniformLocation(pr,n),clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+const goal={x:728,y:410,z:1,f:0,tx:0},cur={...goal};let sel=0,hl=0,box=[0,0,1456,819],last=0,drawn='';
+const base=()=>Math.max(innerWidth/1456,innerHeight/819);
+function limit(g){g.z=clamp(g.z,1,4.8);g.f=clamp(g.f,0,1);const w=innerWidth/base()/g.z/2,h=innerHeight/base()/g.z/2;g.x=clamp(g.x,w,1456-w);g.y=clamp(g.y,h,819-h)}
+const nav=document.querySelector('nav'),card=document.getElementById('card');
+function select(i){sel=i;const [n,x,y,z,f,,b,text]=P[i];Object.assign(goal,{x,y,z:innerWidth<innerHeight?Math.max(1,z*.65):z,f,tx:0});limit(goal);if(b)box=b;
+ card.hidden=!i;const pad=document.getElementById('pad');pad.style.left=x>1250?'10px':'auto';pad.style.right=x>1250?'auto':'10px';card.style.left=x<728?'auto':'10px';card.style.right=x<728?'10px':'auto';card.querySelector('h1').textContent=n;card.querySelector('p').textContent=text||'';
+ [...nav.children].forEach((e,k)=>e.setAttribute('aria-pressed',k===i))}
+const dots=P.map(([n,,,,,m],i)=>{const b=document.createElement('button');b.textContent=n;b.onclick=()=>select(i);nav.append(b);
+ if(!m)return;const d=document.createElement('button');d.className='dot';d.title=n;d.setAttribute('aria-label',n);d.onclick=()=>select(i);document.body.append(d);return[d,m]}).filter(Boolean);
+document.getElementById('back').onclick=()=>select(0);
+function act(k){const s=90/goal.z;if(k==='home')return select(0);
+ if(k==='in')goal.z*=1.25;if(k==='out')goal.z/=1.25;
+ if(k==='fwd'){goal.f+=.25;goal.z*=1.12}if(k==='bwd'){goal.f-=.25;goal.z/=1.12}
+ if(k==='left')goal.x-=s;if(k==='right')goal.x+=s;limit(goal)}
+document.getElementById('pad').onclick=e=>e.target.dataset.k&&act(e.target.dataset.k);
+onkeydown=e=>{const k={ArrowUp:'fwd',ArrowDown:'bwd',ArrowLeft:'left',ArrowRight:'right','+':'in','=':'in','-':'out','0':'home',Home:'home'}[e.key];if(k){e.preventDefault();act(k)}};
+// screen point to picture point
+const at=(x,y)=>[cur.x+(x-innerWidth/2)/base()/cur.z,cur.y+(y-innerHeight/2)/base()/cur.z];
+let drag;
+cv.onpointerdown=e=>{drag=[e.clientX,e.clientY];cv.setPointerCapture(e.pointerId)};
+cv.onpointerup=cv.onpointercancel=()=>{drag=null;goal.tx=0};
+cv.onpointermove=e=>{if(!drag)return;const k=base()*goal.z,dx=e.clientX-drag[0];goal.x-=dx/k;goal.y-=(e.clientY-drag[1])/k;goal.tx=clamp(goal.tx-dx*.2,-12,12);limit(goal);drag=[e.clientX,e.clientY]};
+cv.onwheel=e=>{e.preventDefault();goal.z*=Math.exp(-e.deltaY*.0012);limit(goal)};
+cv.ondblclick=e=>{[goal.x,goal.y]=at(e.clientX,e.clientY);goal.z=Math.max(2,goal.z*1.3);goal.f=Math.max(goal.f,.3);limit(goal)};
+function depth([x,y]){const z=1/Math.max(Math.abs(x-V[0])/330,Math.abs(y-V[1])/190,1),o=Math.hypot(Math.max(Math.abs(x-1260)-180,0),Math.max(Math.abs(y-300)-170,0)),s=clamp(o/120,0,1);return 1+(z-1)*s*s*(3-2*s)}
+const calm=matchMedia('(prefers-reduced-motion: reduce)').matches;
+function frame(now){const k=calm?1:1-Math.exp(-Math.min(now-last,50)/280);last=now;
+ for(const n in cur)cur[n]+=(goal[n]-cur[n])*k;hl+=((sel?1:0)-hl)*k;
+ const r=Math.min(devicePixelRatio,3,Math.sqrt(8.3e6/(innerWidth*innerHeight))),W=Math.round(innerWidth*r),H=Math.round(innerHeight*r);if(cv.width!==W||cv.height!==H){cv.width=W;cv.height=H;gl.viewport(0,0,W,H);limit(goal);drawn=''}
+ const S=base()*cur.z,d=cur.f*.06;
+ gl.uniform2f(U('c'),cur.x,cur.y);gl.uniform2f(U('span'),innerWidth/S,innerHeight/S);gl.uniform2f(U('t'),cur.tx,0);gl.uniform1f(U('d'),d);gl.uniform1f(U('h'),hl);gl.uniform4fv(U('b'),box);
+ const key=[cur.x.toFixed(2),cur.y.toFixed(2),cur.z.toFixed(4),cur.f.toFixed(3),cur.tx.toFixed(2),hl.toFixed(3),box].join();
+ if(key!==drawn){drawn=key;gl.drawArrays(gl.TRIANGLE_STRIP,0,4)}
+ for(const [el,m] of dots){const z=depth(m),q=m.map((v,i)=>V[i]+(v-(i?0:cur.tx*(1/z-1))-V[i])*z/(z-d));
+  const x=(q[0]-cur.x)*S+innerWidth/2,y=(q[1]-cur.y)*S+innerHeight/2;el.style.left=x+'px';el.style.top=y+'px';el.hidden=y<10||y>innerHeight-70||x<10||x>innerWidth-10}
+ requestAnimationFrame(frame)}
+const img=new Image();img.onload=()=>{gl.bindTexture(gl.TEXTURE_2D,gl.createTexture());for(const k of[gl.TEXTURE_WRAP_S,gl.TEXTURE_WRAP_T])gl.texParameteri(gl.TEXTURE_2D,k,gl.CLAMP_TO_EDGE);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR);const small=matchMedia('(pointer: coarse)').matches||(navigator.deviceMemory||8)<8,max=Math.min(gl.getParameter(gl.MAX_TEXTURE_SIZE),small?4096:8192);let pic=img;if(img.width>max){pic=document.createElement('canvas');pic.width=max;pic.height=Math.round(img.height*max/img.width);pic.getContext('2d').drawImage(img,0,0,pic.width,pic.height)}gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,pic);if(gl2){gl.generateMipmap(gl.TEXTURE_2D);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR_MIPMAP_LINEAR);const an=gl.getExtension('EXT_texture_filter_anisotropic');if(an)gl.texParameterf(gl.TEXTURE_2D,an.TEXTURE_MAX_ANISOTROPY_EXT,Math.min(8,gl.getParameter(an.MAX_TEXTURE_MAX_ANISOTROPY_EXT)))}select(0);requestAnimationFrame(frame)};img.src=SRC;
+</script></body></html>

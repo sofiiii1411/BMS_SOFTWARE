@@ -1,7 +1,10 @@
+import { getRoomName } from '../../data/buildingDirectory';
+
 export interface SidebarRoomItem {
   id: string;
   roomNumber: number;
   label: string;
+  name: string;
   route: string;
 }
 
@@ -9,6 +12,7 @@ export interface SidebarFloorItem {
   id: string;
   floorNumber: number;
   label: string;
+  rangeLabel: string;
   route: string;
   rooms: SidebarRoomItem[];
 }
@@ -43,13 +47,17 @@ function buildFloorNav(floorNumber: number): SidebarFloorItem {
       id: `room-${roomNumber}`,
       roomNumber,
       label: `Room ${roomNumber}`,
+      name: getRoomName(roomNumber),
       route: `/dashboard/room/${roomNumber}`,
     });
   }
+  const start = floorNumber * 100 + 1;
+  const end = floorNumber * 100 + 10;
   return {
     id: `floor-${floorNumber}`,
     floorNumber,
     label: `Floor ${floorNumber}`,
+    rangeLabel: `${start}-${end}`,
     route: `/dashboard/floor/${floorNumber}`,
     rooms,
   };

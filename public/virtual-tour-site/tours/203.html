@@ -1,0 +1,74 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><title>Suite Walkthrough</title>
+<meta name="claude:search" content="An interactive guided walkthrough of a luxury bedroom suite photo. Visitors glide between hotspots such as the bed, artwork, spa bath and mirror, and can pan and zoom the image. Looks like a virtual tour in gold and dark brown.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<style>
+:root{--gold:#e0b46c;--cream:#f5e8d2;--dk:rgba(34,21,13,.74);box-sizing:border-box}
+html,body{margin:0;height:100%;overflow:hidden;background:#1a110b;font-family:Georgia,'Times New Roman',serif;color:var(--cream);touch-action:none;user-select:none}
+#stage{position:fixed;inset:0;overflow:hidden;cursor:grab}#stage:active{cursor:grabbing}
+#world{position:absolute;left:0;top:0;transform-origin:0 0;will-change:transform}
+#world img{width:100%;height:100%;display:block;pointer-events:none;-webkit-user-drag:none}
+#vig{position:fixed;inset:0;pointer-events:none;background:radial-gradient(ellipse at center,transparent 55%,rgba(20,10,4,.55));opacity:0;transition:opacity .3s}
+.dot{position:absolute;width:18px;height:18px;margin:-9px;border-radius:50%;background:var(--gold);border:2px solid #fff3da;box-shadow:0 0 0 0 rgba(224,180,108,.7);cursor:pointer;animation:p 2.4s infinite;padding:0}
+.dot.on{background:#fff3da}
+@keyframes p{70%{box-shadow:0 0 0 14px rgba(224,180,108,0)}100%{box-shadow:0 0 0 0 rgba(224,180,108,0)}}
+.ring{position:absolute;border:2px solid var(--gold);border-radius:50%;transform:translate(-50%,-50%);box-shadow:0 0 40px 6px rgba(224,180,108,.55),inset 0 0 30px rgba(224,180,108,.35);opacity:0;transition:opacity .5s;pointer-events:none}
+.ring.on{opacity:1}
+.glass{background:var(--dk);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border:1px solid rgba(224,180,108,.45);border-radius:14px}
+button{font:inherit;color:var(--cream);background:rgba(60,38,22,.8);border:1px solid rgba(224,180,108,.5);border-radius:10px;padding:8px 14px;cursor:pointer;touch-action:manipulation}
+button:hover,button.on{background:var(--gold);color:#2a1a0e}
+#info{position:fixed;left:16px;top:calc(16px + env(safe-area-inset-top,0px));max-width:330px;padding:16px 18px}
+#info h2{margin:0 0 6px;font-weight:400;color:var(--gold);font-size:22px;letter-spacing:.04em}
+#info p{margin:0 0 12px;font-size:14px;line-height:1.5}
+#nav{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(14px + env(safe-area-inset-bottom,0px));max-width:calc(100% - 24px);display:flex;gap:6px;padding:8px;overflow-x:auto}
+#nav button{white-space:nowrap;flex:none}
+#pad{position:fixed;right:14px;top:50%;transform:translateY(-50%);display:grid;grid-template-columns:repeat(3,42px);gap:5px;padding:8px}
+#pad button{padding:8px 0;font-size:13px}
+#pad .w{grid-column:span 3;font-size:12px}
+@media(max-width:700px){#info{right:12px;left:12px;max-width:none;top:auto;bottom:calc(76px + env(safe-area-inset-bottom,0px));padding:12px 14px}#info p{font-size:13px;margin-bottom:8px}#pad{top:calc(14px + env(safe-area-inset-top,0px));transform:none;grid-template-columns:repeat(3,36px);padding:6px}#pad button{padding:6px 0;font-size:11px}}
+</style></head><body>
+<div id="stage"><div id="world"><img id="im" src="../assets/f6d03ea103b403f7.jpg" alt="Luxury bedroom suite"></div></div>
+<div id="vig"></div>
+<div id="info" class="glass"><h2 id="t"></h2><p id="d"></p><button id="back">Back to entrance</button></div>
+<div id="pad" class="glass">
+<span></span><button data-a="f" title="Forward">▲</button><span></span>
+<button data-a="l" title="Left">◀</button><button data-a="b" title="Backward">▼</button><button data-a="r" title="Right">▶</button>
+<button class="w" data-a="zi">Zoom In</button><button class="w" data-a="zo">Zoom Out</button><button class="w" data-a="x">Reset</button></div>
+<div id="nav" class="glass"></div>
+<script>
+const S=[
+{n:'Entrance',x:.5,y:.5,z:1,r:0,d:'Welcome. A warm, marble-floored suite with a plush bed, glowing artwork and an open spa bath. Tap a dot or a button to explore.'},
+{n:'Artwork Wall',x:.36,y:.33,z:2,r:.2,d:'A gold-veined marble canvas framed in brass, set between fluted walnut panels and softly glowing ring pendants.'},
+{n:'Bed',x:.45,y:.62,z:2,r:.27,d:'A king bed with a velvet headboard, layered cream linens and chocolate cushions, flanked by marble nightstands.'},
+{n:'Bench',x:.58,y:.8,z:2.2,r:.2,d:'A tufted bench on a brass frame at the foot of the bed, resting on a textured marble-pattern rug.'},
+{n:'Lounge Chair',x:.1,y:.76,z:2.2,r:.18,d:'A curved boucle armchair and a marble side table with a gilded sphere, ideal for a quiet read.'},
+{n:'Spa Bath',x:.72,y:.62,z:2.2,r:.22,d:'A freestanding tub behind glass, with a rain shower and polished marble walls glowing in warm light.'},
+{n:'Mirror & Vanity',x:.86,y:.42,z:2.4,r:.18,d:'A backlit round mirror above a floating walnut vanity with a sculptural white basin.'}];
+const $=s=>document.querySelector(s),st=$('#stage'),w=$('#world'),im=$('#im'),nav=$('#nav');
+let iw=3344,ih=1882,vw,vh,cur={x:.5,y:.5,z:1},tg={x:.5,y:.5,z:1},act=0;
+function base(){return Math.max(vw/iw,vh/ih)}
+function clamp(o){o.z=Math.min(3.5,Math.max(1,o.z));const W=iw*base()*o.z,H=ih*base()*o.z,mx=vw/2/W,my=vh/2/H;o.x=Math.min(1-mx,Math.max(mx,o.x));o.y=Math.min(1-my,Math.max(my,o.y))}
+function draw(){const b=base()*cur.z,W=iw*b,H=ih*b;w.style.width=W+'px';w.style.height=H+'px';w.style.transform=`translate(${vw/2-cur.x*W}px,${vh/2-cur.y*H}px)`;$('#vig').style.opacity=Math.min(1,(cur.z-1)/1.5)}
+function loop(){let m=0;for(const k of['x','y','z']){const d=tg[k]-cur[k];if(Math.abs(d)>1e-4){cur[k]+=d*.12;m=1}else cur[k]=tg[k]}if(m)draw();requestAnimationFrame(loop)}
+function size(){vw=innerWidth;vh=innerHeight;clamp(tg);Object.assign(cur,tg);draw()}
+S.forEach((s,i)=>{const b=document.createElement('button');b.textContent=s.n;b.onclick=()=>go(i);nav.append(b);s.b=b;
+if(i){const g=document.createElement('div');g.className='ring';g.style.cssText=`left:${s.x*100}%;top:${s.y*100}%;width:${s.r*100}%;aspect-ratio:1`;w.append(g);s.g=g;
+const d=document.createElement('button');d.className='dot';d.title=s.n;d.style.cssText=`left:${s.x*100}%;top:${(s.y-s.r*.5*iw/ih*.55)*100}%`;d.onclick=e=>{e.stopPropagation();go(i)};d.onpointerdown=e=>e.stopPropagation();w.append(d);s.dt=d}});
+function go(i){act=i;const s=S[i];tg={x:s.x,y:s.y,z:s.z};clamp(tg);S.forEach((o,j)=>{o.b.classList.toggle('on',j==i);o.g&&o.g.classList.toggle('on',j==i);o.dt&&o.dt.classList.toggle('on',j==i)});$('#t').textContent=s.n;$('#d').textContent=s.d;$('#back').style.display=i?'':'none'}
+$('#back').onclick=()=>go(0);
+function zoomAt(f,px,py){const b=base(),W=iw*b*tg.z,H=ih*b*tg.z,fx=(px-(vw/2-tg.x*W))/W,fy=(py-(vh/2-tg.y*H))/H;tg.z*=f;clamp(tg);const W1=iw*b*tg.z,H1=ih*b*tg.z;tg.x=(vw/2-(px-fx*W1))/W1;tg.y=(vh/2-(py-fy*H1))/H1;clamp(tg)}
+function pan(dx,dy){tg.x+=dx;tg.y+=dy;clamp(tg)}
+function act2(a){({f:()=>zoomAt(1.3,vw/2,vh/2),b:()=>zoomAt(1/1.3,vw/2,vh/2),zi:()=>zoomAt(1.3,vw/2,vh/2),zo:()=>zoomAt(1/1.3,vw/2,vh/2),l:()=>pan(-.06/tg.z,0),r:()=>pan(.06/tg.z,0),x:()=>go(0)})[a]()}
+document.querySelectorAll('#pad button').forEach(b=>b.onclick=()=>act2(b.dataset.a));
+addEventListener('keydown',e=>{const m={ArrowUp:'f',ArrowDown:'b',ArrowLeft:'l',ArrowRight:'r','+':'zi','-':'zo',0:'x'}[e.key];if(m){e.preventDefault();act2(m)}});
+st.addEventListener('wheel',e=>{e.preventDefault();zoomAt(e.deltaY<0?1.12:1/1.12,e.clientX,e.clientY)},{passive:false});
+st.addEventListener('dblclick',e=>zoomAt(1.6,e.clientX,e.clientY));
+const P=new Map();let pd=0;
+st.addEventListener('pointerdown',e=>{P.set(e.pointerId,e);st.setPointerCapture(e.pointerId);pd=0});
+st.addEventListener('pointermove',e=>{const o=P.get(e.pointerId);if(!o)return;const b=base()*tg.z,W=iw*b,H=ih*b;
+if(P.size==2){const [a,c]=[...P.values()],d0=Math.hypot(a.clientX-c.clientX,a.clientY-c.clientY);P.set(e.pointerId,e);const[a1,c1]=[...P.values()],d1=Math.hypot(a1.clientX-c1.clientX,a1.clientY-c1.clientY);if(d0)zoomAt(d1/d0,(a1.clientX+c1.clientX)/2,(a1.clientY+c1.clientY)/2)}
+else{tg.x-=(e.clientX-o.clientX)/W;tg.y-=(e.clientY-o.clientY)/H;clamp(tg);P.set(e.pointerId,e)}
+Object.assign(cur,tg);draw()});
+['pointerup','pointercancel'].forEach(t=>st.addEventListener(t,e=>P.delete(e.pointerId)));
+addEventListener('resize',size);
+im.onload=()=>{iw=im.naturalWidth;ih=im.naturalHeight;size()};size();go(0);loop();
+</script></body></html>

@@ -462,3 +462,26 @@
     z-index: 55;
   }
 }
+
+.bms-sb-room-text-wrap {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  line-height: 1.25;
+  min-width: 0;
+}
+
+.bms-sb-room-subname {
+  font-family: inherit;
+  font-size: 11px;
+  font-weight: 400;
+  color: #64748b;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-width: 155px;
+}
+
+.bms-sb-room-btn.active .bms-sb-room-subname {
+  color: #7c3aed;
+}

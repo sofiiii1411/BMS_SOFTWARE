@@ -556,9 +556,11 @@
   0% {
     background-position: 0% 0%, 0% 50%;
   }
+
   50% {
     background-position: 0% 0%, 100% 50%;
   }
+
   100% {
     background-position: 0% 0%, 0% 50%;
   }
@@ -797,8 +799,12 @@
 }
 
 @media (max-width: 640px) {
+  .vm-about-h2 {
+    font-size: clamp(1.35rem, 6.2vw, 2.55rem);
+  }
+
   .vm-line-nowrap {
-    white-space: normal;
+    white-space: nowrap;
   }
 }
 
@@ -1469,7 +1475,34 @@
 
 @media (max-width: 640px) {
   .vm-container {
-    padding: 0 20px;
+    padding: 0 16px;
+  }
+
+  .vm-nav-inner {
+    gap: 8px;
+  }
+
+  .vm-nav-logo {
+    gap: 6px;
+    font-size: 0.95rem;
+    flex-shrink: 1;
+    min-width: 0;
+  }
+
+  .vm-nav-actions {
+    gap: 6px;
+    flex-shrink: 0;
+  }
+
+  .vm-nav-actions .vm-btn {
+    padding: 7px 10px;
+    font-size: 11px;
+    white-space: nowrap;
+  }
+
+  .vm-nav-toggle {
+    width: 34px;
+    height: 34px;
   }
 
   .vm-about-copy {

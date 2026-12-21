@@ -333,10 +333,23 @@ export const BmsSidebar: React.FC<BmsSidebarProps> = ({ mobileOpen, onCloseMobil
                                                   className={`bms-sb-room-btn ${
                                                     isRoomActive ? 'active' : ''
                                                   }`}
+                                                  aria-current={isRoomActive ? 'page' : undefined}
                                                   onClick={() => handleRoomClick(room)}
+                                                  onKeyDown={(e) => {
+                                                    if (e.key === 'ArrowDown') {
+                                                      e.preventDefault();
+                                                      (e.currentTarget.nextElementSibling as HTMLElement | null)?.focus();
+                                                    } else if (e.key === 'ArrowUp') {
+                                                      e.preventDefault();
+                                                      (e.currentTarget.previousElementSibling as HTMLElement | null)?.focus();
+                                                    }
+                                                  }}
                                                 >
                                                   <span className="bms-sb-room-line" />
-                                                  <span>{room.label}</span>
+                                                  <span className="bms-sb-room-text-wrap">
+                                                    <span>{room.label}</span>
+                                                    <span className="bms-sb-room-subname">{room.name}</span>
+                                                  </span>
                                                 </button>
                                               );
                                             })}

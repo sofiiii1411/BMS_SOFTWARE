@@ -1,0 +1,319 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>Grand Ballroom Walkthrough</title>
+<meta name="claude:search" content="A guided, image-based walkthrough of a luxury gold and ivory banquet ballroom. Click the gold dots or section buttons to glide to the chandelier, stage, tables and floor, or drag, scroll, pinch and use arrow keys to move around. Also called a virtual venue tour or 360-style hall viewer.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600&family=Manrope:wght@400;500;600&display=swap">
+<style>
+/* Layout: one full-screen image stage; glass controls float over it (nav bottom, d-pad right, info card top-left). */
+:root{
+  --ink:#17110a;
+  --glass:rgba(28,20,11,.74);
+  --glass-hi:rgba(48,35,19,.86);
+  --gold:#d9ac55;
+  --gold-hi:#f3d58f;
+  --ivory:#f6ecd9;
+  --line:rgba(217,172,85,.5);
+  --display:"Cormorant Garamond","Times New Roman",serif;
+  --body:"Manrope",system-ui,-apple-system,"Segoe UI",sans-serif;
+  color-scheme:dark;
+}
+html,body{height:100%;margin:0;padding:0;background:var(--ink);overflow:hidden;overscroll-behavior:none;font-family:var(--body);color:var(--ivory)}
+:root{padding:0}
+#stage{position:fixed;inset:0;overflow:hidden;touch-action:none;cursor:grab;background:var(--ink);-webkit-tap-highlight-color:transparent}
+#stage.drag{cursor:grabbing}
+#world{position:absolute;left:0;top:0;width:1672px;height:941px;transform-origin:0 0;--inv:1}
+#world img{width:1672px;height:941px;display:block;user-select:none;-webkit-user-drag:none;pointer-events:none;image-rendering:auto}
+#vig{position:absolute;inset:0;pointer-events:none;background:radial-gradient(ellipse at 50% 50%,rgba(10,6,2,0) 52%,rgba(10,6,2,.62) 100%);opacity:.2;transition:opacity .4s}
+#hl{position:absolute;pointer-events:none;opacity:0;transition:opacity .55s ease;
+  border:calc(2px*var(--inv)) solid var(--gold-hi);border-radius:calc(16px*var(--inv));
+  box-shadow:0 0 calc(34px*var(--inv)) calc(3px*var(--inv)) rgba(243,213,143,.55),0 0 0 6000px rgba(12,8,3,.5)}
+#hl.on{opacity:1}
+.dot{position:absolute;width:18px;height:18px;margin:0;padding:0;border:0;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff3cf,var(--gold) 60%,#a77a2a);
+  box-shadow:0 0 0 3px rgba(23,17,10,.8),0 0 0 4.5px var(--gold-hi),0 3px 10px rgba(0,0,0,.5);
+  transform:translate(-50%,-50%) scale(var(--inv));cursor:pointer;z-index:2;font:inherit}
+.dot::after{content:"";position:absolute;inset:-14px;border-radius:50%}
+.dot .tag{position:absolute;left:50%;bottom:calc(100% + 11px);transform:translateX(-50%) translateY(4px);white-space:nowrap;
+  background:var(--glass-hi);border:1px solid var(--line);color:var(--ivory);font:600 12px/1 var(--body);letter-spacing:.04em;padding:7px 10px;border-radius:999px;
+  opacity:0;pointer-events:none;transition:opacity .2s,transform .2s}
+.dot:hover .tag,.dot:focus-visible .tag,.dot.active .tag{opacity:1;transform:translateX(-50%)}
+.dot:hover,.dot:focus-visible,.dot.active{background:radial-gradient(circle at 35% 30%,#fff,var(--gold-hi) 60%,var(--gold));outline:none;z-index:3}
+.dot.active{box-shadow:0 0 0 3px rgba(23,17,10,.85),0 0 0 5px #fff3cf,0 0 18px 6px rgba(243,213,143,.6)}
+
+.glass{background:var(--glass);border:1px solid var(--line);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);box-shadow:0 10px 30px rgba(0,0,0,.35)}
+#info{position:fixed;z-index:10;left:max(16px,env(safe-area-inset-left,0px));top:calc(16px + env(safe-area-inset-top,0px));width:min(360px,calc(100vw - 108px));
+  border-radius:18px;padding:16px 18px 16px;box-sizing:border-box;transition:opacity .35s,transform .35s}
+#info[hidden]{display:none!important}
+#info.swap{opacity:0;transform:translateY(-6px)}
+#info h1{margin:0 0 6px;font:600 28px/1.05 var(--display);color:var(--gold-hi);text-wrap:balance;padding-right:26px}
+#info p{margin:0;font-size:13.5px;line-height:1.5;color:var(--ivory);opacity:.92}
+#info .row{display:flex;gap:8px;margin-top:12px;flex-wrap:wrap}
+#close{position:absolute;right:8px;top:8px;width:28px;height:28px;border-radius:50%;border:0;background:transparent;color:var(--ivory);font-size:18px;line-height:1;cursor:pointer;opacity:.7}
+#close:hover{opacity:1;background:rgba(255,255,255,.08)}
+.btn{font:600 12.5px/1 var(--body);letter-spacing:.05em;color:var(--ink);background:linear-gradient(180deg,var(--gold-hi),var(--gold));border:0;border-radius:999px;padding:10px 15px;cursor:pointer;box-shadow:0 2px 8px rgba(0,0,0,.3)}
+.btn:hover{filter:brightness(1.07)}
+
+#pad{position:fixed;z-index:10;right:max(14px,env(safe-area-inset-right,0px));bottom:calc(78px + env(safe-area-inset-bottom,0px));display:flex;flex-direction:column;gap:8px;align-items:center}
+.grid{display:grid;grid-template-columns:repeat(3,44px);grid-template-rows:repeat(3,44px);gap:6px;padding:8px;border-radius:20px}
+.row3{display:flex;gap:6px;padding:8px;border-radius:20px}
+.ib{width:44px;height:44px;border-radius:14px;border:1px solid var(--line);background:var(--glass-hi);color:var(--gold-hi);cursor:pointer;display:grid;place-items:center;padding:0;font:inherit;transition:background .15s,color .15s,transform .1s}
+.ib:hover{background:var(--gold);color:var(--ink)}
+.ib:active{transform:scale(.94)}
+.ib svg{width:20px;height:20px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.g-f{grid-column:2;grid-row:1}.g-l{grid-column:1;grid-row:2}.g-r{grid-column:3;grid-row:2}.g-b{grid-column:2;grid-row:3}
+.g-c{grid-column:2;grid-row:2;display:grid;place-items:center;color:var(--gold);font-size:10px;letter-spacing:.14em;font-weight:600}
+
+#nav{position:fixed;z-index:10;left:0;right:0;bottom:calc(14px + env(safe-area-inset-bottom,0px));display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;
+  padding:6px max(16px,env(safe-area-inset-left,0px)) 6px max(16px,env(safe-area-inset-left,0px));justify-content:safe center;scroll-snap-type:x proximity}
+#nav::-webkit-scrollbar{display:none}
+.chip{flex:0 0 auto;scroll-snap-align:center;font:600 13px/1 var(--body);letter-spacing:.03em;color:var(--ivory);background:var(--glass);border:1px solid var(--line);
+  -webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);border-radius:999px;padding:12px 16px;cursor:pointer;white-space:nowrap;transition:background .2s,color .2s}
+.chip:hover{background:var(--glass-hi);border-color:var(--gold-hi)}
+.chip.active{background:linear-gradient(180deg,var(--gold-hi),var(--gold));color:var(--ink);border-color:var(--gold-hi)}
+button:focus-visible{outline:2px solid #fff;outline-offset:2px}
+
+#load{position:fixed;z-index:11;right:max(14px,env(safe-area-inset-right,0px));top:calc(16px + env(safe-area-inset-top,0px));font:600 11px/1 var(--body);letter-spacing:.1em;text-transform:uppercase;
+  padding:9px 12px;border-radius:999px;color:var(--gold-hi);transition:opacity .6s}
+#load.done{opacity:0;pointer-events:none}
+@media (max-width:560px){
+  #info h1{font-size:23px}#info p{font-size:12.5px}
+  .grid{grid-template-columns:repeat(3,40px);grid-template-rows:repeat(3,40px);gap:5px;padding:7px}
+  .row3{padding:7px;gap:5px}.ib{width:40px;height:40px;border-radius:12px}
+  #pad{bottom:calc(74px + env(safe-area-inset-bottom,0px))}
+}
+@media (max-height:520px){#pad{transform:scale(.85);transform-origin:bottom right}}
+@media (prefers-reduced-motion:reduce){#info,#hl,.dot .tag{transition:none}}
+</style>
+
+<div id="stage" aria-label="Interactive ballroom walkthrough">
+  <div id="world">
+    <img id="img" src="../assets/b545aaa15b120f33.jpg" alt="Gold and ivory banquet ballroom with a crystal chandelier, stage with LED screen and round dining tables" width="1672" height="941" decoding="async">
+    <div id="hl"></div>
+  </div>
+  <div id="vig"></div>
+</div>
+
+<div id="info" class="glass" role="status" aria-live="polite">
+  <button id="close" aria-label="Close description">&times;</button>
+  <h1 id="i-name"></h1>
+  <p id="i-text"></p>
+  <div class="row"><button class="btn" id="back" type="button">Back to entrance</button></div>
+</div>
+
+<div id="load" class="glass">Loading HD view</div>
+
+<div id="pad">
+  <div class="grid glass" role="group" aria-label="Move">
+    <button class="ib g-f" id="b-fwd" aria-label="Forward" title="Forward (↑)"><svg viewBox="0 0 24 24"><path d="M6 15l6-6 6 6"/></svg></button>
+    <button class="ib g-l" id="b-left" aria-label="Left" title="Left (←)"><svg viewBox="0 0 24 24"><path d="M15 6l-6 6 6 6"/></svg></button>
+    <div class="g-c">MOVE</div>
+    <button class="ib g-r" id="b-right" aria-label="Right" title="Right (→)"><svg viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg></button>
+    <button class="ib g-b" id="b-back" aria-label="Backward" title="Backward (↓)"><svg viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg></button>
+  </div>
+  <div class="row3 glass" role="group" aria-label="Zoom">
+    <button class="ib" id="b-zin" aria-label="Zoom In" title="Zoom in (+)"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5"/><path d="M20 20l-4.2-4.2M11 8.5v5M8.5 11h5"/></svg></button>
+    <button class="ib" id="b-zout" aria-label="Zoom Out" title="Zoom out (−)"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5"/><path d="M20 20l-4.2-4.2M8.5 11h5"/></svg></button>
+    <button class="ib" id="b-reset" aria-label="Reset" title="Reset (0)"><svg viewBox="0 0 24 24"><path d="M4 12a8 8 0 1 0 2.6-5.9M4 4v4.5h4.5"/></svg></button>
+  </div>
+</div>
+
+<nav id="nav" aria-label="Sections"></nav>
+
+<script>
+(function(){
+"use strict";
+var W=1672,H=941,MAXZ=4.5;
+var SECTIONS=[
+ {id:"entrance",name:"Entrance",cx:W/2,cy:H/2,z:1,text:"You are standing at the main doors looking down the length of the hall. Pick a gold dot or a section below to walk in, or drag, scroll and pinch to explore."},
+ {id:"chandelier",name:"Grand Chandelier",cx:835,cy:150,z:2.1,rect:[540,0,590,305],dot:[835,150],text:"Three tiers of hanging crystal rods set in gold rings, framed by warm cove lighting that traces the ceiling."},
+ {id:"rig",name:"Lighting Rig",cx:835,cy:322,z:3.2,rect:[538,284,602,64],dot:[835,322],text:"A steel truss of spotlights above the stage, ready to wash the screen and the floor with colour."},
+ {id:"stage",name:"Stage & LED Screen",cx:835,cy:432,z:2.7,rect:[620,345,430,180],dot:[835,415],text:"A wide LED wall showing flowing gold light, with speakers and stage lights on either side."},
+ {id:"greenery",name:"Gold Panels & Greenery",cx:190,cy:430,z:2.6,rect:[0,355,295,180],dot:[228,420],text:"Marble and bronze wall panels lit with slim gold fittings, softened by tall potted trees."},
+ {id:"floral",name:"Floral Centrepiece",cx:840,cy:565,z:3.6,rect:[775,488,135,150],dot:[842,538],text:"White hydrangea and rose arrangements in gold vases, placed on every table."},
+ {id:"dining",name:"Centre Dining",cx:845,cy:730,z:2.3,rect:[575,638,545,245],dot:[845,700],text:"A round table in ivory linen with cream chairs trimmed in gold, set with plates and crystal glasses."},
+ {id:"left",name:"Left Banquet Wing",cx:230,cy:665,z:2.2,rect:[0,570,470,262],dot:[250,650],text:"Rows of round tables on the left side, each with its own centrepiece and place settings."},
+ {id:"right",name:"Right Banquet Wing",cx:1470,cy:665,z:2.2,rect:[1235,540,437,300],dot:[1450,705],text:"The matching tables on the right side of the hall, giving a clear view of the stage from every seat."},
+ {id:"floor",name:"Marble Floor",cx:840,cy:890,z:4.2,rect:[0,848,1672,93],dot:[840,864],text:"Polished marble that mirrors the lights, with a patterned rug under the centre tables."}
+];
+var byId={};SECTIONS.forEach(function(s){byId[s.id]=s;});
+var VP={x:836,y:430}; // vanishing point: the stage
+
+var stage=document.getElementById("stage"),world=document.getElementById("world"),img=document.getElementById("img"),
+    vig=document.getElementById("vig"),hl=document.getElementById("hl"),info=document.getElementById("info"),
+    iName=document.getElementById("i-name"),iText=document.getElementById("i-text"),backBtn=document.getElementById("back"),
+    nav=document.getElementById("nav"),loadEl=document.getElementById("load");
+var reduce=window.matchMedia&&matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+var st={x:W/2,y:H/2,z:1},vw=1,vh=1,s0=1,anim=null,active=null,dragMoved=false;
+
+function clamp(s){
+  s.z=Math.min(MAXZ,Math.max(1,s.z));
+  var S=s0*s.z,hw=vw/(2*S),hh=vh/(2*S);
+  s.x=Math.min(W-hw,Math.max(hw,s.x));
+  s.y=Math.min(H-hh,Math.max(hh,s.y));
+  return s;
+}
+function render(){
+  var S=s0*st.z;
+  world.style.transform="translate3d("+(vw/2-st.x*S)+"px,"+(vh/2-st.y*S)+"px,0) scale("+S+")";
+  world.style.setProperty("--inv",(1/S).toFixed(5));
+  vig.style.opacity=(0.2+0.8*(st.z-1)/(MAXZ-1)).toFixed(3);
+}
+function resize(){vw=stage.clientWidth||innerWidth;vh=stage.clientHeight||innerHeight;s0=Math.max(vw/W,vh/H);clamp(st);render();}
+
+/* ---- motion ---- */
+function ease(t){return t<.5?4*t*t*t:1-Math.pow(-2*t+2,3)/2;}
+function cancel(){if(anim){cancelAnimationFrame(anim.raf);anim=null;}}
+function glide(to,dur,done){
+  cancel();
+  var t=clamp({x:to.x,y:to.y,z:to.z}),from={x:st.x,y:st.y,z:st.z};
+  if(reduce)dur=0;
+  if(dur<=0){st.x=t.x;st.y=t.y;st.z=t.z;render();if(done)done();return;}
+  var t0=performance.now(),a={raf:0};anim=a;
+  (function step(now){
+    var u=Math.min(1,(now-t0)/dur),e=ease(u);
+    st.z=from.z*Math.pow(t.z/from.z,e);
+    st.x=from.x+(t.x-from.x)*e;st.y=from.y+(t.y-from.y)*e;
+    clamp(st);render();
+    if(u<1){a.raf=requestAnimationFrame(step);}else{anim=null;if(done)done();}
+  })(t0);
+}
+function zoomAt(px,py,factor){
+  var S=s0*st.z,wx=st.x+(px-vw/2)/S,wy=st.y+(py-vh/2)/S;
+  st.z=Math.min(MAXZ,Math.max(1,st.z*factor));
+  var S2=s0*st.z;st.x=wx-(px-vw/2)/S2;st.y=wy-(py-vh/2)/S2;clamp(st);render();
+}
+
+/* ---- sections ---- */
+function setInfo(s){
+  info.hidden=false;info.classList.add("swap");
+  setTimeout(function(){iName.textContent=s.name;iText.textContent=s.text;backBtn.hidden=(s.id==="entrance");info.classList.remove("swap");},140);
+}
+function setActive(id){
+  Array.prototype.forEach.call(nav.children,function(c){c.classList.toggle("active",c.dataset.id===id);});
+  Array.prototype.forEach.call(world.querySelectorAll(".dot"),function(d){d.classList.toggle("active",d.dataset.id===id);});
+  var cur=nav.querySelector(".active");if(cur&&cur.scrollIntoView){try{cur.scrollIntoView({inline:"center",block:"nearest",behavior:reduce?"auto":"smooth"});}catch(e){}}
+}
+function fitZ(s){ // keep small sections inside the view on narrow screens
+  if(!s.rect||s.rect[2]>=800)return s.z;
+  var zf=vw/(s0*s.rect[2]*1.15);return Math.min(s.z,Math.max(1,zf));
+}
+function go(id){
+  var s=byId[id];if(!s)return;
+  hl.classList.remove("on");active=id;setActive(id);setInfo(s);
+  if(s.rect){hl.style.left=s.rect[0]+"px";hl.style.top=s.rect[1]+"px";hl.style.width=s.rect[2]+"px";hl.style.height=s.rect[3]+"px";}
+  glide({x:s.cx,y:s.cy,z:fitZ(s)},reduce?0:1500,function(){if(active===id&&s.rect)hl.classList.add("on");});
+}
+function release(){ // manual movement ends the highlighted section
+  if(active&&active!=="entrance"){active=null;hl.classList.remove("on");setActive(null);}
+}
+function manual(){cancel();release();}
+
+/* ---- build nav + dots ---- */
+SECTIONS.forEach(function(s){
+  var c=document.createElement("button");c.className="chip";c.type="button";c.textContent=s.name;c.dataset.id=s.id;
+  c.addEventListener("click",function(){go(s.id);});nav.appendChild(c);
+  if(s.dot){
+    var d=document.createElement("button");d.className="dot";d.type="button";d.dataset.id=s.id;d.setAttribute("aria-label",s.name);
+    d.style.left=s.dot[0]+"px";d.style.top=s.dot[1]+"px";
+    var tg=document.createElement("span");tg.className="tag";tg.textContent=s.name;d.appendChild(tg);
+    d.addEventListener("click",function(e){e.stopPropagation();if(dragMoved)return;go(s.id);});
+    d.addEventListener("pointerdown",function(e){e.stopPropagation();});
+    world.appendChild(d);
+  }
+});
+backBtn.addEventListener("click",function(){go("entrance");});
+document.getElementById("close").addEventListener("click",function(){info.hidden=true;});
+
+/* ---- buttons ---- */
+function bump(f){return function(){manual();f();};}
+function panStep(dir){var vwW=vw/(s0*st.z);glide({x:st.x+dir*vwW*0.25,y:st.y,z:st.z},420);}
+function forward(){var k=Math.min(MAXZ,st.z*1.35);glide({x:st.x+(VP.x-st.x)*0.22,y:st.y+(VP.y-st.y)*0.22,z:k},650);}
+function backward(){var k=Math.max(1,st.z/1.35);glide({x:st.x+(W/2-st.x)*0.22,y:st.y+(H/2-st.y)*0.22,z:k},650);}
+function zin(){glide({x:st.x,y:st.y,z:st.z*1.5},450);}
+function zout(){glide({x:st.x,y:st.y,z:st.z/1.5},450);}
+function reset(){manual();active=null;go("entrance");}
+document.getElementById("b-fwd").onclick=bump(forward);
+document.getElementById("b-back").onclick=bump(backward);
+document.getElementById("b-left").onclick=bump(function(){panStep(-1);});
+document.getElementById("b-right").onclick=bump(function(){panStep(1);});
+document.getElementById("b-zin").onclick=bump(zin);
+document.getElementById("b-zout").onclick=bump(zout);
+document.getElementById("b-reset").onclick=reset;
+
+/* ---- pointer: drag, pinch, double-tap ---- */
+var ptrs=new Map(),pinch=null,lastTap=0,lastTapX=0,lastTapY=0,downX=0,downY=0;
+stage.addEventListener("pointerdown",function(e){
+  manual();ptrs.set(e.pointerId,{x:e.clientX,y:e.clientY});
+  if(ptrs.size===1){dragMoved=false;downX=e.clientX;downY=e.clientY;stage.classList.add("drag");}
+  if(ptrs.size===2){var p=Array.from(ptrs.values());pinch={d:Math.hypot(p[0].x-p[1].x,p[0].y-p[1].y)};dragMoved=true;}
+});
+window.addEventListener("pointermove",function(e){
+  var p=ptrs.get(e.pointerId);if(!p)return;
+  var dx=e.clientX-p.x,dy=e.clientY-p.y;p.x=e.clientX;p.y=e.clientY;
+  if(ptrs.size===1){
+    if(Math.hypot(e.clientX-downX,e.clientY-downY)>6)dragMoved=true;
+    if(dragMoved){var S=s0*st.z;st.x-=dx/S;st.y-=dy/S;clamp(st);render();}
+  }else if(ptrs.size===2&&pinch){
+    var q=Array.from(ptrs.values()),d=Math.hypot(q[0].x-q[1].x,q[0].y-q[1].y);
+    if(pinch.d>0)zoomAt((q[0].x+q[1].x)/2,(q[0].y+q[1].y)/2,d/pinch.d);
+    pinch.d=d;
+  }
+});
+function up(e){
+  if(!ptrs.has(e.pointerId))return;
+  var wasTap=ptrs.size===1&&!dragMoved&&e.type==="pointerup";
+  ptrs.delete(e.pointerId);pinch=null;
+  if(ptrs.size===0)stage.classList.remove("drag");
+  if(wasTap&&e.pointerType!=="mouse"){
+    var now=performance.now();
+    if(now-lastTap<320&&Math.hypot(e.clientX-lastTapX,e.clientY-lastTapY)<30){lastTap=0;doubleAt(e.clientX,e.clientY);}
+    else{lastTap=now;lastTapX=e.clientX;lastTapY=e.clientY;}
+  }
+  setTimeout(function(){dragMoved=false;},0);
+}
+window.addEventListener("pointerup",up);window.addEventListener("pointercancel",up);
+function doubleAt(px,py){
+  manual();
+  if(st.z>MAXZ*0.8){glide({x:W/2,y:H/2,z:1},700);return;}
+  var S=s0*st.z,wx=st.x+(px-vw/2)/S,wy=st.y+(py-vh/2)/S;
+  glide({x:wx,y:wy,z:Math.min(MAXZ,st.z*2)},650);
+}
+stage.addEventListener("dblclick",function(e){doubleAt(e.clientX,e.clientY);});
+stage.addEventListener("wheel",function(e){
+  e.preventDefault();manual();
+  var k=e.ctrlKey?0.01:0.0016,dy=e.deltaMode===1?e.deltaY*16:e.deltaY;
+  zoomAt(e.clientX,e.clientY,Math.exp(-dy*k));
+},{passive:false});
+stage.addEventListener("contextmenu",function(e){e.preventDefault();});
+
+/* ---- keyboard ---- */
+window.addEventListener("keydown",function(e){
+  if(e.altKey||e.ctrlKey||e.metaKey)return;
+  var k=e.key,h=true;
+  if(k==="ArrowUp"){manual();forward();}
+  else if(k==="ArrowDown"){manual();backward();}
+  else if(k==="ArrowLeft"){manual();panStep(-1);}
+  else if(k==="ArrowRight"){manual();panStep(1);}
+  else if(k==="+"||k==="="){manual();zin();}
+  else if(k==="-"||k==="_"){manual();zout();}
+  else if(k==="0"||k==="Home"||k==="Escape"){reset();}
+  else h=false;
+  if(h)e.preventDefault();
+});
+
+/* ---- HD loading: lighter file on phones and low-memory devices ---- */
+var coarse=window.matchMedia&&matchMedia("(pointer: coarse)").matches,
+    lowMem=false,
+    lite=coarse||lowMem||Math.min(screen.width,screen.height)<700,
+    hdFile=lite?"hall_2k.jpg":"hall_4x.jpg";
+function finishLoad(txt){loadEl.textContent=txt;setTimeout(function(){loadEl.classList.add("done");},900);}
+(function(){var HDMAP={"hall_2k.jpg":"../assets/6f4f7d2dce06e03a.jpg","hall_4x.jpg":"../assets/9a3169d68359eaae.jpg"};var im=new Image();im.onload=function(){(im.decode?im.decode():Promise.resolve()).then(function(){img.src=im.src;finishLoad("HD ready");},function(){finishLoad("Standard view");});};im.onerror=function(){finishLoad("Standard view");};im.src=HDMAP[hdFile];})();
+
+window.addEventListener("resize",resize);
+resize();setActive("entrance");setInfo(byId.entrance);
+window.__tour={go:go,st:st};
+})();
+</script>
+
+</body></html>

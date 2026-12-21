@@ -5,6 +5,7 @@ import { ProtectedRoute } from './auth/ProtectedRoute';
 import { LandingPage } from './landing-page/LandingPage';
 import { LoginPage } from './login-page/LoginPage';
 import { DashboardPlaceholder } from './pages/dashboards/DashboardPlaceholder';
+import { BuildingManagementPage } from './pages/dashboards/BuildingManagementPage';
 import { UnauthorizedPage } from './pages/dashboards/UnauthorizedPage';
 
 export function App() {
@@ -37,11 +38,7 @@ export function App() {
             path="/dashboard/manager"
             element={
               <ProtectedRoute allowedRoles={['super_admin', 'building_manager']}>
-                <DashboardPlaceholder
-                  expectedRole="building_manager"
-                  portalTitle="Building Manager Portal"
-                  portalSubtitle="Future Phase-2 Operations View: building-wide monitoring across all 5 floors and 50 individual rooms."
-                />
+                <BuildingManagementPage />
               </ProtectedRoute>
             }
           />
@@ -53,11 +50,7 @@ export function App() {
                 allowedRoles={['super_admin', 'building_manager', 'floor_manager']}
                 scopeType="floor"
               >
-                <DashboardPlaceholder
-                  expectedRole="floor_manager"
-                  portalTitle="Floor Operations Portal"
-                  portalSubtitle="Future Phase-2 Floor Management View: scoped strictly to the authorized floor and its 10 commercial rooms."
-                />
+                <BuildingManagementPage />
               </ProtectedRoute>
             }
           />
@@ -108,11 +101,7 @@ export function App() {
                 allowedRoles={['super_admin', 'building_manager', 'floor_manager', 'room_user']}
                 scopeType="room"
               >
-                <DashboardPlaceholder
-                  expectedRole="room_user"
-                  portalTitle="Individual Suite Portal"
-                  portalSubtitle="Future Phase-2 Room Automation View: scoped strictly to your assigned suite's permitted devices, energy metrics, and SOPs."
-                />
+                <BuildingManagementPage />
               </ProtectedRoute>
             }
           />

@@ -1,0 +1,90 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Electrical room walkthrough</title>
+<meta name="claude:search" content="A guided, image-based walkthrough of an electrical room. Click dots or section buttons to glide to the LT panel, power control centre, distribution panel, UPS, battery bank or exit door, then zoom and pan. A full-screen virtual tour.">
+<style>
+:root{--y:#ffd414;--k:#17181a;--g:#e6e8e9}
+html,body{margin:0;height:100%;overflow:hidden;background:var(--k);font:14px/1.4 "Arial Narrow",Roboto Condensed,Arial,sans-serif}
+canvas,svg{position:fixed;inset:0;width:100%;height:100%}canvas{touch-action:none;cursor:grab;outline:0}svg{pointer-events:none}
+button{font:inherit;font-weight:700;border:1px solid #9ca1a5;border-radius:4px;background:var(--g);color:var(--k);min-height:38px;padding:0 12px;cursor:pointer;white-space:nowrap}
+button.on{background:var(--y);border-color:var(--k)}button:focus-visible{outline:3px solid #19b85a}
+.dot{position:fixed;width:18px;height:18px;min-height:0;padding:0;margin:-9px;border-radius:50%;background:var(--y);border:3px solid var(--k);box-shadow:0 0 0 2px var(--y)}
+.dot::after{content:"";position:absolute;inset:-12px}
+#dock{position:fixed;left:0;right:0;bottom:0;padding:8px 8px calc(8px + env(safe-area-inset-bottom));display:flex;flex-direction:column;align-items:center;gap:6px;pointer-events:none}
+.row{display:flex;gap:4px;max-width:100%;overflow-x:auto;background:#17181ad9;padding:5px;border-radius:7px;pointer-events:auto}
+#card{position:fixed;top:calc(12px + env(safe-area-inset-top));width:270px;background:var(--k);color:#fff;border-left:6px solid var(--y);padding:12px 14px}
+#card h1{margin:0 0 4px;font-size:20px}#card p{margin:0 0 10px}#card[hidden]{display:none}
+@media(max-width:700px){.row{display:grid;align-self:stretch;overflow:visible}#ctl{grid-template-columns:repeat(7,1fr)}#nav{grid-template-columns:repeat(4,1fr)}.row{gap:3px;padding:4px}.row button{font-size:11px;line-height:1.15;white-space:normal;padding:0 1px;min-height:36px}#card button{float:right;min-height:30px;margin-top:-2px}#card h1{line-height:28px}#card p{clear:both;font-size:12px;margin:0}#card{position:static;width:auto;align-self:stretch;pointer-events:auto;padding:8px 10px}#card h1{font-size:16px}#card p{margin-bottom:6px}button{padding:0 9px;min-height:36px}}
+</style></head><body>
+<canvas id="c" tabindex="0" aria-label="Electrical room. Drag to look around."></canvas><svg id="s"><path id="shade" fill="#000" fill-opacity=".42" fill-rule="evenodd"/><path id="line" fill="none" stroke="#ffd414" stroke-width="3"/></svg>
+<div id="dots"></div>
+<div id="card" hidden><h1></h1><p></p><button id="back">Back to entrance</button></div>
+<div id="dock"><div class="row" id="ctl"></div><div class="row" id="nav"></div></div>
+<script>
+const SD="../assets/e89232bab29a3b5f.webp",HD="../assets/531631efcef5e512.webp",W=1672,H=941,V=[560,455];
+const box=(a,b,c,d)=>[[a,b],[c,b],[c,d],[a,d]];
+const S=[
+["Main LT panel","The low-tension switchboard along the left wall, with meters, indicator lamps and breaker doors.",[135,50],[[0,0],[215,130],[436,335],[436,612],[0,895]],[0,50,436,760]],
+["Exit door","The marked exit, with a fire extinguisher beside it. The picture does not show what is behind the door.",[518,370],box(472,384,596,582)],
+["Power control centre","The cabinet line on the far wall, with its own meters and status lamps.",[685,332],box(598,345,772,586)],
+["Distribution panel","The central panel line that distributes power to circuits. Note the high-voltage warning on its end.",[897,232],[[768,378],[848,333],[848,295],[942,244],[947,308],[1006,287],[1145,295],[1145,714],[1003,722],[768,616]]],
+["UPS system","Uninterruptible power supply cabinets, which keep critical loads running when the supply fails.",[1375,315],box(1310,330,1485,664)],
+["Battery bank","Racked batteries behind a yellow guard rail, typically the backup energy for a UPS.",[1575,286],box(1484,303,1670,704)]];
+const $=q=>document.querySelector(q),cv=$('#c'),card=$('#card'),clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+const phone=matchMedia('(pointer:coarse)').matches||innerWidth<700;
+let w,h,v={x:W/2,y:H/2,z:1},sel=-1,anim=0,ready=0;
+const scale=z=>Math.max(w/W,h/H)*z;
+function fix(o){o.z=clamp(o.z,1,5);const a=w/scale(o.z)/2,b=h/scale(o.z)/2;o.x=clamp(o.x,a,W-a);o.y=clamp(o.y,b,H-b);return o}
+const gl=cv.getContext('webgl2')||cv.getContext('webgl');
+const gl2=window.WebGL2RenderingContext&&gl instanceof WebGL2RenderingContext;
+let U={};
+if(gl){const p=gl.createProgram();
+[[gl.VERTEX_SHADER,'attribute vec2 a;varying vec2 t;void main(){t=vec2(a.x+1.,1.-a.y)*.5;gl_Position=vec4(a,0,1);}'],
+[gl.FRAGMENT_SHADER,'precision highp float;varying vec2 t;uniform sampler2D i;uniform vec2 c,e;uniform float k;void main(){vec2 q=c+(t-.5)*e;vec2 d=(q-vec2(.335,.484))/vec2(.665,.516);float n=smoothstep(0.,1.2,length(d));gl_FragColor=texture2D(i,c+(q-c)*(1.-k*n));}']].forEach(([t,src])=>{const s=gl.createShader(t);gl.shaderSource(s,src);gl.compileShader(s);gl.attachShader(p,s)});
+gl.linkProgram(p);gl.useProgram(p);gl.bindBuffer(gl.ARRAY_BUFFER,gl.createBuffer());gl.bufferData(gl.ARRAY_BUFFER,new Float32Array([-1,-1,3,-1,-1,3]),gl.STATIC_DRAW);gl.enableVertexAttribArray(0);gl.vertexAttribPointer(0,2,gl.FLOAT,false,0,0);
+for(const n of ['c','e','k'])U[n]=gl.getUniformLocation(p,n)}
+const depth=()=>.045*clamp(v.z-1,0,1);
+function pt([px,py]){ // image point -> screen, including depth shift
+ const s=scale(v.z),k=gl?depth():0;let x=px,y=py;
+ for(let i=0;i<4;i++){const n0=clamp(Math.hypot((x/W-.335)/.665,(y/H-.484)/.516)/1.2,0,1),f=1-k*n0*n0*(3-2*n0);x=v.x+(px-v.x)/f;y=v.y+(py-v.y)/f}
+ return [(x-v.x)*s+w/2,(y-v.y)*s+h/2]}
+const dots=S.map((s,i)=>{const b=document.createElement('button');b.className='dot';b.title=s[0];b.setAttribute('aria-label',s[0]);b.onclick=()=>go(i);$('#dots').append(b);return b});
+function draw(){
+ if(gl&&ready){gl.uniform2f(U.c,v.x/W,v.y/H);gl.uniform2f(U.e,w/scale(v.z)/W,h/scale(v.z)/H);gl.uniform1f(U.k,depth());gl.drawArrays(gl.TRIANGLES,0,3)}
+ else if(!gl&&ready){const x=cv.getContext('2d'),s=scale(v.z)*cv.width/w,f=ready.width/W;x.setTransform(s/f,0,0,s/f,cv.width/2-v.x*s,cv.height/2-v.y*s);x.drawImage(ready,0,0)}
+ const dock=$('#dock').getBoundingClientRect().top;
+ S.forEach((s,i)=>{const[x,y]=pt(s[2]),d=dots[i];d.style.left=x+'px';d.style.top=y+'px';d.hidden=x<10||x>w-10||y<10||y>dock-10||(sel>=0&&sel!==i)});
+ const path=sel<0?'':'M'+S[sel][3].map(pt).join('L')+'Z';$('#line').setAttribute('d',path);$('#shade').setAttribute('d',path&&`M0 0H${w}V${h}H0Z`+path)}
+function to(t,ms=900){cancelAnimationFrame(anim);fix(t);const a={...v},t0=performance.now();if(matchMedia('(prefers-reduced-motion:reduce)').matches)ms=0;
+ const step=n=>{let p=ms?clamp((n-t0)/ms,0,1):1;const e=p*p*(3-2*p);v=fix({x:a.x+(t.x-a.x)*e,y:a.y+(t.y-a.y)*e,z:a.z+(t.z-a.z)*e});draw();if(p<1)anim=requestAnimationFrame(step)};anim=requestAnimationFrame(step)}
+function mark(i){sel=i;card.hidden=i<0;[...$('#nav').children].forEach((b,j)=>b.classList.toggle('on',j===i+1))}
+function go(i){mark(i);if(i<0)return to({x:W/2,y:H/2,z:1});
+ const s=S[i];card.querySelector('h1').textContent=s[0];card.querySelector('p').textContent=s[1];
+ const xs=s[3].map(p=>p[0]),ys=s[3].map(p=>p[1]),[x0,y0,x1,y1]=s[4]||[Math.min(...xs),Math.min(...ys),Math.max(...xs),Math.max(...ys)];
+ const wide=w>700;card.style.left=card.style.right='';if(wide)card.style[(x0+x1)/2<W/2?'right':'left']='12px';
+ const top=wide?20:10,bot=h-$('#dock').offsetHeight-10,aw=wide?w-300:w-16;
+ const z=clamp(Math.min(aw/(x1-x0),(bot-top)/(y1-y0))/scale(1),wide?1.15:1,3.6),sc=scale(z);
+ const mid=wide?((x0+x1)/2<W/2?(w-290)/2:(w+290)/2):w/2;
+ to({x:(x0+x1)/2-(mid-w/2)/sc,y:(y0+y1)/2-((top+bot)/2-h/2)/sc,z},1200);
+ if(!wide)$('#nav').children[i+1].scrollIntoView({inline:'center',block:'nearest'})}
+function zoomAt(f,px=w/2,py=h/2,ms=0){cancelAnimationFrame(anim);const s=scale(v.z),ix=v.x+(px-w/2)/s,iy=v.y+(py-h/2)/s,z=clamp(v.z*f,1,5),n=scale(z),t=fix({x:ix-(px-w/2)/n,y:iy-(py-h/2)/n,z});if(ms)to(t,ms);else{v=t;draw()}}
+function walk(f){const[x,y]=pt(V);zoomAt(f,clamp(x,0,w),clamp(y,0,h),500)}
+function pan(dx,dy){const z=Math.max(v.z,1.35);to({x:v.x+dx*W*.18/z,y:v.y+dy*H*.18/z,z},450)}
+[["Forward",()=>walk(1.35)],["Backward",()=>walk(1/1.35)],["Left",()=>pan(-1,0)],["Right",()=>pan(1,0)],["Zoom in",()=>zoomAt(1.4,w/2,h/2,350)],["Zoom out",()=>zoomAt(1/1.4,w/2,h/2,350)],["Reset",()=>go(-1)]].forEach(([n,f])=>{const b=document.createElement('button');b.textContent=n;b.onclick=f;$('#ctl').append(b)});
+["Entrance",...S.map(s=>s[0])].forEach((n,j)=>{const b=document.createElement('button');b.textContent=n;b.onclick=()=>go(j-1);$('#nav').append(b)});
+$('#back').onclick=()=>go(-1);if(innerWidth<=700){$("#dock").prepend(card);card.insertBefore($("#back"),card.firstChild)}
+cv.addEventListener('wheel',e=>{e.preventDefault();zoomAt(Math.exp(-clamp(e.deltaY,-100,100)*.0022),e.clientX,e.clientY)},{passive:false});
+const P=new Map;
+cv.onpointerdown=e=>{cancelAnimationFrame(anim);cv.setPointerCapture(e.pointerId);P.set(e.pointerId,[e.clientX,e.clientY])};
+cv.onpointermove=e=>{const o=P.get(e.pointerId);if(!o)return;const n=[e.clientX,e.clientY],q=[...P].find(a=>a[0]!==e.pointerId);
+ if(q){const m=q[1],d0=Math.hypot(o[0]-m[0],o[1]-m[1]),d1=Math.hypot(n[0]-m[0],n[1]-m[1]);if(d0)zoomAt(d1/d0,(n[0]+m[0])/2,(n[1]+m[1])/2)}
+ const s=scale(v.z)*P.size;v=fix({x:v.x-(n[0]-o[0])/s,y:v.y-(n[1]-o[1])/s,z:v.z});P.set(e.pointerId,n);draw()};
+cv.onpointerup=cv.onpointercancel=e=>P.delete(e.pointerId);
+cv.ondblclick=e=>zoomAt(1.8,e.clientX,e.clientY,500);
+addEventListener('keydown',e=>{const f={ArrowUp:()=>walk(1.25),ArrowDown:()=>walk(.8),ArrowLeft:()=>pan(-1,0),ArrowRight:()=>pan(1,0),'+':()=>zoomAt(1.3,w/2,h/2,250),'=':()=>zoomAt(1.3,w/2,h/2,250),'-':()=>zoomAt(.77,w/2,h/2,250),Escape:()=>go(-1)}[e.key];if(f){e.preventDefault();f()}});
+function size(){w=innerWidth;h=innerHeight;const r=Math.min(devicePixelRatio||1,phone?1.5:2.5);cv.width=w*r;cv.height=h*r;if(gl)gl.viewport(0,0,gl.drawingBufferWidth,gl.drawingBufferHeight);v=fix(v);draw()}
+addEventListener('resize',()=>{size();if(sel>=0)go(sel)});size();
+const img=new Image;img.onload=()=>{if(gl){const T=gl.TEXTURE_2D;gl.bindTexture(T,gl.createTexture());gl.texImage2D(T,0,gl.RGB,gl.RGB,gl.UNSIGNED_BYTE,img);
+ gl.texParameteri(T,gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE);gl.texParameteri(T,gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE);gl.texParameteri(T,gl.TEXTURE_MIN_FILTER,gl2?gl.LINEAR_MIPMAP_LINEAR:gl.LINEAR);
+ if(gl2){gl.generateMipmap(T);const a=gl.getExtension('EXT_texture_filter_anisotropic');if(a)gl.texParameterf(T,a.TEXTURE_MAX_ANISOTROPY_EXT,phone?2:8)}}ready=img;draw()};
+img.src=phone||(gl&&gl.getParameter(gl.MAX_TEXTURE_SIZE)<5016)?SD:HD;
+cv.addEventListener('webglcontextlost',e=>e.preventDefault());cv.addEventListener('webglcontextrestored',()=>location.reload());
+</script></body></html>

@@ -93,7 +93,7 @@ export const InternationalPhoneInput: React.FC<InternationalPhoneInputProps> = (
             value={value}
             onChange={(e) => handleNumberChange(e.target.value)}
             onBlur={() => setTouched(true)}
-            placeholder={`Phone Number (${selectedCountry.dialCode})`}
+            placeholder="Phone Number"
             className="bms-glass-input"
             style={{
               paddingRight: validation.valid ? 32 : 12,

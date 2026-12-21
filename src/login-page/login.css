@@ -539,11 +539,14 @@
 .bms-modal-backdrop {
   position: fixed;
   inset: 0;
+  height: 100dvh;
   z-index: 90;
   background: rgba(13, 18, 22, 0.56);
   backdrop-filter: blur(8px);
   display: grid;
   place-items: center;
+  align-content: center;
+  justify-items: center;
   padding: 16px;
 }
 
@@ -1271,6 +1274,12 @@
 }
 
 @media (max-width: 600px) {
+  .bms-login-stage {
+    padding: 16px 16px 24px;
+    min-height: 100dvh;
+    align-items: center;
+    justify-content: center;
+  }
   .bms-login-glass-card {
     padding: 26px 20px 22px;
   }

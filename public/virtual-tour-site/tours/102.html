@@ -1,0 +1,177 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>BMS Office · Guided Walkthrough</title>
+<meta name="claude:search" content="A full-screen guided walkthrough of a dark bronze and gold building management control room, built from a single photo. Glide to the BMS Office sign, zoom in on the video wall and monitors, drag to look around. Also called a virtual tour of a BMS or control room.">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@600&family=Jost:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root{--gold:#f4b24b;--cream:#fff1d6;--wood:#2b1a0c;--glass:rgba(43,26,12,.62);color-scheme:dark}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;overflow:hidden;background:#1d1209;color:var(--cream);font-family:Jost,system-ui,sans-serif;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent}
+#view{position:fixed;inset:0;perspective:1100px;overflow:hidden;touch-action:none;cursor:grab}
+#view.drag{cursor:grabbing}
+#tilt{position:absolute;inset:0}
+#stage{position:absolute;left:0;top:0;width:1672px;height:941px;transform-origin:0 0;will-change:transform}
+#stage img{display:block;width:1672px;height:941px;pointer-events:none;-webkit-user-drag:none;backface-visibility:hidden}
+#vig{position:fixed;inset:0;pointer-events:none;background:radial-gradient(ellipse at center,transparent 58%,rgba(24,12,3,.6) 100%);opacity:.35}
+.dot{position:absolute;width:40px;height:40px;padding:0;border:0;background:none;cursor:pointer;transform:translate(-50%,-50%) scale(calc(1 / var(--s)))}
+.dot::before{content:"";position:absolute;inset:14px;border-radius:50%;background:var(--gold);box-shadow:0 0 0 3px rgba(43,26,12,.6),0 0 14px 4px rgba(244,178,75,.85)}
+.dot::after{content:"";position:absolute;inset:6px;border-radius:50%;border:1.5px solid rgba(255,241,214,.85)}
+.dot:focus-visible{outline:2px solid var(--cream);border-radius:50%}
+.hl{position:absolute;border:calc(2.5px / var(--s)) solid var(--gold);border-radius:calc(12px / var(--s));pointer-events:none;opacity:0;transition:opacity .6s;box-shadow:0 0 calc(26px / var(--s)) calc(4px / var(--s)) rgba(244,178,75,.6),0 0 0 4000px rgba(20,10,2,.3)}
+.hl.on{opacity:1}
+.btn{font:500 14px/1 Jost,system-ui,sans-serif;color:var(--cream);background:var(--glass);border:1px solid rgba(244,178,75,.55);padding:11px 16px;white-space:nowrap;cursor:pointer;backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);transition:background .2s,color .2s}
+.btn:hover{background:rgba(244,178,75,.24)}
+.btn:focus-visible{outline:2px solid var(--cream);outline-offset:2px}
+.btn[aria-pressed=true]{background:var(--gold);color:var(--wood);border-color:var(--gold)}
+#nav{position:fixed;top:0;left:0;right:0;display:flex;justify-content:center;padding:max(10px,env(safe-area-inset-top)) 10px 0;pointer-events:none;z-index:5}
+#nav .row{display:flex;gap:8px;overflow-x:auto;pointer-events:auto;max-width:100%;padding:2px;scrollbar-width:none}
+#nav .row::-webkit-scrollbar{display:none}
+#nav .btn{border-radius:999px}
+#bottom{position:fixed;left:0;right:0;bottom:0;display:flex;flex-direction:column;align-items:center;gap:10px;padding:0 10px max(12px,env(safe-area-inset-bottom));z-index:5;pointer-events:none}
+#bottom>*{pointer-events:auto}
+#panel{width:min(520px,100%);padding:16px 18px 18px;background:rgba(36,21,9,.8);border:1px solid rgba(244,178,75,.5);border-radius:18px;backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);animation:rise .4s ease-out}
+#panel[hidden]{display:none}
+@keyframes rise{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+#panel h2{margin:0 0 6px;font:600 28px/1.1 "Cormorant Garamond",Georgia,serif;color:var(--gold)}
+#panel p{margin:0 0 14px;font-size:14.5px;line-height:1.55}
+#panel .btn{border-radius:999px;padding:10px 16px}
+#controls{display:flex;gap:6px;width:min(520px,100%)}
+#controls .btn{flex:1;min-width:0;border-radius:14px;padding:8px 0 7px;display:flex;flex-direction:column;align-items:center;gap:4px;font-size:10px;overflow:hidden}
+#controls .ic{font-size:18px;line-height:1}
+@media (prefers-reduced-motion:reduce){#panel{animation:none}.hl{transition:none}}
+</style>
+</head>
+<body>
+<div id="view" aria-label="Interactive view of the BMS Office">
+  <div id="tilt"><div id="stage"><img id="photo" alt="A building management control room with a lit gold BMS Office Building Management System sign, a large video wall of dashboards, and desks with monitors and black leather chairs" decoding="async" src="../assets/3f34d2fd92e2e1f6.jpg"></div></div>
+</div>
+<div id="vig"></div>
+<div id="nav"><div class="row" id="navrow"></div></div>
+<div id="bottom">
+  <div id="panel" hidden><h2 id="ptitle"></h2><p id="pdesc"></p><button class="btn" id="pback" type="button">Back to entrance</button></div>
+  <div id="controls">
+    <button class="btn" data-a="fwd" type="button" aria-label="Forward"><span class="ic">↑</span>Forward</button>
+    <button class="btn" data-a="back" type="button" aria-label="Backward"><span class="ic">↓</span>Backward</button>
+    <button class="btn" data-a="left" type="button" aria-label="Left"><span class="ic">←</span>Left</button>
+    <button class="btn" data-a="right" type="button" aria-label="Right"><span class="ic">→</span>Right</button>
+    <button class="btn" data-a="zin" type="button" aria-label="Zoom in"><span class="ic">+</span>Zoom in</button>
+    <button class="btn" data-a="zout" type="button" aria-label="Zoom out"><span class="ic">−</span>Zoom out</button>
+    <button class="btn" data-a="reset" type="button" aria-label="Reset"><span class="ic">↺</span>Reset</button>
+  </div>
+</div>
+<script>
+const IW=1672,IH=941,PAD=1.04,ZMAX=6,VP=[836,520];
+const SECTIONS=[
+ {id:'bms',name:'BMS Office',dot:[1120,62],box:[922,78,395,130],
+  desc:'The gold sign for the Building Management System office. Below it, a wide video wall shows building overview, energy, HVAC, security, power, water and alerts, with the operator desks in front.'}
+];
+const $=id=>document.getElementById(id);
+const view=$('view'),tilt=$('tilt'),stage=$('stage'),vig=$('vig'),nav=$('nav'),bottom=$('bottom'),panel=$('panel');
+const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const lite=matchMedia('(pointer: coarse)').matches||innerWidth<700;
+const cam={x:IW/2,y:IH/2,z:1};let vw,vh,s0,tw=null,raf=0,active=null;
+const scale=z=>s0*(z??cam.z);
+function size(){vw=innerWidth;vh=innerHeight;s0=Math.max(vw/IW,vh/IH)*PAD}
+function clampZ(z){return Math.min(ZMAX,Math.max(1,z))}
+function clamp(c){const s=scale(c.z),m=14/s,hw=vw/2/s+m,hh=vh/2/s+m;c.x=Math.min(IW-hw,Math.max(hw,c.x));c.y=Math.min(IH-hh,Math.max(hh,c.y));return c}
+function render(){
+  const s=scale();
+  stage.style.setProperty('--s',s);
+  stage.style.transform=`translate3d(${vw/2-cam.x*s}px,${vh/2-cam.y*s}px,0) scale(${s})`;
+  if(!lite)tilt.style.transform=`rotateY(${(-(cam.x-IW/2)/(IW/2)*.9).toFixed(3)}deg) rotateX(${((cam.y-IH/2)/(IH/2)*.6).toFixed(3)}deg)`;
+  vig.style.opacity=Math.min(.9,.35+.12*(cam.z-1));
+}
+const ease=p=>p<.5?4*p*p*p:1-Math.pow(-2*p+2,3)/2;
+function go(t,dur=350){
+  t.z=clampZ(t.z);clamp(t);
+  if(reduce||!dur){tw=null;Object.assign(cam,t);render();return}
+  tw={f:{...cam},t,t0:performance.now(),d:dur};
+  if(!raf)raf=requestAnimationFrame(tick);
+}
+function tick(now){
+  if(!tw){raf=0;return}
+  const p=Math.min(1,(now-tw.t0)/tw.d),e=ease(p),{f,t}=tw;
+  cam.z=f.z*Math.pow(t.z/f.z,e);cam.x=f.x+(t.x-f.x)*e;cam.y=f.y+(t.y-f.y)*e;clamp(cam);render();
+  if(p<1)raf=requestAnimationFrame(tick);else{tw=null;raf=0}
+}
+const cur=()=>tw?tw.t:cam;
+function zoomAt(f,mx=vw/2,my=vh/2,dur=220){
+  const b=cur(),s=scale(b.z),px=b.x+(mx-vw/2)/s,py=b.y+(my-vh/2)/s,z=clampZ(b.z*f),s2=scale(z);
+  go({x:px-(mx-vw/2)/s2,y:py-(my-vh/2)/s2,z},dur);
+}
+function pan(dx,dy){const b=cur(),s=scale(b.z);go({x:b.x+dx*vw/s,y:b.y+dy*vh/s,z:b.z},350)}
+function walk(dir){
+  const b=cur(),k=1.35;
+  if(dir>0)go({x:b.x+(VP[0]-b.x)*.25,y:b.y+(VP[1]-b.y)*.25,z:b.z*k},450);
+  else go({x:(b.x-.25*VP[0])/.75,y:(b.y-.25*VP[1])/.75,z:b.z/k},450);
+}
+// overlays
+const navrow=$('navrow');
+const mk=(txt,fn)=>{const b=document.createElement('button');b.className='btn';b.type='button';b.textContent=txt;b.setAttribute('aria-pressed','false');b.onclick=fn;navrow.appendChild(b);return b};
+const entBtn=mk('Entrance',()=>entrance());
+SECTIONS.forEach(sec=>{
+  sec.btn=mk(sec.name,()=>focus(sec));
+  const [bx,by,bw,bh]=sec.box;
+  sec.hl=document.createElement('div');sec.hl.className='hl';
+  Object.assign(sec.hl.style,{left:bx+'px',top:by+'px',width:bw+'px',height:bh+'px'});
+  stage.appendChild(sec.hl);
+  const d=document.createElement('button');d.className='dot';d.type='button';d.title=sec.name;d.setAttribute('aria-label','Go to '+sec.name);
+  d.style.left=sec.dot[0]+'px';d.style.top=sec.dot[1]+'px';d.onclick=()=>focus(sec);stage.appendChild(d);
+});
+function mark(sec){entBtn.setAttribute('aria-pressed',String(!sec));SECTIONS.forEach(s=>{s.btn.setAttribute('aria-pressed',String(s===sec));s.hl.classList.toggle('on',s===sec)})}
+function entrance(){active=null;mark(null);panel.hidden=true;go({x:IW/2,y:IH/2,z:1},1200)}
+function focus(sec,dur=1300){
+  active=sec;mark(sec);$('ptitle').textContent=sec.name;$('pdesc').textContent=sec.desc;panel.hidden=false;
+  const [bx,by,bw,bh]=sec.box,pd=1.22;
+  const nb=nav.getBoundingClientRect().bottom+8,bt=bottom.getBoundingClientRect().top-8;
+  const s=Math.min(vw*.9/(bw*pd),Math.max(120,bt-nb)/(bh*pd)),z=clampZ(s/s0),s2=scale(z);
+  go({x:bx+bw/2,y:by+bh/2+(vh/2-(nb+bt)/2)/s2,z},dur);
+}
+$('pback').onclick=entrance;
+mark(null);
+// controls
+const acts={fwd:()=>walk(1),back:()=>walk(-1),left:()=>pan(-.18,0),right:()=>pan(.18,0),zin:()=>zoomAt(1.4,vw/2,vh/2,350),zout:()=>zoomAt(1/1.4,vw/2,vh/2,350),reset:entrance};
+document.querySelectorAll('#controls .btn').forEach(b=>b.onclick=acts[b.dataset.a]);
+// keyboard
+addEventListener('keydown',e=>{
+  if(e.target.closest&&e.target.closest('button')&&(e.key==='Enter'||e.key===' '))return;
+  const m={ArrowUp:acts.fwd,ArrowDown:acts.back,ArrowLeft:acts.left,ArrowRight:acts.right,'+':acts.zin,'=':acts.zin,'-':acts.zout,'0':acts.reset,Home:acts.reset,Escape:acts.reset}[e.key];
+  if(m){e.preventDefault();m()}
+});
+// wheel
+view.addEventListener('wheel',e=>{e.preventDefault();zoomAt(Math.exp(-e.deltaY*(e.ctrlKey?.01:.0015)),e.clientX,e.clientY,160)},{passive:false});
+// drag, pinch, double-click / double-tap
+const ptrs=new Map();let pd0=0,moved=0,lastTap=0,lastXY=[0,0];
+const dist=()=>{const [a,b]=[...ptrs.values()];return Math.hypot(a.x-b.x,a.y-b.y)};
+view.addEventListener('pointerdown',e=>{
+  view.setPointerCapture(e.pointerId);ptrs.set(e.pointerId,{x:e.clientX,y:e.clientY});tw=null;moved=0;
+  view.classList.add('drag');if(ptrs.size===2)pd0=dist();
+});
+view.addEventListener('pointermove',e=>{
+  const p=ptrs.get(e.pointerId);if(!p)return;
+  const dx=e.clientX-p.x,dy=e.clientY-p.y;p.x=e.clientX;p.y=e.clientY;moved+=Math.abs(dx)+Math.abs(dy);
+  if(ptrs.size===1){const s=scale();cam.x-=dx/s;cam.y-=dy/s;clamp(cam);render()}
+  else if(ptrs.size===2){
+    const d=dist(),[a,b]=[...ptrs.values()],mx=(a.x+b.x)/2,my=(a.y+b.y)/2,s=scale(),px=cam.x+(mx-vw/2)/s,py=cam.y+(my-vh/2)/s;
+    cam.z=clampZ(cam.z*d/pd0);pd0=d;const s2=scale();cam.x=px-(mx-vw/2)/s2;cam.y=py-(my-vh/2)/s2;clamp(cam);render();
+  }
+});
+function up(e){
+  if(!ptrs.has(e.pointerId))return;
+  const single=ptrs.size===1;ptrs.delete(e.pointerId);
+  if(!ptrs.size)view.classList.remove('drag');
+  if(single&&e.type==='pointerup'&&moved<8){
+    const n=performance.now();
+    if(n-lastTap<320&&Math.hypot(e.clientX-lastXY[0],e.clientY-lastXY[1])<30){zoomAt(1.8,e.clientX,e.clientY,450);lastTap=0}
+    else{lastTap=n;lastXY=[e.clientX,e.clientY]}
+  }
+}
+view.addEventListener('pointerup',up);view.addEventListener('pointercancel',up);
+addEventListener('resize',()=>{size();clamp(cam);render();if(active)focus(active,0)});
+size();render();
+</script>
+</body>
+</html>

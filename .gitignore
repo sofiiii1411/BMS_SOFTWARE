@@ -4,3 +4,6 @@ dist/
 .env.local
 .env.*.local
 *.log
+
+Sentinel_Walkthrough/
+public/site/index.html

@@ -1,0 +1,16 @@
+{
+  "devices": [
+    {
+      "fingerprint": "6483e84d385c6767006357cc52ce34962c0fc22bc1b705c3dd657907dfdff69a",
+      "name": "SanDisk Ultra USB Device",
+      "kind": "pendrive",
+      "registeredAt": "2026-12-18T06:05:00.618Z"
+    },
+    {
+      "fingerprint": "9c5cbbe02e601c548fda4a017044a236a31ee09740e0f827cc96a3fa44fec687",
+      "name": "USB Input Device",
+      "kind": "receiver",
+      "registeredAt": "2026-12-18T06:05:00.626Z"
+    }
+  ]
+}

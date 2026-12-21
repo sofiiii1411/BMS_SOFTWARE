@@ -1,0 +1,449 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<meta charset="utf-8">
+<title>Apartment 403 Walkthrough</title>
+<meta name="claude:search" content="A guided, image-based virtual tour of a contemporary 2 BHK apartment with cream, walnut and olive green interiors. Open on the living hall, then enter the dining area, bedroom, kitchen, balcony and passage, and zoom to features such as the TV wall, chandelier and breakfast island. Works with drag, scroll, pinch and arrow keys.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@600;700&family=Manrope:wght@400;500;600&display=swap">
+<style>
+/* Layout: one full-screen room image at a time; glass controls float over it (room tabs and feature chips bottom, d-pad right, info card top-left). */
+:root{
+  --ink:#1b140d;
+  --glass:rgba(38,28,19,.78);
+  --glass-hi:rgba(58,43,28,.92);
+  --gold:#e1b45f;
+  --gold-hi:#f6d896;
+  --olive:#5d7547;
+  --olive-hi:#7d9660;
+  --ivory:#f8efdf;
+  --line:rgba(225,180,95,.5);
+  --display:"Cormorant Garamond","Times New Roman",serif;
+  --body:"Manrope",system-ui,-apple-system,"Segoe UI",sans-serif;
+  color-scheme:dark;
+}
+html,body{height:100%;margin:0;padding:0;background:var(--ink);overflow:hidden;overscroll-behavior:none;font-family:var(--body);color:var(--ivory)}
+:root{padding:0}
+#stage{position:fixed;inset:0;overflow:hidden;touch-action:none;cursor:grab;background:var(--ink);-webkit-tap-highlight-color:transparent;transition:opacity .35s ease}
+#stage.drag{cursor:grabbing}
+#stage.fade{opacity:0}
+#world{position:absolute;left:0;top:0;width:1213px;height:621px;transform-origin:0 0;--inv:1}
+#world img{width:100%;height:100%;display:block;user-select:none;-webkit-user-drag:none;pointer-events:none;image-rendering:auto}
+#vig{position:absolute;inset:0;pointer-events:none;background:radial-gradient(ellipse at 50% 50%,rgba(20,12,5,0) 52%,rgba(20,12,5,.6) 100%);opacity:.2;transition:opacity .4s}
+#hl{position:absolute;pointer-events:none;opacity:0;transition:opacity .55s ease;
+  border:calc(2px*var(--inv)) solid var(--gold-hi);border-radius:calc(16px*var(--inv));
+  box-shadow:0 0 calc(34px*var(--inv)) calc(3px*var(--inv)) rgba(246,216,150,.6),0 0 0 6000px rgba(24,14,6,.5)}
+#hl.on{opacity:1}
+.dot{position:absolute;width:18px;height:18px;margin:0;padding:0;border:0;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff6df,var(--gold) 60%,#a8772a);
+  box-shadow:0 0 0 3px rgba(27,20,13,.85),0 0 0 4.5px var(--gold-hi),0 3px 10px rgba(0,0,0,.5);
+  transform:translate(-50%,-50%) scale(var(--inv));cursor:pointer;z-index:2;font:inherit}
+.dot::after{content:"";position:absolute;inset:-14px;border-radius:50%}
+.dot .tag{position:absolute;left:50%;bottom:calc(100% + 11px);transform:translateX(-50%) translateY(4px);white-space:nowrap;
+  background:var(--glass-hi);border:1px solid var(--line);color:var(--ivory);font:600 12px/1 var(--body);letter-spacing:.04em;padding:7px 10px;border-radius:999px;
+  opacity:0;pointer-events:none;transition:opacity .2s,transform .2s}
+.dot:hover .tag,.dot:focus-visible .tag,.dot.active .tag{opacity:1;transform:translateX(-50%)}
+.dot:hover,.dot:focus-visible,.dot.active{background:radial-gradient(circle at 35% 30%,#fff,var(--gold-hi) 60%,var(--gold));outline:none;z-index:3}
+.dot.active{box-shadow:0 0 0 3px rgba(27,20,13,.9),0 0 0 5px #fff6df,0 0 18px 6px rgba(246,216,150,.65)}
+
+.glass{background:var(--glass);border:1px solid var(--line);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);box-shadow:0 10px 30px rgba(0,0,0,.35)}
+#info{position:fixed;z-index:10;right:max(16px,env(safe-area-inset-right,0px));top:calc(16px + env(safe-area-inset-top,0px));width:min(370px,calc(100vw - 32px));
+  border-radius:18px;padding:16px 18px;box-sizing:border-box;transition:opacity .35s,transform .35s}
+#info[hidden]{display:none!important}
+#info.swap{opacity:0;transform:translateY(-6px)}
+#info .kick{font:600 10.5px/1 var(--body);letter-spacing:.16em;text-transform:uppercase;color:var(--gold);margin:0 0 7px}
+#info h1{margin:0 0 6px;font:700 28px/1.05 var(--display);color:var(--gold-hi);text-wrap:balance;padding-right:26px}
+#info p{margin:0;font-size:13.5px;line-height:1.5;color:var(--ivory);opacity:.93}
+#info .row{display:flex;gap:8px;margin-top:12px;flex-wrap:wrap}
+#close{position:absolute;right:8px;top:8px;width:28px;height:28px;border-radius:50%;border:0;background:transparent;color:var(--ivory);font-size:18px;line-height:1;cursor:pointer;opacity:.7}
+#close:hover{opacity:1;background:rgba(255,255,255,.08)}
+.btn{font:600 12.5px/1 var(--body);letter-spacing:.05em;color:var(--ink);background:linear-gradient(180deg,var(--gold-hi),var(--gold));border:0;border-radius:999px;padding:10px 15px;cursor:pointer;box-shadow:0 2px 8px rgba(0,0,0,.3)}
+.btn.alt{background:linear-gradient(180deg,var(--olive-hi),var(--olive));color:#fff}
+.btn:hover{filter:brightness(1.08)}
+.btn[hidden]{display:none!important}
+
+#pad{position:fixed;z-index:10;right:max(14px,env(safe-area-inset-right,0px));bottom:calc(126px + env(safe-area-inset-bottom,0px));display:flex;flex-direction:column;gap:8px;align-items:center}
+.grid{display:grid;grid-template-columns:repeat(3,44px);grid-template-rows:repeat(3,44px);gap:6px;padding:8px;border-radius:20px}
+.row3{display:flex;gap:6px;padding:8px;border-radius:20px}
+.ib{width:44px;height:44px;border-radius:14px;border:1px solid var(--line);background:var(--glass-hi);color:var(--gold-hi);cursor:pointer;display:grid;place-items:center;padding:0;font:inherit;transition:background .15s,color .15s,transform .1s}
+.ib:hover{background:var(--gold);color:var(--ink)}
+.ib:active{transform:scale(.94)}
+.ib svg{width:20px;height:20px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.g-f{grid-column:2;grid-row:1}.g-l{grid-column:1;grid-row:2}.g-r{grid-column:3;grid-row:2}.g-b{grid-column:2;grid-row:3}
+.g-c{grid-column:2;grid-row:2;display:grid;place-items:center;color:var(--gold);font-size:10px;letter-spacing:.14em;font-weight:600}
+
+#bars{position:fixed;z-index:10;left:0;right:0;bottom:calc(8px + env(safe-area-inset-bottom,0px));display:flex;flex-direction:column;gap:2px}
+.nav{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;padding:4px max(16px,env(safe-area-inset-left,0px));justify-content:safe center;scroll-snap-type:x proximity}
+.nav::-webkit-scrollbar{display:none}
+.chip{flex:0 0 auto;scroll-snap-align:center;font:600 13px/1 var(--body);letter-spacing:.03em;color:var(--ivory);background:var(--glass);border:1px solid var(--line);
+  -webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);border-radius:999px;padding:12px 16px;cursor:pointer;white-space:nowrap;transition:background .2s,color .2s}
+.chip:hover{background:var(--glass-hi);border-color:var(--gold-hi)}
+.chip.active{background:linear-gradient(180deg,var(--olive-hi),var(--olive));color:#fff;border-color:var(--olive-hi)}
+.chip.sm{font-size:12px;padding:9px 13px}
+.chip.sm.active{background:linear-gradient(180deg,var(--gold-hi),var(--gold));color:var(--ink);border-color:var(--gold-hi)}
+button:focus-visible{outline:2px solid #fff;outline-offset:2px}
+
+#load{position:fixed;z-index:11;left:50%;transform:translateX(-50%);top:calc(16px + env(safe-area-inset-top,0px));white-space:nowrap;font:600 11px/1 var(--body);letter-spacing:.1em;text-transform:uppercase;
+  padding:9px 12px;border-radius:999px;color:var(--gold-hi);transition:opacity .6s}
+#load.done{opacity:0;pointer-events:none}
+@media (max-width:560px){
+  #info h1{font-size:23px}#info p{font-size:12.5px}
+  .grid{grid-template-columns:repeat(3,40px);grid-template-rows:repeat(3,40px);gap:5px;padding:7px}
+  .row3{padding:7px;gap:5px}.ib{width:40px;height:40px;border-radius:12px}
+}
+@media (max-height:520px){#pad{transform:scale(.85);transform-origin:bottom right}}
+@media (prefers-reduced-motion:reduce){#info,#hl,.dot .tag,#stage{transition:none}}
+</style>
+
+<div id="stage" aria-label="Interactive apartment walkthrough">
+  <div id="world">
+    <img id="img" src="../assets/e32f98c55d12ac27.jpg" alt="Living hall of apartment 403 with TV wall, L-shaped sofa and dining area" width="1213" height="621" decoding="async">
+    <div id="hl"></div>
+  </div>
+  <div id="vig"></div>
+</div>
+
+<div id="info" class="glass" role="status" aria-live="polite">
+  <button id="close" aria-label="Close description">&times;</button>
+  <p class="kick" id="i-kick"></p>
+  <h1 id="i-name"></h1>
+  <p id="i-text"></p>
+  <div class="row">
+    <button class="btn" id="back" type="button">Back to entrance</button>
+    <button class="btn alt" id="enter" type="button" hidden></button>
+    <button class="btn alt" id="next" type="button" hidden></button>
+  </div>
+</div>
+
+<div id="load" class="glass">Loading HD view</div>
+
+<div id="pad">
+  <div class="grid glass" role="group" aria-label="Move">
+    <button class="ib g-f" id="b-fwd" aria-label="Forward" title="Forward (↑)"><svg viewBox="0 0 24 24"><path d="M6 15l6-6 6 6"/></svg></button>
+    <button class="ib g-l" id="b-left" aria-label="Left" title="Left (←)"><svg viewBox="0 0 24 24"><path d="M15 6l-6 6 6 6"/></svg></button>
+    <div class="g-c">MOVE</div>
+    <button class="ib g-r" id="b-right" aria-label="Right" title="Right (→)"><svg viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg></button>
+    <button class="ib g-b" id="b-back" aria-label="Backward" title="Backward (↓)"><svg viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg></button>
+  </div>
+  <div class="row3 glass" role="group" aria-label="Zoom">
+    <button class="ib" id="b-zin" aria-label="Zoom In" title="Zoom in (+)"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5"/><path d="M20 20l-4.2-4.2M11 8.5v5M8.5 11h5"/></svg></button>
+    <button class="ib" id="b-zout" aria-label="Zoom Out" title="Zoom out (−)"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5"/><path d="M20 20l-4.2-4.2M8.5 11h5"/></svg></button>
+    <button class="ib" id="b-reset" aria-label="Reset" title="Reset (0)"><svg viewBox="0 0 24 24"><path d="M4 12a8 8 0 1 0 2.6-5.9M4 4v4.5h4.5"/></svg></button>
+  </div>
+</div>
+
+<div id="bars">
+  <nav class="nav" id="sub" aria-label="In this room"></nav>
+  <nav class="nav" id="nav" aria-label="Rooms"></nav>
+</div>
+
+<script>
+(function(){
+"use strict";
+var MAXZ=4.5;
+var SCENES={
+ hall:{name:"Entrance",room:"Living Hall",w:1213,h:621,next:"bedroom",
+  text:"Welcome to 403. You are in the living hall, with the TV wall on the left, the balcony ahead and the dining area on the right. Pick a dot or a room below to walk in.",
+  feats:[
+   {id:"chandelier",name:"Ring Chandelier",rect:[455,20,200,165],dot:[550,100],text:"Three interlocking gold rings glow above the seating area, with warm light running along the ceiling edges."},
+   {id:"tv",name:"TV Wall",rect:[50,140,310,440],dot:[220,300],text:"A wall-mounted screen set into a marble panel, with a floating walnut media unit and shelves lit from within."},
+   {id:"doors",name:"Balcony Doors",rect:[415,175,325,265],dot:[580,255],text:"Floor-to-ceiling glass doors with sheer curtains open onto the balcony and a view of the trees.",enter:"balcony",enterLabel:"Enter the balcony"},
+   {id:"living",name:"Living Area",rect:[250,360,690,250],dot:[600,470],text:"A cream L-shaped sofa with olive and rust cushions, a round marble coffee table and a patterned rug."},
+   {id:"dining",name:"Dining Area",rect:[855,330,360,215],dot:[1000,398],text:"A marble-top table with olive green chairs and a vase of white flowers, set under glass pendant lights."},
+   {id:"pendants",name:"Pendant Lights",rect:[935,25,115,215],dot:[985,120],text:"Round glass pendants hang at different heights over the dining table."},
+   {id:"shelves",name:"Display Shelves",rect:[1030,90,183,300],dot:[1120,200],text:"Walnut shelving with an arched top and warm backlighting, filled with plants and small decor."}
+  ]},
+ bedroom:{name:"Bedroom",room:"Bedroom",w:589,h:352,next:"kitchen",
+  text:"A calm bedroom with a cushioned bed, warm wall lighting and a tall window onto the green view.",
+  feats:[
+   {id:"bed",name:"Upholstered Bed",rect:[150,140,375,200],dot:[340,240],text:"A cushioned headboard bed with cream linen, rust and orange pillows and an olive green throw."},
+   {id:"art",name:"Wall Art",rect:[175,30,115,105],dot:[232,80],text:"Two abstract leaf-pattern panels in olive, rust and cream hang above the bed."},
+   {id:"bedside",name:"Bedside Table",rect:[68,145,98,155],dot:[118,215],text:"A light wood bedside table with two drawers and a warm table lamp."},
+   {id:"window",name:"Balcony Window",rect:[370,10,165,235],dot:[450,120],text:"A tall glass door with sheer and heavy curtains looks out over the trees."},
+   {id:"plants",name:"Corner Plants",rect:[505,115,70,175],dot:[545,175],text:"Potted palms in white planters stand on both sides of the room."}
+  ]},
+ kitchen:{name:"Kitchen",room:"Kitchen",w:611,h:352,next:"balcony",
+  text:"An olive green and white marble kitchen with a breakfast island and warm lighting under the cabinets.",
+  feats:[
+   {id:"fridge",name:"Refrigerator",rect:[0,55,102,290],dot:[50,200],text:"A tall stainless steel double-door refrigerator."},
+   {id:"cabinets",name:"Green Cabinets",rect:[102,190,215,115],dot:[180,262],text:"Olive green base cabinets with a built-in oven and an induction hob."},
+   {id:"backsplash",name:"Marble Backsplash",rect:[100,25,480,145],dot:[275,150],text:"White marble wall tiles lit by a warm strip under the cream and green wall units."},
+   {id:"pendants",name:"Copper Pendants",rect:[400,0,125,115],dot:[422,74],text:"Three copper-toned pendant lights hang over the island."},
+   {id:"island",name:"Breakfast Island",rect:[315,205,296,147],dot:[410,272],text:"A marble island with olive green bar stools and a vase of white flowers."}
+  ]},
+ balcony:{name:"Balcony",room:"Balcony",w:851,h:297,next:"passage",
+  text:"A private balcony with woven rattan seating and an open view over the trees and nearby buildings.",
+  feats:[
+   {id:"seating",name:"Lounge Seating",rect:[275,115,430,145],dot:[490,205],text:"Two woven rattan armchairs with cream cushions and olive pillows around a round marble table."},
+   {id:"view",name:"Park View",rect:[285,50,410,62],dot:[480,78],text:"A glass railing frames the tree line and the buildings beyond."},
+   {id:"shelf",name:"Display Shelf Unit",rect:[0,0,222,292],dot:[115,110],text:"Wall shelving with warm backlighting holds plants and ceramic vases."},
+   {id:"palm",name:"Palm Corner",rect:[680,10,170,285],dot:[755,130],text:"A tall potted palm stands beside a walnut slatted wall panel."}
+  ]},
+ passage:{name:"Passage",room:"Passage",w:350,h:297,next:"hall",
+  text:"A bright corridor with wooden doors, a console with flowers and a window of daylight at the far end.",
+  feats:[
+   {id:"console",name:"Console & Wall Art",rect:[12,0,135,255],dot:[60,190],text:"A walnut console with white drawers, a vase of white flowers and two leaf-print artworks above."},
+   {id:"doors",name:"Room Doors",rect:[150,35,75,190],dot:[178,125],text:"Wooden doors line the corridor and lead on to the other rooms."},
+   {id:"window",name:"Daylight End",rect:[205,45,95,140],dot:[240,100],text:"A window at the far end brings daylight into the corridor."},
+   {id:"floor",name:"Polished Floor",rect:[165,200,185,97],dot:[268,258],text:"Glossy marble tiles reflect the ceiling lights down the length of the passage."}
+  ]}
+};
+var ORDER=["hall","bedroom","kitchen","balcony","passage"];
+var TABS=[
+ {label:"Entrance",scene:"hall",feat:null},{label:"Living Area",scene:"hall",feat:"living"},{label:"Dining Area",scene:"hall",feat:"dining"},
+ {label:"Bedroom",scene:"bedroom",feat:null},{label:"Kitchen",scene:"kitchen",feat:null},{label:"Balcony",scene:"balcony",feat:null},{label:"Passage",scene:"passage",feat:null}
+];
+var VP={hall:{x:600,y:300},bedroom:{x:330,y:200},kitchen:{x:300,y:190},balcony:{x:490,y:150},passage:{x:240,y:130}};
+
+var $=function(i){return document.getElementById(i);};
+var stage=$("stage"),world=$("world"),img=$("img"),vig=$("vig"),hl=$("hl"),info=$("info"),
+    iKick=$("i-kick"),iName=$("i-name"),iText=$("i-text"),backBtn=$("back"),nextBtn=$("next"),enterBtn=$("enter"),
+    nav=$("nav"),sub=$("sub"),loadEl=$("load");
+var reduce=window.matchMedia&&matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+var cur="hall",W=1213,H=621,curFeat=null,st={x:W/2,y:H/2,z:1},vw=1,vh=1,s0=1,anim=null,dragMoved=false,switching=false;
+
+function clamp(s){
+  s.z=Math.min(MAXZ,Math.max(1,s.z));
+  var S=s0*s.z,hw=vw/(2*S),hh=vh/(2*S);
+  s.x=Math.min(W-hw,Math.max(hw,s.x));
+  s.y=Math.min(H-hh,Math.max(hh,s.y));
+  return s;
+}
+function render(){
+  var S=s0*st.z;
+  world.style.transform="translate3d("+(vw/2-st.x*S)+"px,"+(vh/2-st.y*S)+"px,0) scale("+S+")";
+  world.style.setProperty("--inv",(1/S).toFixed(5));
+  vig.style.opacity=(0.2+0.8*(st.z-1)/(MAXZ-1)).toFixed(3);
+}
+function resize(){vw=stage.clientWidth||innerWidth;vh=stage.clientHeight||innerHeight;s0=Math.max(vw/W,vh/H);clamp(st);render();}
+
+/* ---- motion ---- */
+function ease(t){return t<.5?4*t*t*t:1-Math.pow(-2*t+2,3)/2;}
+function cancel(){if(anim){cancelAnimationFrame(anim.raf);anim=null;}}
+function glide(to,dur,done){
+  cancel();
+  var t=clamp({x:to.x,y:to.y,z:to.z}),from={x:st.x,y:st.y,z:st.z};
+  if(reduce)dur=0;
+  if(dur<=0){st.x=t.x;st.y=t.y;st.z=t.z;render();if(done)done();return;}
+  var t0=performance.now(),a={raf:0};anim=a;
+  (function step(now){
+    var u=Math.min(1,(now-t0)/dur),e=ease(u);
+    st.z=from.z*Math.pow(t.z/from.z,e);
+    st.x=from.x+(t.x-from.x)*e;st.y=from.y+(t.y-from.y)*e;
+    clamp(st);render();
+    if(u<1){a.raf=requestAnimationFrame(step);}else{anim=null;if(done)done();}
+  })(t0);
+}
+function zoomAt(px,py,factor){
+  var S=s0*st.z,wx=st.x+(px-vw/2)/S,wy=st.y+(py-vh/2)/S;
+  st.z=Math.min(MAXZ,Math.max(1,st.z*factor));
+  var S2=s0*st.z;st.x=wx-(px-vw/2)/S2;st.y=wy-(py-vh/2)/S2;clamp(st);render();
+}
+function fitZ(r){ // zoom so the section fills about 85% of the view
+  var zw=vw/(s0*r[2]*1.18),zh=vh/(s0*r[3]*1.3);
+  return Math.min(MAXZ,Math.max(1.15,Math.min(zw,zh)));
+}
+
+/* ---- panel, tabs, chips ---- */
+function setInfo(kick,name,text,o){
+  info.hidden=false;info.classList.add("swap");
+  setTimeout(function(){
+    iKick.textContent=kick;iName.textContent=name;iText.textContent=text;
+    backBtn.hidden=!!o.hideBack;
+    if(o.enter){enterBtn.hidden=false;enterBtn.textContent=o.enterLabel+" →";enterBtn.dataset.scene=o.enter;}else enterBtn.hidden=true;
+    if(o.next){nextBtn.hidden=false;nextBtn.textContent="Next: "+SCENES[o.next].room+" →";nextBtn.dataset.scene=o.next;}else nextBtn.hidden=true;
+    info.classList.remove("swap");
+  },140);
+}
+function tabIndexNow(){
+  var best=0;
+  TABS.forEach(function(t,i){
+    if(t.scene!==cur)return;
+    if(t.feat&&t.feat===curFeat)best=i;
+  });
+  if(best===0){ // no feature match: pick the plain tab of this scene
+    TABS.forEach(function(t,i){if(t.scene===cur&&!t.feat)best=i;});
+  }
+  return best;
+}
+function refreshActive(){
+  var ti=tabIndexNow();
+  Array.prototype.forEach.call(nav.children,function(c,i){c.classList.toggle("active",i===ti);});
+  Array.prototype.forEach.call(sub.children,function(c){c.classList.toggle("active",c.dataset.id===curFeat);});
+  Array.prototype.forEach.call(world.querySelectorAll(".dot"),function(d){d.classList.toggle("active",d.dataset.id===curFeat);});
+  var a=nav.querySelector(".active");if(a&&a.scrollIntoView){try{a.scrollIntoView({inline:"center",block:"nearest",behavior:reduce?"auto":"smooth"});}catch(e){}}
+  var b=sub.querySelector(".active");if(b&&b.scrollIntoView){try{b.scrollIntoView({inline:"center",block:"nearest",behavior:reduce?"auto":"smooth"});}catch(e){}}
+}
+function buildScene(id){
+  var sc=SCENES[id];
+  Array.prototype.slice.call(world.querySelectorAll(".dot")).forEach(function(d){d.remove();});
+  sub.innerHTML="";
+  sc.feats.forEach(function(f){
+    var d=document.createElement("button");d.className="dot";d.type="button";d.dataset.id=f.id;d.setAttribute("aria-label",f.name);
+    d.style.left=f.dot[0]+"px";d.style.top=f.dot[1]+"px";
+    var tg=document.createElement("span");tg.className="tag";tg.textContent=f.name;d.appendChild(tg);
+    d.addEventListener("click",function(e){e.stopPropagation();if(dragMoved)return;goFeature(f.id);});
+    d.addEventListener("pointerdown",function(e){e.stopPropagation();});
+    world.appendChild(d);
+    var c=document.createElement("button");c.className="chip sm";c.type="button";c.dataset.id=f.id;c.textContent=f.name;
+    c.addEventListener("click",function(){goFeature(f.id);});sub.appendChild(c);
+  });
+}
+TABS.forEach(function(t){
+  var c=document.createElement("button");c.className="chip";c.type="button";c.textContent=t.label;
+  c.addEventListener("click",function(){goRoom(t.scene,t.feat);});nav.appendChild(c);
+});
+
+/* ---- scenes (rooms) ---- */
+var ASSETS={"hall_1k.jpg":"../assets/e32f98c55d12ac27.jpg","hall_2k.jpg":"../assets/285132cc26fa573d.jpg","hall_4x.jpg":"../assets/04a143cb0bb5f018.jpg","bedroom_1k.jpg":"../assets/9725325089ff1b18.jpg","bedroom_2k.jpg":"../assets/386fbd5b82affe0b.jpg","bedroom_4x.jpg":"../assets/8eb1a5ba1b157865.jpg","kitchen_1k.jpg":"../assets/2ff27d16dc315c58.jpg","kitchen_2k.jpg":"../assets/db67a6fe6676081f.jpg","kitchen_4x.jpg":"../assets/608f3f3a53eaf1de.jpg","balcony_1k.jpg":"../assets/a2a03ed2cdc41996.jpg","balcony_2k.jpg":"../assets/a49f6a78c976f6dd.jpg","balcony_4x.jpg":"../assets/55f2a8ee68d4a452.jpg","passage_1k.jpg":"../assets/5cf69c0eb78abf1e.jpg","passage_2k.jpg":"../assets/d927a1394595c1ad.jpg","passage_4x.jpg":"../assets/ebc639ca1399e0b7.jpg"};
+var hdCache={},baseSeen={};
+var lite=(window.matchMedia&&matchMedia("(pointer: coarse)").matches)||Math.min(screen.width,screen.height)<700;
+function finishLoad(txt){loadEl.textContent=txt;setTimeout(function(){loadEl.classList.add("done");},900);}
+function loadHD(id){
+  if(hdCache[id])return hdCache[id].p;
+  var file=id+(lite?"_2k.jpg":"_4x.jpg"),rec={url:null};
+  if(id===cur){loadEl.classList.remove("done");loadEl.textContent="Loading HD view";}
+  rec.p=new Promise(function(ok){var im=new Image();var u=ASSETS[file];im.onload=function(){(im.decode?im.decode():Promise.resolve()).then(function(){rec.url=u;ok(u);},function(){ok(null);});};im.onerror=function(){ok(null);};im.src=u;});
+  hdCache[id]=rec;return rec.p;
+}
+function upgrade(id){
+  loadHD(id).then(function(url){
+    if(id===cur){if(url){img.src=url;finishLoad("HD ready");}else finishLoad("Standard view");}
+  });
+}
+function applyScene(id){
+  var sc=SCENES[id];cur=id;curFeat=null;W=sc.w;H=sc.h;try{parent.postMessage({tourAspect:W/H},"*")}catch(e){}
+  world.style.width=W+"px";world.style.height=H+"px";
+  hl.classList.remove("on");
+  var rec=hdCache[id],src=(rec&&rec.url)||ASSETS[id+"_1k.jpg"];
+  img.alt=sc.room+" of apartment 403";
+  img.src=src;
+  buildScene(id);
+  s0=Math.max(vw/W,vh/H);st.x=W/2;st.y=H/2;st.z=1;clamp(st);render();
+  var ready=img.decode?img.decode().catch(function(){}):Promise.resolve();
+  return ready.then(function(){if(!(rec&&rec.url))upgrade(id);else finishLoad("HD ready");});
+}
+function switchScene(id,cb){
+  if(id===cur){if(cb)cb();return;}
+  if(switching)return;
+  switching=true;cancel();
+  stage.classList.add("fade");
+  setTimeout(function(){
+    applyScene(id).then(function(){
+      stage.classList.remove("fade");switching=false;if(cb)cb();
+    });
+  },reduce?0:370);
+}
+function overviewView(){var sc=SCENES[cur];glide({x:W/2,y:H/2,z:1},reduce?0:1100);}
+function goOverview(){
+  curFeat=null;hl.classList.remove("on");refreshActive();
+  var sc=SCENES[cur];
+  setInfo(cur==="hall"?"Entrance":"Room",sc.name,sc.text,{hideBack:cur==="hall",next:sc.next});
+  overviewView();
+}
+function goFeature(fid){
+  var f=null;SCENES[cur].feats.forEach(function(x){if(x.id===fid)f=x;});if(!f)return;
+  hl.classList.remove("on");curFeat=fid;refreshActive();
+  setInfo(SCENES[cur].room,f.name,f.text,{enter:f.enter,enterLabel:f.enterLabel});
+  hl.style.left=f.rect[0]+"px";hl.style.top=f.rect[1]+"px";hl.style.width=f.rect[2]+"px";hl.style.height=f.rect[3]+"px";
+  glide({x:f.rect[0]+f.rect[2]/2,y:f.rect[1]+f.rect[3]/2,z:fitZ(f.rect)},reduce?0:1500,function(){if(curFeat===fid)hl.classList.add("on");});
+}
+function goRoom(sceneId,fid){
+  switchScene(sceneId,function(){if(fid)goFeature(fid);else goOverview();});
+}
+function release(){
+  if(curFeat){curFeat=null;hl.classList.remove("on");refreshActive();}
+}
+function manual(){cancel();release();}
+
+backBtn.addEventListener("click",function(){goRoom("hall",null);});
+nextBtn.addEventListener("click",function(){goRoom(nextBtn.dataset.scene,null);});
+enterBtn.addEventListener("click",function(){goRoom(enterBtn.dataset.scene,null);});
+$("close").addEventListener("click",function(){info.hidden=true;});
+
+/* ---- buttons ---- */
+function bump(f){return function(){manual();f();};}
+function panStep(dir){var vwW=vw/(s0*st.z);glide({x:st.x+dir*vwW*0.25,y:st.y,z:st.z},420);}
+function forward(){var v=VP[cur],k=Math.min(MAXZ,st.z*1.35);glide({x:st.x+(v.x-st.x)*0.22,y:st.y+(v.y-st.y)*0.22,z:k},650);}
+function backward(){var k=Math.max(1,st.z/1.35);glide({x:st.x+(W/2-st.x)*0.22,y:st.y+(H/2-st.y)*0.22,z:k},650);}
+function zin(){glide({x:st.x,y:st.y,z:st.z*1.5},450);}
+function zout(){glide({x:st.x,y:st.y,z:st.z/1.5},450);}
+function reset(){manual();goOverview();}
+$("b-fwd").onclick=bump(forward);$("b-back").onclick=bump(backward);
+$("b-left").onclick=bump(function(){panStep(-1);});$("b-right").onclick=bump(function(){panStep(1);});
+$("b-zin").onclick=bump(zin);$("b-zout").onclick=bump(zout);$("b-reset").onclick=reset;
+
+/* ---- pointer: drag, pinch, double-tap ---- */
+var ptrs=new Map(),pinch=null,lastTap=0,lastTapX=0,lastTapY=0,downX=0,downY=0;
+stage.addEventListener("pointerdown",function(e){
+  if(switching)return;
+  manual();ptrs.set(e.pointerId,{x:e.clientX,y:e.clientY});
+  if(ptrs.size===1){dragMoved=false;downX=e.clientX;downY=e.clientY;stage.classList.add("drag");}
+  if(ptrs.size===2){var p=Array.from(ptrs.values());pinch={d:Math.hypot(p[0].x-p[1].x,p[0].y-p[1].y)};dragMoved=true;}
+});
+window.addEventListener("pointermove",function(e){
+  var p=ptrs.get(e.pointerId);if(!p)return;
+  var dx=e.clientX-p.x,dy=e.clientY-p.y;p.x=e.clientX;p.y=e.clientY;
+  if(ptrs.size===1){
+    if(Math.hypot(e.clientX-downX,e.clientY-downY)>6)dragMoved=true;
+    if(dragMoved){var S=s0*st.z;st.x-=dx/S;st.y-=dy/S;clamp(st);render();}
+  }else if(ptrs.size===2&&pinch){
+    var q=Array.from(ptrs.values()),d=Math.hypot(q[0].x-q[1].x,q[0].y-q[1].y);
+    if(pinch.d>0)zoomAt((q[0].x+q[1].x)/2,(q[0].y+q[1].y)/2,d/pinch.d);
+    pinch.d=d;
+  }
+});
+function up(e){
+  if(!ptrs.has(e.pointerId))return;
+  var wasTap=ptrs.size===1&&!dragMoved&&e.type==="pointerup";
+  ptrs.delete(e.pointerId);pinch=null;
+  if(ptrs.size===0)stage.classList.remove("drag");
+  if(wasTap&&e.pointerType!=="mouse"){
+    var now=performance.now();
+    if(now-lastTap<320&&Math.hypot(e.clientX-lastTapX,e.clientY-lastTapY)<30){lastTap=0;doubleAt(e.clientX,e.clientY);}
+    else{lastTap=now;lastTapX=e.clientX;lastTapY=e.clientY;}
+  }
+  setTimeout(function(){dragMoved=false;},0);
+}
+window.addEventListener("pointerup",up);window.addEventListener("pointercancel",up);
+function doubleAt(px,py){
+  manual();
+  if(st.z>MAXZ*0.8){glide({x:W/2,y:H/2,z:1},700);return;}
+  var S=s0*st.z,wx=st.x+(px-vw/2)/S,wy=st.y+(py-vh/2)/S;
+  glide({x:wx,y:wy,z:Math.min(MAXZ,st.z*2)},650);
+}
+stage.addEventListener("dblclick",function(e){if(!switching)doubleAt(e.clientX,e.clientY);});
+stage.addEventListener("wheel",function(e){
+  e.preventDefault();if(switching)return;manual();
+  var k=e.ctrlKey?0.01:0.0016,dy=e.deltaMode===1?e.deltaY*16:e.deltaY;
+  zoomAt(e.clientX,e.clientY,Math.exp(-dy*k));
+},{passive:false});
+stage.addEventListener("contextmenu",function(e){e.preventDefault();});
+
+/* ---- keyboard ---- */
+window.addEventListener("keydown",function(e){
+  if(e.altKey||e.ctrlKey||e.metaKey)return;
+  var k=e.key,h=true;
+  if(k==="ArrowUp"){manual();forward();}
+  else if(k==="ArrowDown"){manual();backward();}
+  else if(k==="ArrowLeft"){manual();panStep(-1);}
+  else if(k==="ArrowRight"){manual();panStep(1);}
+  else if(k==="+"||k==="="){manual();zin();}
+  else if(k==="-"||k==="_"){manual();zout();}
+  else if(k==="0"||k==="Home"||k==="Escape"){reset();}
+  else if(k==="n"||k==="PageDown"){goRoom(SCENES[cur].next,null);}
+  else if(k==="p"||k==="PageUp"){var i=ORDER.indexOf(cur);goRoom(ORDER[(i+ORDER.length-1)%ORDER.length],null);}
+  else h=false;
+  if(h)e.preventDefault();
+});
+
+window.addEventListener("resize",resize);
+resize();buildScene("hall");refreshActive();
+setInfo("Entrance",SCENES.hall.name,SCENES.hall.text,{hideBack:true,next:"bedroom"});
+upgrade("hall");
+// warm the small base images of the other rooms so switching is instant
+setTimeout(function(){ORDER.forEach(function(id){var i=new Image();i.src=ASSETS[id+"_1k.jpg"];baseSeen[id]=i;});},1500);
+window.__tour={goRoom:goRoom,goFeature:goFeature,st:st,cur:function(){return cur;},dims:function(){return {W:W,H:H,vw:vw,vh:vh,s0:s0};}};
+})();
+</script>
+
+</body></html>

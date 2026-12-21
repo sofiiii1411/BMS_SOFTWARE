@@ -604,7 +604,7 @@ export const RequestAccessModal: React.FC<RequestAccessModalProps> = ({ open, on
                     setPersonalEmail(e.target.value);
                   }}
                   onBlur={() => setEmailTouched(true)}
-                  placeholder="Personal Email (@gmail.com)"
+                  placeholder="Email (@gmail.com)"
                   className="bms-glass-input"
                   required
                 />
