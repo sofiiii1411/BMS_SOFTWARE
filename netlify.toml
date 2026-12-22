@@ -16,3 +16,8 @@
   for = "/virtual-tour-site/*"
   [headers.values]
     Content-Security-Policy = "default-src 'self' 'unsafe-inline' data: blob: https:; script-src 'self' 'unsafe-inline' 'unsafe-eval'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com data:; img-src 'self' data: blob: https:; frame-ancestors 'self';"
+
+[[headers]]
+  for = "/virtual-tour-site/tours/*"
+  [headers.values]
+    Content-Security-Policy = "default-src 'self' 'unsafe-inline' data: blob: https:; script-src 'self' 'unsafe-inline' 'unsafe-eval'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com data:; img-src 'self' data: blob: https:; frame-ancestors 'self';"
