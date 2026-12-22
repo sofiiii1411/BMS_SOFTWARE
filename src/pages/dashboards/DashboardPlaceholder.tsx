@@ -232,7 +232,7 @@ export const DashboardPlaceholder: React.FC<DashboardPlaceholderProps> = ({
 
         <div className="bms-portal-shell" style={{ flex: 1 }}>
           <div className="bms-portal-card">
-            {!isSubTabActive && (
+            {!isSubTabActive && user?.role !== 'super_admin' && (
             <>
             <div className="bms-portal-body">
               <span className="bms-section-tag">Phase 1 Route Verification Shell</span>
