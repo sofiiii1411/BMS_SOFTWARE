@@ -30,7 +30,7 @@ export function isValidRole(value: unknown): value is UserRole {
 export function getDashboardPathForUser(user: AuthenticatedUserProfile): string {
   switch (user.role) {
     case 'super_admin':
-      return '/dashboard/admin';
+      return '/dashboard/manager?section=building';
     case 'building_manager':
       return '/dashboard/manager';
     case 'floor_manager':
