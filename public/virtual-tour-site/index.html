@@ -5,7 +5,7 @@
 <title>Sentinel AI-X Walkthrough</title>
 <meta name="claude:search" content="Interactive walkthrough of Sentinel AI-X, a curved five-storey blue corporate building with 50 selectable rooms (101-110 up to 501-510), a central escalator, parking bays, a security booth and an animated water fountain. Click a blue room button to zoom in and see that room's controls; room 409 opens a full interactive library tour room 401 a 3 BHK apartment tour room 402 a 2 BHK apartment tour room 202 an apartment tour room 203 a suite tour room 204 a wellness care tour room 201 an apartment tour room 205 a dental clinic tour room 206 a medical laboratory tour room 207 a residence tour room 208 a green apartment tour room 209 a laundry room tour room 210 a housekeeping tour room 101 a main reception tour room 102 a BMS office tour room 103 a supermarket tour room 105 a reception lobby tour room 106 an elevator tour room 107 a cafeteria tour room 108 a building management office tour room 109 an electrical room tour room 110 a backside parking tour room 104 a pharmacy tour room 301 an executive office tour room 302 a coworking space tour room 303 a conference room tour room 501 a luxury living room tour room 502 a guest suite tour room 503 an executive office tour room 504 a boardroom tour room 505 a grand ballroom tour room 506 a skyline lounge tour room 507 a games lounge tour room 508 an HVAC plant room tour room 509 a water pump room tour room 510 a solar and energy tour room 308 an accounts office tour room 304 a meeting room tour room 305 a conference room tour room 306 a server room tour room 307 a network operations tour room 309 an HR office tour room 310 a pantry tour room 403 an apartment tour room 404 a gym tour room 407 a children's play area tour room 408 a community hall tour room 405 a yoga room tour room 406 an indoor games tour and room 410 a common lounge tour. Like a virtual building tour.">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<link rel="preload" as="image" href="assets/8efc2007e2c2d8e5.jpg" fetchpriority="high">
+<link rel="preload" as="image" href="/virtual-tour-site/assets/8efc2007e2c2d8e5.jpg" fetchpriority="high">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600&family=Jost:wght@400;500&display=swap">
 <style>
 :root{--top:0px;--sage:#1f56d6;--deep:#0f2358;--gold:#f2b82e;--oak:#d99a14;--glass:rgba(240,246,255,.94);--ink:#14264f;--pill:rgba(240,246,255,.94);--line:rgba(47,107,224,.45);--sh:0 6px 22px rgba(10,30,80,.28);--bg:#0c1d49;color-scheme:light}
@@ -247,12 +247,17 @@ addEventListener('keydown',e=>{const m={ArrowUp:'fw',ArrowDown:'bw',ArrowLeft:'l
 if(e.key==='Escape')return goEntrance();if(m&&!(e.target.closest&&e.target.closest('#bar,#panel'))){e.preventDefault();act(m)}});
 addEventListener('resize',()=>{if(!full)return;size();if(!glide){const t=cur.t==='room'?targetRoom(ROOMS.find(q=>q.id===cur.id)):cur.t==='floor'?targetFloor(cur.f):{x:IW/2,y:IH/2,lz:0};Object.assign(cam,t);Object.assign(tg,t)}render();wake()});
 /* ---------- image ---------- */
-const img=new Image();img.onload=async()=>{try{await img.decode()}catch(e){}full=img;try{const tc=document.createElement('canvas');tc.width=64;tc.height=36;tc.getContext('2d').drawImage(img,0,0,64,36);world.style.background='linear-gradient(rgba(8,18,50,.4),rgba(8,18,50,.4)),url('+tc.toDataURL('image/jpeg',.8)+') center/cover no-repeat #0c1d49'}catch(e){}
-half=document.createElement('canvas');half.width=IW;half.height=IH;
-const c=half.getContext('2d');c.imageSmoothingQuality='high';c.drawImage(img,0,0,IW,IH);size();
-render();$('#load').classList.add('gone');requestAnimationFrame(wloop);
+const hideLoad=()=>{const el=$('#load');if(el)el.classList.add('gone')};
+const img=new Image();img.decoding='async';img.fetchPriority='high';
+const finishImg=()=>{if(full)return;full=img;try{const tc=document.createElement('canvas');tc.width=64;tc.height=36;tc.getContext('2d').drawImage(img,0,0,64,36);world.style.background='linear-gradient(rgba(8,18,50,.4),rgba(8,18,50,.4)),url('+tc.toDataURL('image/jpeg',.8)+') center/cover no-repeat #0c1d49'}catch(e){}
+try{half=document.createElement('canvas');half.width=IW;half.height=IH;const c=half.getContext('2d');c.imageSmoothingQuality='high';c.drawImage(img,0,0,IW,IH)}catch(e){half=img}
+size();render();hideLoad();requestAnimationFrame(wloop);
 const id=location.hash.slice(1);if(/^\d{3}$/.test(id)||/^f[1-5]$/.test(id))go(id)};
-img.src='assets/8efc2007e2c2d8e5.jpg';
+img.onload=finishImg;
+img.onerror=()=>{hideLoad()};
+setTimeout(hideLoad,4000);
+img.src='/virtual-tour-site/assets/8efc2007e2c2d8e5.jpg';
+if(img.complete&&img.naturalWidth>0)finishImg();
 addEventListener('hashchange',()=>{const id=location.hash.slice(1);(id==='entrance'||/^\d{3}$/.test(id)||/^f[1-5]$/.test(id))&&go(id)});
 window.__go=go;window.__cam=()=>({...cam,cur});
 })();
