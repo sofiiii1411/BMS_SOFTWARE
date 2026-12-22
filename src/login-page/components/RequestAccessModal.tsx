@@ -119,6 +119,7 @@ export const RequestAccessModal: React.FC<RequestAccessModalProps> = ({ open, on
 
   const handleFloorChange = (nextFloor: number) => {
     offlineSqliteDb.releaseRoomLock(clientLockIdRef.current);
+    setSelectedRooms([]);
     setLockExpiresAt(null);
     setLockSecondsLeft(0);
     setRoomMessage(null);
@@ -243,6 +244,7 @@ export const RequestAccessModal: React.FC<RequestAccessModalProps> = ({ open, on
 
   const handleClose = () => {
     offlineSqliteDb.releaseRoomLock(clientLockIdRef.current);
+    setSelectedRooms([]);
     setLockExpiresAt(null);
     setLockSecondsLeft(0);
     setRoomMessage(null);
@@ -408,7 +410,7 @@ export const RequestAccessModal: React.FC<RequestAccessModalProps> = ({ open, on
                 />
                 <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '3px 8px', marginBottom: 8 }}>
                   <div><strong>Customer:</strong> {paymentRecord.customerName}</div>
-                  <div><strong>Mobile:</strong> {paymentRecord.customerPhone}</div>
+                  <div><strong>Mobile:</strong> {paymentRecord.customerPhone.replace(/^(\+91)(\d{10})$/, '$1-$2')}</div>
                   <div><strong>Room:</strong> {paymentRecord.roomNumber} ({paymentRecord.bhk})</div>
                   <div><strong>Duration:</strong> {paymentRecord.durationLabel}</div>
                 </div>
@@ -544,12 +546,13 @@ export const RequestAccessModal: React.FC<RequestAccessModalProps> = ({ open, on
                     if (reg && !reg.tokenUsed) {
                       offlineSqliteDb.approveRegistrationByToken(reg.approvalToken, { actorEmail: 'self-checkout' });
                     }
+                    setError(null);
                     if (normalizedEmail) {
                       localStorage.setItem('bms_last_email', normalizedEmail);
                     }
-                    window.setTimeout(() => handleClose(), 600);
+                    window.setTimeout(() => handleClose(), 400);
                   } catch (err) {
-                    setError(err instanceof Error ? err.message : 'Payment verification failed.');
+                    setError(err instanceof Error ? err.message : 'Unable to complete registration.');
                   }
                 }}
                 style={{
@@ -612,8 +615,38 @@ export const RequestAccessModal: React.FC<RequestAccessModalProps> = ({ open, on
                   onBlur={() => setEmailTouched(true)}
                   placeholder="Email (@gmail.com)"
                   className="bms-glass-input"
+                  style={{ paddingRight: /@gmail\.com$/i.test(personalEmail.trim()) ? undefined : 96 }}
                   required
                 />
+                {!/@gmail\.com$/i.test(personalEmail.trim()) && (
+                  <button
+                    type="button"
+                    onClick={() => {
+                      const localPart = personalEmail.trim().split('@')[0];
+                      setPersonalEmail(localPart ? `${localPart}@gmail.com` : '@gmail.com');
+                      setEmailTouched(true);
+                      if (error && error.toLowerCase().includes('@gmail.com')) setError(null);
+                      emailRef.current?.focus();
+                    }}
+                    style={{
+                      position: 'absolute',
+                      right: 10,
+                      top: '50%',
+                      transform: 'translateY(-50%)',
+                      padding: '4px 8px',
+                      borderRadius: 7,
+                      border: '1px solid #c4b5fd',
+                      background: '#f5f3ff',
+                      color: '#6d28d9',
+                      fontSize: 11.5,
+                      fontWeight: 700,
+                      cursor: 'pointer',
+                      whiteSpace: 'nowrap',
+                    }}
+                  >
+                    @gmail.com
+                  </button>
+                )}
               </div>
               {emailTouched && !/^[^\s@]+@gmail\.com$/i.test(personalEmail.trim()) && (
                 <div style={{ marginTop: 4, fontSize: 11.5, color: '#ef4444', fontWeight: 500 }}>
@@ -678,9 +711,11 @@ export const RequestAccessModal: React.FC<RequestAccessModalProps> = ({ open, on
                   return;
                 }
                 try {
-                  const alreadySelected = selectedRooms.includes(item.roomNumber);
+                  const alreadySelected =
+                    selectedRooms.includes(item.roomNumber) || item.status === 'selected_by_you';
                   let nextRooms: number[];
                   if (alreadySelected) {
+                    offlineSqliteDb.releaseRoomLock(clientLockIdRef.current, item.roomNumber);
                     nextRooms = selectedRooms.filter((r) => r !== item.roomNumber);
                   } else {
                     const lock = offlineSqliteDb.acquireRoomLock(
@@ -692,7 +727,7 @@ export const RequestAccessModal: React.FC<RequestAccessModalProps> = ({ open, on
                     );
                     setLockExpiresAt(lock.lockExpiresAt);
                     setLockSecondsLeft(300);
-                    nextRooms = [...selectedRooms, item.roomNumber].sort((a, b) => a - b);
+                    nextRooms = [...new Set([...selectedRooms, item.roomNumber])].sort((a, b) => a - b);
                   }
                   setSelectedRooms(nextRooms);
                   if (nextRooms.length > 0) {
@@ -702,6 +737,7 @@ export const RequestAccessModal: React.FC<RequestAccessModalProps> = ({ open, on
                     );
                   } else {
                     setLockExpiresAt(null);
+                    setLockSecondsLeft(0);
                     setRoomMessage('Room deselected. Please select at least one available room.');
                   }
                 } catch (err) {
@@ -838,7 +874,7 @@ export const RequestAccessModal: React.FC<RequestAccessModalProps> = ({ open, on
                     </div>
                   )}
 
-                  {lockExpiresAt && (
+                  {(lockExpiresAt || selectedRooms.length > 0) && (
                     <div style={{ position: 'relative' }}>
                       <input
                         ref={pinRef}

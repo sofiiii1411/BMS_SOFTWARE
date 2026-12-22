@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { Link, useNavigate, useParams, useSearchParams } from 'react-router-dom';
-import { ArrowLeft, Clock, LogOut, Menu, ShieldCheck, Sparkles } from 'lucide-react';
+import { ArrowLeft, Clock, LogOut, Menu, Moon, ShieldCheck, Sparkles, Sun } from 'lucide-react';
 import { useAuth } from '../../auth/AuthContext';
 import { ROLE_LABELS, UserRole } from '../../data/accountsCatalog';
 import { BrandMark } from '../../landing-page/components/Navbar';
@@ -31,6 +31,14 @@ export const DashboardPlaceholder: React.FC<DashboardPlaceholderProps> = ({
   const adminTab = (searchParams.get('tab') as AdminTabKey | null) || 'users';
   const [mobileSidebarOpen, setMobileSidebarOpen] = useState(false);
   const [chatbotOpen, setChatbotOpen] = useState(false);
+  const [darkMode, setDarkMode] = useState(() => localStorage.getItem('bms_theme') === 'dark');
+  const toggleTheme = () => {
+    setDarkMode((prev) => {
+      const next = !prev;
+      localStorage.setItem('bms_theme', next ? 'dark' : 'light');
+      return next;
+    });
+  };
   const [fanOn, setFanOn] = useState(true);
   const [lightsOn, setLightsOn] = useState(true);
   const [istNow, setIstNow] = useState(() => new Date());
@@ -70,7 +78,7 @@ export const DashboardPlaceholder: React.FC<DashboardPlaceholderProps> = ({
   const isSubTabActive = Boolean(searchParams.get('tab'));
 
   return (
-    <div className="bms-shell-with-sidebar">
+    <div className={`bms-shell-with-sidebar ${darkMode ? 'bm-theme-dark' : ''}`}>
       <BmsSidebar
         mobileOpen={mobileSidebarOpen}
         onCloseMobile={() => setMobileSidebarOpen(false)}
@@ -100,18 +108,87 @@ export const DashboardPlaceholder: React.FC<DashboardPlaceholderProps> = ({
           <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
             <button
               type="button"
-              className="bms-sb-mobile-trigger"
               onClick={() => setMobileSidebarOpen(true)}
-              aria-label="Open BMS navigation sidebar"
+              aria-label="Open sidebar sections"
+              title="Open sidebar"
+              style={{
+                width: 36,
+                height: 36,
+                borderRadius: 9,
+                border: darkMode ? '1px solid #3f3f46' : '1px solid #cbd5e1',
+                background: darkMode ? '#27272a' : '#ffffff',
+                color: darkMode ? '#f4f4f5' : '#0f172a',
+                display: 'inline-flex',
+                alignItems: 'center',
+                justifyContent: 'center',
+                cursor: 'pointer',
+                flexShrink: 0,
+              }}
             >
-              <Menu size={17} />
-              <span>Menu</span>
+              <Menu size={18} />
             </button>
-            <div style={{ fontWeight: 700, fontSize: 13.5, color: '#0f172a' }}>
-              BMS SENTINELAI-X
+            <div style={{ display: 'flex', alignItems: 'center', gap: 6, fontSize: 13.5 }}>
+              <span style={{ color: '#64748b', fontWeight: 500 }}>
+                {adminTab.startsWith('dash-')
+                  ? 'Dashboard'
+                  : adminTab.startsWith('bm-')
+                  ? 'Building Management'
+                  : adminTab.startsWith('dev-')
+                  ? 'Devices & Systems'
+                  : adminTab.startsWith('ops-')
+                  ? 'Operations'
+                  : adminTab.startsWith('rep-')
+                  ? 'Reports & Analytics'
+                  : 'Administration'}
+              </span>
+              <span style={{ color: '#94a3b8' }}>›</span>
+              <span style={{ fontWeight: 700, color: '#0f172a' }}>
+                {(() => {
+                  const labels: Record<string, string> = {
+                    'dash-live-monitoring': 'Live Monitoring',
+                    'dash-active-alerts': 'Active Alerts',
+                    'dash-recent-activities': 'Recent Activities',
+                    'bm-room-management': 'Room Management',
+                    'bm-room-monitoring': 'Room Monitoring',
+                    'rep-building': 'Building Reports',
+                    'rep-floor': 'Floor Reports',
+                    'rep-room': 'Room Reports',
+                    'rep-device': 'Device Reports',
+                    'rep-energy': 'Energy Reports',
+                    'rep-environmental': 'Environmental Reports',
+                    'rep-fault-performance': 'Fault & Performance Reports',
+                    users: 'User Management',
+                    roles: 'Role & Permissions',
+                    devices: 'Device Configuration',
+                    system: 'System Configuration',
+                    audit: 'Audit Logs',
+                  };
+                  return labels[adminTab] || portalTitle;
+                })()}
+              </span>
             </div>
           </div>
           <div style={{ display: 'flex', alignItems: 'center', gap: 10, flexWrap: 'wrap', justifyContent: 'flex-end' }}>
+            <button
+              type="button"
+              onClick={toggleTheme}
+              aria-label={darkMode ? 'Switch to light theme' : 'Switch to dark theme'}
+              title={darkMode ? 'Light mode' : 'Dark mode'}
+              style={{
+                width: 34,
+                height: 34,
+                borderRadius: 9,
+                border: '1px solid #cbd5e1',
+                background: darkMode ? '#1e293b' : '#ffffff',
+                color: darkMode ? '#f8fafc' : '#334155',
+                display: 'inline-flex',
+                alignItems: 'center',
+                justifyContent: 'center',
+                cursor: 'pointer',
+              }}
+            >
+              {darkMode ? <Sun size={16} /> : <Moon size={16} />}
+            </button>
             <button
               type="button"
               onClick={() => setChatbotOpen(true)}
@@ -238,7 +315,7 @@ export const DashboardPlaceholder: React.FC<DashboardPlaceholderProps> = ({
               <SectionSubView tab={adminTab as SectionTabKey} />
             )}
 
-            {user?.role === 'super_admin' &&
+            {(user?.role === 'super_admin' || user?.role === 'building_manager') &&
               !adminTab.startsWith('dash-') &&
               !adminTab.startsWith('bm-') &&
               !adminTab.startsWith('dev-') &&

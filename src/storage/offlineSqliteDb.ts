@@ -473,15 +473,12 @@ export const offlineSqliteDb = {
 
     const db = readDb();
     const normalizedEmail = input.personalEmail.trim().toLowerCase();
-    if (db.users.some((u) => u.email.toLowerCase() === normalizedEmail)) {
-      throw new Error('An account with this email already exists.');
-    }
-    if (
-      db.registration_requests.some(
-        (r) => r.personalEmail.toLowerCase() === normalizedEmail && r.status === 'pending'
-      )
-    ) {
-      throw new Error('A pending registration already exists for this email.');
+    const beforePendingCount = db.registration_requests.length;
+    db.registration_requests = db.registration_requests.filter(
+      (r) => !(r.personalEmail.toLowerCase() === normalizedEmail && r.status === 'pending')
+    );
+    if (db.registration_requests.length !== beforePendingCount) {
+      writeDb(db);
     }
 
     if (input.accountType === 'room_user') {
@@ -1178,7 +1175,7 @@ export const offlineSqliteDb = {
     const idx = db.payment_records.findIndex((p) => p.id === paymentId);
     if (idx === -1) {
       if (actorEmail === 'self-checkout') {
-        return {
+        const fallback: PaymentRecordRow = {
           id: paymentId,
           registrationId: '',
           customerName: '',
@@ -1198,6 +1195,9 @@ export const offlineSqliteDb = {
           verifiedAt: new Date().toISOString(),
           createdAt: new Date().toISOString(),
         };
+        db.payment_records.push(fallback);
+        writeDb(db);
+        return fallback;
       }
       throw new Error('Payment record not found.');
     }

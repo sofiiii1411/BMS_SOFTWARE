@@ -98,6 +98,9 @@ export const BuildingManagementPage: React.FC = () => {
     setRouteState(next);
     setMobileOpen(false);
     const hash = formatBuildingHash(next);
+    if (user?.role === 'room_user' && next.view !== 'room') {
+      return;
+    }
     if (next.view === 'room') {
       navigate(`/dashboard/room/${next.roomNumber}${hash}`);
     } else if (next.view === 'floor') {

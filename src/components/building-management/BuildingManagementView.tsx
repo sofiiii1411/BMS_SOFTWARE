@@ -75,6 +75,8 @@ export const BuildingManagementView: React.FC<BuildingManagementViewProps> = ({
   const isRoomScoped = userRole === 'room_user';
   const [searchQuery, setSearchQuery] = useState('');
   const [refreshTick, setRefreshTick] = useState(0);
+  const [editingExpiryRoom, setEditingExpiryRoom] = useState<number | null>(null);
+  const [customExpiryValue, setCustomExpiryValue] = useState('');
   const contentRef = useRef<HTMLDivElement | null>(null);
   const buildingIframeRef = useRef<HTMLIFrameElement | null>(null);
   const tourIframeRef = useRef<HTMLIFrameElement | null>(null);
@@ -231,6 +233,156 @@ export const BuildingManagementView: React.FC<BuildingManagementViewProps> = ({
               <div><strong>Email:</strong> {bookedUser?.email || roomPayment?.customerEmail || 'N/A'}</div>
               {bookedUser?.password && (
                 <div><strong>Password:</strong> {bookedUser.password}</div>
+              )}
+              {(bookedUser?.access_started_at || bookedUser?.access_expires_at) && (
+                <table
+                  style={{
+                    width: '100%',
+                    borderCollapse: 'collapse',
+                    marginTop: 6,
+                    fontSize: 10,
+                    border: '1px solid rgba(148, 163, 184, 0.35)',
+                  }}
+                >
+                  <tbody>
+                    <tr>
+                      <td style={{ padding: '3px 6px', fontWeight: 700, borderBottom: '1px solid rgba(148, 163, 184, 0.25)' }}>
+                        Booked
+                      </td>
+                      <td style={{ padding: '3px 6px', borderBottom: '1px solid rgba(148, 163, 184, 0.25)' }}>
+                        {bookedUser.access_started_at
+                          ? new Date(bookedUser.access_started_at).toLocaleString('en-IN', { timeZone: 'Asia/Kolkata', hour12: true, day: '2-digit', month: 'short', hour: '2-digit', minute: '2-digit' })
+                          : '—'}
+                      </td>
+                    </tr>
+                    <tr>
+                      <td style={{ padding: '3px 6px', fontWeight: 700 }}>
+                        Expiry
+                      </td>
+                      <td style={{ padding: '3px 6px' }}>
+                        {bookedUser.access_expires_at
+                          ? new Date(bookedUser.access_expires_at).toLocaleString('en-IN', { timeZone: 'Asia/Kolkata', hour12: true, day: '2-digit', month: 'short', hour: '2-digit', minute: '2-digit' })
+                          : '—'}
+                      </td>
+                    </tr>
+                  </tbody>
+                </table>
+              )}
+              {canManageRooms && bookedUser && (
+                <div
+                  onClick={(e) => e.stopPropagation()}
+                  style={{ display: 'flex', flexDirection: 'column', gap: 6, marginTop: 6 }}
+                >
+                  {editingExpiryRoom === room.roomNumber ? (
+                    <div style={{ display: 'flex', flexDirection: 'column', gap: 5 }}>
+                      <input
+                        type="datetime-local"
+                        value={customExpiryValue}
+                        onChange={(e) => setCustomExpiryValue(e.target.value)}
+                        style={{
+                          width: '100%',
+                          padding: '4px 6px',
+                          borderRadius: 6,
+                          border: '1px solid #64748b',
+                          background: '#ffffff',
+                          color: '#0f172a',
+                          fontSize: 10.5,
+                        }}
+                      />
+                      <div style={{ display: 'flex', gap: 5 }}>
+                        <button
+                          type="button"
+                          onClick={() => {
+                            if (!customExpiryValue) return;
+                            const iso = new Date(customExpiryValue).toISOString();
+                            offlineSqliteDb.changeExpiryDate(bookedUser.uid, iso, userRole || 'manager');
+                            setEditingExpiryRoom(null);
+                            setRefreshTick((v) => v + 1);
+                          }}
+                          style={{
+                            flex: 1,
+                            padding: '4px 6px',
+                            borderRadius: 6,
+                            border: 'none',
+                            background: '#059669',
+                            color: '#ffffff',
+                            fontSize: 10.5,
+                            fontWeight: 700,
+                            cursor: 'pointer',
+                          }}
+                        >
+                          Save
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => setEditingExpiryRoom(null)}
+                          style={{
+                            flex: 1,
+                            padding: '4px 6px',
+                            borderRadius: 6,
+                            border: '1px solid #64748b',
+                            background: 'transparent',
+                            color: 'inherit',
+                            fontSize: 10.5,
+                            fontWeight: 600,
+                            cursor: 'pointer',
+                          }}
+                        >
+                          Cancel
+                        </button>
+                      </div>
+                    </div>
+                  ) : (
+                    <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap' }}>
+                      <button
+                        type="button"
+                        onClick={() => {
+                          const base = bookedUser.access_expires_at
+                            ? new Date(bookedUser.access_expires_at)
+                            : new Date();
+                          const localIso = new Date(base.getTime() - base.getTimezoneOffset() * 60000)
+                            .toISOString()
+                            .slice(0, 16);
+                          setCustomExpiryValue(localIso);
+                          setEditingExpiryRoom(room.roomNumber);
+                        }}
+                        style={{
+                          flex: 1,
+                          padding: '4px 6px',
+                          borderRadius: 6,
+                          border: 'none',
+                          background: '#2563eb',
+                          color: '#ffffff',
+                          fontSize: 10.5,
+                          fontWeight: 700,
+                          cursor: 'pointer',
+                        }}
+                      >
+                        Set Expiry
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => {
+                          offlineSqliteDb.revokeAccessImmediately(bookedUser.uid, userRole || 'manager');
+                          setRefreshTick((v) => v + 1);
+                        }}
+                        style={{
+                          flex: 1,
+                          padding: '4px 6px',
+                          borderRadius: 6,
+                          border: 'none',
+                          background: '#dc2626',
+                          color: '#ffffff',
+                          fontSize: 10.5,
+                          fontWeight: 700,
+                          cursor: 'pointer',
+                        }}
+                      >
+                        Close Expiry
+                      </button>
+                    </div>
+                  )}
+                </div>
               )}
               {roomPayment && (
                 <>
@@ -482,7 +634,7 @@ export const BuildingManagementView: React.FC<BuildingManagementViewProps> = ({
     <div className="bm-shell">
       <div className="bm-topbar bm-topbar--slim">
         <div className="bm-nav-actions">
-          {onOpenMobileMenu && (
+          {!rightControls && onOpenMobileMenu && (
             <button
               type="button"
               className="bm-btn bm-mobile-only-btn"
@@ -534,7 +686,7 @@ export const BuildingManagementView: React.FC<BuildingManagementViewProps> = ({
         </div>
 
         <div className="bm-nav-actions">
-          {onOpenMobileMenu && (
+          {!rightControls && onOpenMobileMenu && (
             <button
               type="button"
               className="bm-btn bm-mobile-only-btn"

@@ -5,6 +5,7 @@ import { formatIST, formatRemainingTime } from '../../utils/istTime';
 export const AccountLifecyclePanel: React.FC<{ actorEmail: string }> = ({ actorEmail }) => {
   const [tick, setTick] = useState(0);
   const [filter, setFilter] = useState<'all' | 'active' | 'today' | 'soon' | 'expired' | 'scheduled' | 'deleted'>('all');
+  const [audience, setAudience] = useState<'customers' | 'workers'>('customers');
   const [customDaysMap, setCustomDaysMap] = useState<Record<string, string>>({});
 
   const refresh = () => setTick((t) => t + 1);
@@ -25,7 +26,18 @@ export const AccountLifecyclePanel: React.FC<{ actorEmail: string }> = ({ actorE
     return diff > 0 && diff <= 3 * 24 * 3600 * 1000;
   };
 
+  const isPermanentAccount = (u: OfflineUserRow) =>
+    Boolean(u.is_permanent) ||
+    u.email.toLowerCase().endsWith('@sentinelai-x.com') ||
+    !u.access_expires_at;
+
+  const customerCount = accounts.filter((u: OfflineUserRow) => !isPermanentAccount(u)).length;
+  const workerCount = accounts.length - customerCount;
+
   const filtered = accounts.filter((u: OfflineUserRow) => {
+    const isCustomer = !isPermanentAccount(u);
+    if (audience === 'customers' && !isCustomer) return false;
+    if (audience === 'workers' && isCustomer) return false;
     if (filter === 'active') return u.account_status === 'active';
     if (filter === 'today') return u.account_status === 'active' && isToday(u.access_expires_at);
     if (filter === 'soon') return u.account_status === 'active' && isSoon(u.access_expires_at);
@@ -50,7 +62,7 @@ export const AccountLifecyclePanel: React.FC<{ actorEmail: string }> = ({ actorE
 
   return (
     <section style={{ marginTop: 28, padding: 20, borderRadius: 14, background: '#ffffff', border: '1px solid #e2e8f0', color: '#0f172a' }}>
-      <h2 style={{ margin: '0 0 12px', fontSize: 18, fontWeight: 700 }}>
+      <h2 style={{ margin: '0 0 12px', fontSize: 18, fontWeight: 700, color: '#6d28d9' }}>
         ACCOUNT LIFECYCLE MANAGEMENT
       </h2>
 
@@ -84,6 +96,41 @@ export const AccountLifecyclePanel: React.FC<{ actorEmail: string }> = ({ actorE
           </div>
         </div>
       )}
+
+      <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', marginBottom: 12 }}>
+        <button
+          type="button"
+          onClick={() => { setAudience('customers'); setFilter('all'); }}
+          style={{
+            padding: '7px 14px',
+            borderRadius: 10,
+            border: audience === 'customers' ? '2px solid #6d28d9' : '1px solid #cbd5e1',
+            background: audience === 'customers' ? '#f5f3ff' : '#ffffff',
+            color: audience === 'customers' ? '#6d28d9' : '#334155',
+            fontSize: 12.5,
+            fontWeight: 700,
+            cursor: 'pointer',
+          }}
+        >
+          Customers / Room Bookers ({customerCount})
+        </button>
+        <button
+          type="button"
+          onClick={() => { setAudience('workers'); setFilter('all'); }}
+          style={{
+            padding: '7px 14px',
+            borderRadius: 10,
+            border: audience === 'workers' ? '2px solid #059669' : '1px solid #cbd5e1',
+            background: audience === 'workers' ? '#ecfdf5' : '#ffffff',
+            color: audience === 'workers' ? '#059669' : '#334155',
+            fontSize: 12.5,
+            fontWeight: 700,
+            cursor: 'pointer',
+          }}
+        >
+          Workers / Building Owners ({workerCount})
+        </button>
+      </div>
 
       <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', marginBottom: 14 }}>
         {(
@@ -145,11 +192,16 @@ export const AccountLifecyclePanel: React.FC<{ actorEmail: string }> = ({ actorE
                     <div style={{ color: '#64748b', fontSize: 11.5 }}>{u.email}</div>
                   </td>
                   <td style={{ padding: 8 }}>{u.assignedRoom ? `Room ${u.assignedRoom}` : `Floor ${u.assignedFloor}`}</td>
-                  <td style={{ padding: 8 }}>{u.access_expires_at ? formatIST(u.access_expires_at) : '—'}</td>
-                  <td style={{ padding: 8 }}>{formatRemainingTime(u.access_expires_at, nowMs)}</td>
-                  <td style={{ padding: 8 }}>{u.deletion_scheduled_at ? formatIST(u.deletion_scheduled_at) : '—'}</td>
-                  <td style={{ padding: 8, fontWeight: 600 }}>{u.account_status || 'active'}</td>
+                  <td style={{ padding: 8 }}>{isPermanentAccount(u) ? '—' : u.access_expires_at ? formatIST(u.access_expires_at) : '—'}</td>
+                  <td style={{ padding: 8 }}>{isPermanentAccount(u) ? 'Permanent' : formatRemainingTime(u.access_expires_at, nowMs)}</td>
+                  <td style={{ padding: 8 }}>{isPermanentAccount(u) ? '—' : u.deletion_scheduled_at ? formatIST(u.deletion_scheduled_at) : '—'}</td>
+                  <td style={{ padding: 8, fontWeight: 600 }}>{isPermanentAccount(u) ? 'active' : u.account_status || 'active'}</td>
                   <td style={{ padding: 8 }}>
+                    {isPermanentAccount(u) ? (
+                      <span style={{ display: 'inline-block', padding: '4px 10px', borderRadius: 999, fontSize: 11, fontWeight: 700, background: '#dcfce7', color: '#15803d', border: '1px solid #86efac' }}>
+                        Permanent (No Expiry)
+                      </span>
+                    ) : (
                     <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap' }}>
                       {u.account_status !== 'deleted' && (
                         <>
@@ -167,6 +219,7 @@ export const AccountLifecyclePanel: React.FC<{ actorEmail: string }> = ({ actorE
                         <button type="button" onClick={() => { offlineSqliteDb.permanentlyDeleteAccount(u.uid, actorEmail); refresh(); }} style={{ padding: '4px 8px', fontSize: 11, borderRadius: 4, background: '#dc2626', color: '#fff', border: 'none', cursor: 'pointer' }}>Delete</button>
                       )}
                     </div>
+                    )}
                   </td>
                 </tr>
               ))

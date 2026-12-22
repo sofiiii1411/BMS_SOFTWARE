@@ -94,9 +94,23 @@ export const BmsSidebar: React.FC<BmsSidebarProps> = ({ mobileOpen, onCloseMobil
   const [expandedFloorId, setExpandedFloorId] = useState<string | null>(null);
   const [activeItemId, setActiveItemId] = useState<string>('dash-building-overview');
 
-  // Synchronize active section/floor/room cleanly with current route
+  // Synchronize active section/floor/room cleanly with current route + query tab
   useEffect(() => {
     const path = location.pathname;
+    const full = `${path}${location.search}`;
+    const exactSection = BMS_SIDEBAR_SECTIONS.find((sec) =>
+      sec.items.some((it) => it.route === full || (location.search && it.route === location.search))
+    );
+    if (exactSection) {
+      const exactItem = exactSection.items.find(
+        (it) => it.route === full || (location.search && it.route === location.search)
+      );
+      if (exactItem) {
+        setExpandedSectionId(exactSection.id);
+        setActiveItemId(exactItem.id);
+        return;
+      }
+    }
     if (path.startsWith('/dashboard/room/')) {
       const roomNum = Number(path.split('/').pop());
       const floorNum = Math.floor(roomNum / 100);
@@ -124,7 +138,7 @@ export const BmsSidebar: React.FC<BmsSidebarProps> = ({ mobileOpen, onCloseMobil
       setExpandedSectionId('dashboard');
       setActiveItemId('dash-building-overview');
     }
-  }, [location.pathname]);
+  }, [location.pathname, location.search]);
 
   const handleToggleSection = (sectionId: string) => {
     if (collapsed) {
@@ -151,6 +165,9 @@ export const BmsSidebar: React.FC<BmsSidebarProps> = ({ mobileOpen, onCloseMobil
   const handleFloorClick = (floor: SidebarFloorItem) => {
     setExpandedFloorId((prev) => (prev === floor.id ? null : floor.id));
     setActiveItemId(floor.id);
+    if (user?.role === 'room_user') {
+      return;
+    }
     navigate(floor.route);
     onCloseMobile();
   };

@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { getRoomName } from '../../data/buildingDirectory';
 import { offlineSqliteDb, BhkCategory, PaymentStatus } from '../../storage/offlineSqliteDb';
 import { formatIST } from '../../utils/istTime';
 
@@ -79,21 +80,35 @@ export const AdminBillingPanel: React.FC<{ actorEmail: string }> = ({ actorEmail
                 </tr>
               </thead>
               <tbody>
-                {rooms.map((r) => (
+                {rooms.map((r) => {
+                  const BOOKABLE_SET = new Set([201, 202, 203, 207, 208, 401, 402, 403, 501]);
+                  const isBhk = BOOKABLE_SET.has(r.roomNumber);
+                  return (
                   <tr key={r.roomNumber} style={{ borderBottom: '1px solid #f1f5f9' }}>
-                    <td style={{ padding: 8, fontWeight: 600 }}>Room {r.roomNumber}</td>
+                    <td style={{ padding: 8, fontWeight: 600 }}>
+                      Room {r.roomNumber}
+                      <span style={{ display: 'block', fontSize: 11, fontWeight: 500, color: '#64748b' }}>
+                        {getRoomName(r.roomNumber)}
+                      </span>
+                    </td>
                     <td style={{ padding: 8 }}>
-                      <select
-                        value={r.bhk}
-                        onChange={(e) => {
-                          offlineSqliteDb.updateRoomConfig(r.roomNumber, { bhk: e.target.value as BhkCategory }, actorEmail);
-                          refresh();
-                        }}
-                        style={{ padding: '4px 8px', borderRadius: 6, border: '1px solid #cbd5e1', fontSize: 12 }}
-                      >
-                        <option value="1 BHK">1 BHK</option>
-                        <option value="2 BHK">2 BHK</option>
-                      </select>
+                      {isBhk ? (
+                        <select
+                          value={r.bhk}
+                          onChange={(e) => {
+                            offlineSqliteDb.updateRoomConfig(r.roomNumber, { bhk: e.target.value as BhkCategory }, actorEmail);
+                            refresh();
+                          }}
+                          style={{ padding: '4px 8px', borderRadius: 6, border: '1px solid #cbd5e1', fontSize: 12 }}
+                        >
+                          <option value="1 BHK">1 BHK</option>
+                          <option value="2 BHK">2 BHK</option>
+                        </select>
+                      ) : (
+                        <span style={{ fontSize: 12, color: '#64748b', fontWeight: 600 }}>
+                          {getRoomName(r.roomNumber)} (Non-BHK)
+                        </span>
+                      )}
                     </td>
                     <td style={{ padding: 8 }}>
                       <button
@@ -117,7 +132,8 @@ export const AdminBillingPanel: React.FC<{ actorEmail: string }> = ({ actorEmail
                       </button>
                     </td>
                   </tr>
-                ))}
+                  );
+                })}
               </tbody>
             </table>
           </div>

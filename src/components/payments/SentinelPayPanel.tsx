@@ -322,37 +322,6 @@ export const SentinelPayPanel: React.FC<SentinelPayPanelProps> = ({
             </button>
           </form>
 
-          {/* Mode B: Localhost-only TEST MODE Simulator */}
-          {simulatorEnabled && (
-            <div style={{ paddingTop: 6, borderTop: '1px dashed #cbd5e1' }}>
-              <div style={{ fontSize: 10.5, fontWeight: 700, color: '#b45309', marginBottom: 4 }}>
-                TEST MODE Simulator (Localhost Only):
-              </div>
-              <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap' }}>
-                {(['success', 'pending', 'failed', 'cancelled', 'expired'] as const).map((sc) => (
-                  <button
-                    key={sc}
-                    type="button"
-                    disabled={busy}
-                    onClick={() => void handleSimulate(sc)}
-                    style={{
-                      padding: '4px 8px',
-                      borderRadius: 6,
-                      border: '1px solid #cbd5e1',
-                      background: '#ffffff',
-                      color: '#0f172a',
-                      fontSize: 10.5,
-                      fontWeight: 600,
-                      cursor: 'pointer',
-                      textTransform: 'capitalize',
-                    }}
-                  >
-                    {sc}
-                  </button>
-                ))}
-              </div>
-            </div>
-          )}
         </>
       ) : null}
     </div>

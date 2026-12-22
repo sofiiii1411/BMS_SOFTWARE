@@ -22,7 +22,7 @@ const tableStyle: React.CSSProperties = {
 };
 
 const thStyle: React.CSSProperties = {
-  textAlign: 'left',
+  textAlign: 'center',
   padding: '10px 12px',
   borderBottom: '1px solid #e2e8f0',
   color: '#475569',
@@ -36,6 +36,7 @@ const tdStyle: React.CSSProperties = {
   padding: '10px 12px',
   borderBottom: '1px solid #f1f5f9',
   color: '#0f172a',
+  textAlign: 'center',
 };
 
 const badge = (label: string, bg: string, color: string) => (
@@ -190,9 +191,25 @@ export const AdministrationSubView: React.FC<AdministrationSubViewProps> = ({ ta
   }
 
   // tab === 'audit'
+  const auditRows = offlineSqliteDb.getAuditLogs();
   const payments = offlineSqliteDb.getPaymentRecords();
   const requests = offlineSqliteDb.getRegistrationRequests();
   const logs = [
+    ...auditRows.map((a) => ({
+      id: a.id,
+      time: a.createdAt,
+      actor: a.actor,
+      action: `${a.action}${a.target ? ` → ${a.target}` : ''}${a.details ? ` (${a.details})` : ''}`,
+      type: a.action.includes('PASSWORD')
+        ? 'Password'
+        : a.action.includes('EXPIRY') || a.action.includes('EXTEND') || a.action.includes('REVOKE')
+        ? 'Expiry'
+        : a.action.includes('PAYMENT')
+        ? 'Payment'
+        : a.action.includes('LOGIN') || a.action.includes('USB')
+        ? 'Auth'
+        : 'Audit',
+    })),
     ...payments.map((p) => ({
       id: `PAY-${p.id}`,
       time: p.createdAt,
@@ -240,7 +257,31 @@ export const AdministrationSubView: React.FC<AdministrationSubViewProps> = ({ ta
                     {badge(l.type, l.type === 'Payment' ? '#fef3c7' : '#e0f2fe', l.type === 'Payment' ? '#92400e' : '#0369a1')}
                   </td>
                   <td style={tdStyle}>{l.actor}</td>
-                  <td style={tdStyle}>{l.action}</td>
+                  <td style={tdStyle}>
+                    {(() => {
+                      const [head, rest] = l.action.split(' (');
+                      const [verb, target] = head.split(' → ');
+                      const detail = rest ? rest.replace(/\)$/, '') : '';
+                      const niceVerb = verb.replace(/_/g, ' ').toLowerCase().replace(/\b\w/g, (c) => c.toUpperCase());
+                      return (
+                        <div style={{ display: 'flex', flexDirection: 'column', gap: 2, alignItems: 'center' }}>
+                          <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 6, flexWrap: 'wrap' }}>
+                            <strong style={{ color: '#0f172a', fontSize: 12.5 }}>{niceVerb}</strong>
+                            {target && (
+                              <span style={{ color: '#6d28d9', fontSize: 12, fontWeight: 600 }}>
+                                {target}
+                              </span>
+                            )}
+                          </div>
+                          {detail && (
+                            <div style={{ color: '#64748b', fontSize: 11.5, lineHeight: 1.35 }}>
+                              {detail}
+                            </div>
+                          )}
+                        </div>
+                      );
+                    })()}
+                  </td>
                 </tr>
               ))}
             </tbody>

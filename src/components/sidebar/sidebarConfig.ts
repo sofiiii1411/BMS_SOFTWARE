@@ -79,19 +79,19 @@ export const BMS_SIDEBAR_SECTIONS: SidebarSection[] = [
       {
         id: 'dash-live-monitoring',
         label: 'Live Monitoring',
-        route: '?tab=dash-live-monitoring',
+        route: '/dashboard/admin?tab=dash-live-monitoring',
         futurePath: '/dashboard/live-monitoring',
       },
       {
         id: 'dash-active-alerts',
         label: 'Active Alerts',
-        route: '?tab=dash-active-alerts',
+        route: '/dashboard/admin?tab=dash-active-alerts',
         futurePath: '/dashboard/active-alerts',
       },
       {
         id: 'dash-recent-activities',
         label: 'Recent Activities',
-        route: '?tab=dash-recent-activities',
+        route: '/dashboard/admin?tab=dash-recent-activities',
         futurePath: '/dashboard/recent-activities',
       },
     ],
@@ -105,7 +105,7 @@ export const BMS_SIDEBAR_SECTIONS: SidebarSection[] = [
       {
         id: 'bm-building-overview',
         label: 'Building Overview',
-        route: '/dashboard/manager',
+        route: '/dashboard/manager?section=building',
         futurePath: '/dashboard/manager',
       },
       {
@@ -118,13 +118,13 @@ export const BMS_SIDEBAR_SECTIONS: SidebarSection[] = [
       {
         id: 'bm-room-management',
         label: 'Room Management',
-        route: '?tab=bm-room-management',
+        route: '/dashboard/admin?tab=bm-room-management',
         futurePath: '/dashboard/room-management',
       },
       {
         id: 'bm-room-monitoring',
         label: 'Room Monitoring',
-        route: '?tab=bm-room-monitoring',
+        route: '/dashboard/admin?tab=bm-room-monitoring',
         futurePath: '/dashboard/room-monitoring',
       },
     ],

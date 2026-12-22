@@ -41,8 +41,10 @@
 .bms-sb-brand {
   display: flex;
   align-items: center;
-  gap: 10px;
+  gap: 8px;
   min-width: 0;
+  flex: 1;
+  overflow: hidden;
 }
 
 .bms-sb-brand-dot {
@@ -58,17 +60,20 @@
   display: flex;
   flex-direction: column;
   line-height: 1.15;
+  min-width: 0;
+  overflow: hidden;
 }
 
 .bms-sb-brand img {
-  width: 38px !important;
-  height: 38px !important;
+  width: 32px !important;
+  height: 32px !important;
+  flex-shrink: 0;
 }
 
 .bms-sb-brand-copy strong {
-  font-size: 14px;
+  font-size: 13px;
   font-weight: 800;
-  letter-spacing: 0.02em;
+  letter-spacing: 0;
   white-space: nowrap;
   background: linear-gradient(120deg, #1d4ed8 0%, #0284c7 45%, #6d28d9 100%);
   -webkit-background-clip: text;
@@ -614,4 +619,151 @@
   line-height: 1.1;
   text-align: center;
   letter-spacing: 0.01em;
+}
+
+/* Global Dark Mode Theme (Applies to all dashboards, sections, and roles) */
+.bm-theme-dark,
+.bm-theme-dark .bms-shell-main,
+.bm-theme-dark .bms-portal-shell {
+  background: #141417 !important;
+  color: #f4f4f5 !important;
+}
+
+.bm-theme-dark .bms-portal-card,
+.bm-theme-dark .bms-shell-main > div:first-child {
+  background: #1c1c21 !important;
+  border-color: #2e2e36 !important;
+  color: #f4f4f5 !important;
+}
+
+.bm-theme-dark .bms-portal-card section,
+.bm-theme-dark .bms-portal-card > div[style*='background: rgb(255, 255, 255)'],
+.bm-theme-dark .bms-portal-card div[style*='background: #ffffff'],
+.bm-theme-dark .bms-portal-card div[style*='background:#ffffff'] {
+  background: #1e1e24 !important;
+  border-color: #32323c !important;
+  color: #f4f4f5 !important;
+}
+
+.bm-theme-dark .bms-portal-card th {
+  color: #cbd5e1 !important;
+  border-bottom-color: #32323c !important;
+}
+
+.bm-theme-dark .bms-portal-card td {
+  color: #e4e4e7 !important;
+  border-bottom-color: #2a2a33 !important;
+}
+
+.bm-theme-dark .bms-sb,
+.bm-theme-dark .bms-sidebar,
+.bm-theme-dark .bms-sb-header,
+.bm-theme-dark .bms-sb-nav,
+.bm-theme-dark .bms-sb-user-footer {
+  background: #18181b !important;
+  border-color: #2e2e36 !important;
+  color: #f4f4f5 !important;
+}
+
+.bm-theme-dark .bms-sb-section-btn,
+.bm-theme-dark .bms-sb-subitem-btn,
+.bm-theme-dark .bms-sb-floor-btn,
+.bm-theme-dark .bms-sb-room-btn,
+.bm-theme-dark .bms-sb-user-name {
+  color: #f4f4f5 !important;
+}
+
+.bm-theme-dark .bms-sb-user-email,
+.bm-theme-dark .bms-sb-floor-range {
+  color: #a1a1aa !important;
+}
+
+.bm-theme-dark .bms-sb-section-btn:hover,
+.bm-theme-dark .bms-sb-subitem-btn:hover,
+.bm-theme-dark .bms-sb-floor-btn:hover,
+.bm-theme-dark .bms-sb-room-btn:hover {
+  background: #27272a !important;
+  color: #ffffff !important;
+}
+
+.bm-theme-dark .bms-sb-section-btn.active,
+.bm-theme-dark .bms-sb-subitem-btn.active,
+.bm-theme-dark .bms-sb-floor-btn.active,
+.bm-theme-dark .bms-sb-room-btn.active {
+  background: #2b2140 !important;
+  color: #e9d5ff !important;
+}
+
+.bm-theme-dark .bms-sb-logout-btn,
+.bm-theme-dark .bms-sb-collapse-btn {
+  background: #27272a !important;
+  border-color: #3f3f46 !important;
+  color: #f4f4f5 !important;
+}
+
+/* Dark Mode: crisp sidebar icons + dark card surfaces (prevents white-on-white text) */
+.bm-theme-dark .bms-sb-section-icon,
+.bm-theme-dark .bms-sb-subitem-icon,
+.bm-theme-dark .bms-sb-chevron,
+.bm-theme-dark .bms-sb-section-icon svg,
+.bm-theme-dark .bms-sb-subitem-icon svg,
+.bm-theme-dark .bms-sb-chevron svg {
+  color: #e4e4e7 !important;
+  stroke: #e4e4e7 !important;
+}
+
+.bm-theme-dark .bms-sb-section-btn.active .bms-sb-section-icon,
+.bm-theme-dark .bms-sb-section-btn.active .bms-sb-section-icon svg,
+.bm-theme-dark .bms-sb-subitem-btn.active .bms-sb-subitem-icon,
+.bm-theme-dark .bms-sb-subitem-btn.active .bms-sb-subitem-icon svg {
+  color: #c4b5fd !important;
+  stroke: #c4b5fd !important;
+}
+
+.bm-theme-dark .bms-portal-card div[style*='background: rgb(255, 255, 255)'],
+.bm-theme-dark .bms-portal-card div[style*='background-color: rgb(255, 255, 255)'],
+.bm-theme-dark .bms-portal-card div[style*='background: #ffffff'],
+.bm-theme-dark .bms-portal-card div[style*='background:#ffffff'],
+.bm-theme-dark .bms-portal-card div[style*='background: white'],
+.bm-theme-dark .bms-portal-card div[style*='background: rgb(248, 250, 252)'],
+.bm-theme-dark .bms-portal-card div[style*='background: #f8fafc'] {
+  background: #1e1e24 !important;
+  border-color: #32323c !important;
+  color: #f4f4f5 !important;
+}
+
+.bm-theme-dark .bms-portal-card h2,
+.bm-theme-dark .bms-portal-card h3,
+.bm-theme-dark .bms-portal-card strong {
+  color: #f8fafc !important;
+}
+
+.bm-theme-dark .bms-portal-card p {
+  color: #cbd5e1 !important;
+}
+
+.bm-theme-dark .bms-portal-card div[style*='color: rgb(15, 23, 42)'],
+.bm-theme-dark .bms-portal-card div[style*='color: #0f172a'],
+.bm-theme-dark .bms-portal-card div[style*='color:#0f172a'],
+.bm-theme-dark .bms-portal-card div[style*='color: rgb(30, 41, 59)'],
+.bm-theme-dark .bms-portal-card div[style*='color: #1e293b'],
+.bm-theme-dark .bms-portal-card div[style*='color:#1e293b'],
+.bm-theme-dark .bms-portal-card div[style*='color: rgb(51, 65, 85)'],
+.bm-theme-dark .bms-portal-card div[style*='color: #334155'],
+.bm-theme-dark .bms-portal-card div[style*='color:#334155'],
+.bm-theme-dark .bms-portal-card span[style*='color: rgb(15, 23, 42)'],
+.bm-theme-dark .bms-portal-card span[style*='color: #0f172a'],
+.bm-theme-dark .bms-portal-card span[style*='color:#0f172a'],
+.bm-theme-dark .bms-portal-card td[style*='color: rgb(15, 23, 42)'],
+.bm-theme-dark .bms-portal-card td[style*='color: #0f172a'] {
+  color: #f8fafc !important;
+}
+
+.bm-theme-dark .bms-portal-card div[style*='color: rgb(71, 85, 105)'],
+.bm-theme-dark .bms-portal-card div[style*='color: #475569'],
+.bm-theme-dark .bms-portal-card div[style*='color: rgb(100, 116, 139)'],
+.bm-theme-dark .bms-portal-card div[style*='color: #64748b'],
+.bm-theme-dark .bms-portal-card span[style*='color: rgb(100, 116, 139)'],
+.bm-theme-dark .bms-portal-card span[style*='color: #64748b'] {
+  color: #cbd5e1 !important;
 }

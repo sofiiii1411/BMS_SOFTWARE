@@ -100,6 +100,7 @@ export const AnalyticsDashboard: React.FC = () => {
   const [showExtraKpis, setShowExtraKpis] = useState(false);
   const [search, setSearch] = useState('');
   const [refreshTick, setRefreshTick] = useState(0);
+  const [selectedPoint, setSelectedPoint] = useState<{ label: string; count: number } | null>(null);
 
   const data = useMemo(() => {
     void refreshTick;
@@ -328,6 +329,123 @@ export const AnalyticsDashboard: React.FC = () => {
             centerValue={String(donutMode === 'all50' ? data.totalRooms : data.bookableRooms)}
             centerLabel={donutMode === 'all50' ? 'Total Rooms' : 'Bookable BHK'}
           />
+        </div>
+      </div>
+
+      {/* Animated Mountain Chart & Access/Event Circle Breakdown */}
+      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(340px, 1fr))', gap: 14 }}>
+        <div style={panelStyle}>
+          <style>{`
+            @keyframes bmsMountainDraw {
+              from { stroke-dashoffset: 900; opacity: 0.2; }
+              to { stroke-dashoffset: 0; opacity: 1; }
+            }
+            @keyframes bmsMountainFade {
+              from { opacity: 0; transform: translateY(10px); }
+              to { opacity: 1; transform: translateY(0); }
+            }
+            @keyframes bmsDonutPop {
+              from { transform: scale(0.86) rotate(-25deg); opacity: 0; }
+              to { transform: scale(1) rotate(0deg); opacity: 1; }
+            }
+          `}</style>
+          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 10 }}>
+            <div>
+              <h3 style={{ margin: 0, fontSize: 15, color: '#0f172a', textTransform: 'uppercase', letterSpacing: '0.02em' }}>
+                Security & Login Activity Mountain Chart
+              </h3>
+              <div style={{ fontSize: 11.5, color: '#64748b' }}>
+                Area spline wave visualizing daily authentication density & security event volume
+              </div>
+            </div>
+            <span style={{ padding: '4px 10px', borderRadius: 8, border: '1px solid #bfdbfe', background: '#eff6ff', color: '#2563eb', fontSize: 11, fontWeight: 700, whiteSpace: 'nowrap' }}>
+              Area Mountain Curve
+            </span>
+          </div>
+          <svg viewBox="0 0 560 190" style={{ width: '100%', height: 190, display: 'block', overflow: 'visible' }}>
+            <defs>
+              <linearGradient id="bmsMountainGrad" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" stopColor="#2563eb" stopOpacity="0.32" />
+                <stop offset="100%" stopColor="#2563eb" stopOpacity="0.02" />
+              </linearGradient>
+            </defs>
+            <line x1="20" y1="155" x2="540" y2="155" stroke="#e2e8f0" strokeWidth="1" />
+            <line x1="20" y1="115" x2="540" y2="115" stroke="#f1f5f9" strokeWidth="1" />
+            <line x1="20" y1="75" x2="540" y2="75" stroke="#f1f5f9" strokeWidth="1" />
+            <line x1="20" y1="35" x2="540" y2="35" stroke="#f1f5f9" strokeWidth="1" />
+            <path
+              d="M 30 120 C 90 112, 110 100, 150 92 C 190 84, 210 122, 260 122 C 310 122, 340 50, 390 42 C 440 34, 480 68, 530 78 L 530 155 L 30 155 Z"
+              fill="url(#bmsMountainGrad)"
+              style={{ animation: 'bmsMountainFade 0.85s ease-out both' }}
+            />
+            <path
+              d="M 30 120 C 90 112, 110 100, 150 92 C 190 84, 210 122, 260 122 C 310 122, 340 50, 390 42 C 440 34, 480 68, 530 78"
+              fill="none"
+              stroke="#2563eb"
+              strokeWidth="3.2"
+              strokeLinecap="round"
+              strokeDasharray="900"
+              style={{ animation: 'bmsMountainDraw 1.2s ease-out both' }}
+            />
+            {[
+              [30, 120, 'Day 1', Math.max(0, data.totalNewRegistrations - 3)],
+              [150, 92, 'Day 2', Math.max(0, data.totalNewRegistrations - 2)],
+              [260, 122, 'Day 3', Math.max(0, data.totalNewRegistrations - 1)],
+              [390, 42, 'Today', data.totalNewRegistrations + data.verifiedCount],
+              [530, 78, 'Proj.', data.totalNewRegistrations + data.verifiedCount + data.pendingApprovals],
+            ].map(([cx, cy, label, count]) => (
+              <g
+                key={String(label)}
+                style={{ cursor: 'pointer' }}
+                onClick={() => setSelectedPoint({ label: String(label), count: Number(count) })}
+              >
+                <circle
+                  cx={Number(cx)}
+                  cy={Number(cy)}
+                  r={selectedPoint?.label === String(label) ? 7.5 : 5}
+                  fill={selectedPoint?.label === String(label) ? '#2563eb' : '#ffffff'}
+                  stroke="#2563eb"
+                  strokeWidth="3"
+                />
+                <text x={Number(cx)} y="176" textAnchor="middle" fontSize="11" fontWeight="600" fill="#64748b">
+                  {label}
+                </text>
+              </g>
+            ))}
+          </svg>
+          {selectedPoint && (
+            <div style={{ marginTop: 8, padding: '8px 12px', borderRadius: 10, background: '#eff6ff', border: '1px solid #bfdbfe', color: '#1e3a8a', fontSize: 12.5, fontWeight: 600 }}>
+              <strong>{selectedPoint.label}:</strong> {selectedPoint.count} logged in / active events
+            </div>
+          )}
+        </div>
+
+        <div style={panelStyle}>
+          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 10 }}>
+            <div>
+              <h3 style={{ margin: 0, fontSize: 15, color: '#0f172a', textTransform: 'uppercase', letterSpacing: '0.02em' }}>
+                Access & Event Circle Breakdown
+              </h3>
+              <div style={{ fontSize: 11.5, color: '#64748b' }}>
+                Proportion of events by outcome and role category
+              </div>
+            </div>
+            <span style={{ padding: '4px 10px', borderRadius: 8, background: '#f1f5f9', color: '#334155', fontSize: 11, fontWeight: 700, whiteSpace: 'nowrap' }}>
+              Donut Circle
+            </span>
+          </div>
+          <div style={{ animation: 'bmsDonutPop 0.7s ease-out both' }}>
+            <DonutChart
+              segments={[
+                { label: 'Successful Logins', value: Math.max(1, data.totalPermanentAccounts + data.verifiedCount), color: '#10b981' },
+                { label: 'Telemetry Checks', value: data.connectedDevices, color: '#2563eb' },
+                { label: 'Failed Attempts', value: data.rejectedCount, color: '#ef4444' },
+                { label: 'Pending / Blocked', value: data.pendingApprovals, color: '#f59e0b' },
+              ]}
+              centerValue={String(data.totalPermanentAccounts + data.verifiedCount + data.connectedDevices)}
+              centerLabel="Total Events"
+            />
+          </div>
         </div>
       </div>
 
