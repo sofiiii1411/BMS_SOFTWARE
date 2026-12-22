@@ -1,4 +1,4 @@
-const CACHE_NAME = 'sentinelai-x-shell-v4';
+const CACHE_NAME = 'sentinelai-x-shell-v5';
 const SHELL_ASSETS = [
   '/',
   '/index.html',
@@ -8,6 +8,8 @@ const SHELL_ASSETS = [
   '/icons/icon-180x180.png',
   '/icons/icon-192x192.png',
   '/icons/icon-512x512.png',
+  '/virtual-tour-site/index.html',
+  '/virtual-tour-site/assets/8efc2007e2c2d8e5.jpg',
 ];
 
 self.addEventListener('install', (event) => {
