@@ -8,6 +8,7 @@ import {
   getAnalyticsSnapshot,
 } from '../../services/analyticsService';
 import { WebsiteIntelligencePanel } from './WebsiteIntelligencePanel';
+import { ReportsAdvisorBot } from './ReportsAdvisorBot';
 
 const panelStyle: React.CSSProperties = {
   background: '#ffffff',
@@ -101,6 +102,7 @@ export const AnalyticsDashboard: React.FC = () => {
   const [showExtraKpis, setShowExtraKpis] = useState(false);
   const [search, setSearch] = useState('');
   const [refreshTick, setRefreshTick] = useState(0);
+  const [justRefreshed, setJustRefreshed] = useState(false);
   const [selectedPoint, setSelectedPoint] = useState<{ label: string; count: number } | null>(null);
 
   const data = useMemo(() => {
@@ -234,10 +236,34 @@ export const AnalyticsDashboard: React.FC = () => {
           </select>
           <button
             type="button"
-            onClick={() => setRefreshTick((v) => v + 1)}
-            style={{ display: 'inline-flex', alignItems: 'center', gap: 6, padding: '7px 12px', borderRadius: 9, border: '1px solid #cbd5e1', background: '#fff', fontSize: 12.5, fontWeight: 600, cursor: 'pointer' }}
+            onClick={() => {
+              setRefreshTick((v) => v + 1);
+              setJustRefreshed(true);
+              window.setTimeout(() => setJustRefreshed(false), 1500);
+            }}
+            style={{
+              display: 'inline-flex',
+              alignItems: 'center',
+              gap: 6,
+              padding: '7px 12px',
+              borderRadius: 9,
+              border: justRefreshed ? '1px solid #059669' : '1px solid #cbd5e1',
+              background: justRefreshed ? '#dcfce7' : '#fff',
+              color: justRefreshed ? '#166534' : '#0f172a',
+              fontSize: 12.5,
+              fontWeight: 600,
+              cursor: 'pointer',
+              transition: 'all 180ms ease',
+            }}
           >
-            <RefreshCw size={14} /> Refresh
+            <RefreshCw
+              size={14}
+              style={{
+                transform: justRefreshed ? 'rotate(360deg)' : 'rotate(0deg)',
+                transition: 'transform 450ms ease',
+              }}
+            />
+            {justRefreshed ? '✓ Refreshed!' : 'Refresh'}
           </button>
           <button
             type="button"
@@ -366,6 +392,33 @@ export const AnalyticsDashboard: React.FC = () => {
               Area Mountain Curve
             </span>
           </div>
+          <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap', marginBottom: 10 }}>
+            {[
+              { id: 'today', label: 'Today' },
+              { id: 'yesterday', label: 'Yesterday' },
+              { id: '30d', label: 'This Month' },
+              { id: '90d', label: 'Last Month' },
+              { id: 'all', label: 'Total' },
+            ].map((opt) => (
+              <button
+                key={opt.id}
+                type="button"
+                onClick={() => setDateRange(opt.id as AnalyticsDateRange)}
+                style={{
+                  padding: '4px 10px',
+                  borderRadius: 999,
+                  border: dateRange === opt.id ? '1px solid #2563eb' : '1px solid #cbd5e1',
+                  background: dateRange === opt.id ? '#2563eb' : '#f8fafc',
+                  color: dateRange === opt.id ? '#ffffff' : '#334155',
+                  fontSize: 11,
+                  fontWeight: 700,
+                  cursor: 'pointer',
+                }}
+              >
+                {opt.label}
+              </button>
+            ))}
+          </div>
           <svg viewBox="0 0 560 190" style={{ width: '100%', height: 190, display: 'block', overflow: 'visible' }}>
             <defs>
               <linearGradient id="bmsMountainGrad" x1="0" y1="0" x2="0" y2="1">
@@ -391,35 +444,73 @@ export const AnalyticsDashboard: React.FC = () => {
               strokeDasharray="900"
               style={{ animation: 'bmsMountainDraw 1.2s ease-out both' }}
             />
-            {[
-              [30, 120, 'Day 1', Math.max(0, data.totalNewRegistrations - 3)],
-              [150, 92, 'Day 2', Math.max(0, data.totalNewRegistrations - 2)],
-              [260, 122, 'Day 3', Math.max(0, data.totalNewRegistrations - 1)],
-              [390, 42, 'Today', data.totalNewRegistrations + data.verifiedCount],
-              [530, 78, 'Proj.', data.totalNewRegistrations + data.verifiedCount + data.pendingApprovals],
-            ].map(([cx, cy, label, count]) => (
-              <g
-                key={String(label)}
-                style={{ cursor: 'pointer' }}
-                onClick={() => setSelectedPoint({ label: String(label), count: Number(count) })}
-              >
-                <circle
-                  cx={Number(cx)}
-                  cy={Number(cy)}
-                  r={selectedPoint?.label === String(label) ? 7.5 : 5}
-                  fill={selectedPoint?.label === String(label) ? '#2563eb' : '#ffffff'}
-                  stroke="#2563eb"
-                  strokeWidth="3"
-                />
-                <text x={Number(cx)} y="176" textAnchor="middle" fontSize="11" fontWeight="600" fill="#64748b">
-                  {label}
-                </text>
-              </g>
-            ))}
+            {(() => {
+              const base = data.totalNewRegistrations + data.verifiedCount;
+              const dr = String(dateRange);
+              const pts: Array<[number, number, string, number]> =
+                dr === 'today'
+                  ? [
+                      [30, 130, '6 AM', Math.max(0, Math.round(base * 0.2))],
+                      [150, 105, '10 AM', Math.max(0, Math.round(base * 0.5))],
+                      [260, 82, '2 PM', Math.max(0, Math.round(base * 0.75))],
+                      [390, 46, 'Now', base],
+                      [530, 72, 'Proj.', base + data.pendingApprovals],
+                    ]
+                  : dr === 'yesterday'
+                  ? [
+                      [30, 138, '6 AM', 0],
+                      [150, 118, '10 AM', Math.max(0, Math.round(base * 0.3))],
+                      [260, 96, '2 PM', Math.max(0, Math.round(base * 0.55))],
+                      [390, 78, '6 PM', Math.max(0, Math.round(base * 0.7))],
+                      [530, 110, '10 PM', Math.max(0, Math.round(base * 0.4))],
+                    ]
+                  : dr === '90d'
+                  ? [
+                      [30, 128, 'Wk 1', Math.max(1, base)],
+                      [150, 96, 'Wk 2', Math.max(2, base * 2)],
+                      [260, 112, 'Wk 3', Math.max(1, Math.round(base * 1.5))],
+                      [390, 62, 'Wk 4', Math.max(3, base * 3)],
+                      [530, 84, 'Avg', Math.max(2, Math.round(base * 2.1))],
+                    ]
+                  : dr === 'all'
+                  ? [
+                      [30, 134, 'Start', 60],
+                      [150, 106, 'Phase 1', 60 + Math.round(base * 0.4)],
+                      [260, 84, 'Phase 2', 60 + Math.round(base * 0.7)],
+                      [390, 42, 'Current', 60 + base],
+                      [530, 60, 'Proj.', 60 + base + data.pendingApprovals],
+                    ]
+                  : [
+                      [30, 120, 'Week 1', Math.max(0, data.totalNewRegistrations - 3)],
+                      [150, 92, 'Week 2', Math.max(0, data.totalNewRegistrations - 2)],
+                      [260, 122, 'Week 3', Math.max(0, data.totalNewRegistrations - 1)],
+                      [390, 42, 'Today', base],
+                      [530, 78, 'Proj.', base + data.pendingApprovals],
+                    ];
+              return pts.map(([cx, cy, label, count]) => (
+                <g
+                  key={label}
+                  style={{ cursor: 'pointer' }}
+                  onClick={() => setSelectedPoint({ label, count })}
+                >
+                  <circle
+                    cx={cx}
+                    cy={cy}
+                    r={selectedPoint?.label === label ? 7.5 : 5}
+                    fill={selectedPoint?.label === label ? '#2563eb' : '#ffffff'}
+                    stroke="#2563eb"
+                    strokeWidth="3"
+                  />
+                  <text x={cx} y="176" textAnchor="middle" fontSize="11" fontWeight="600" fill="#64748b">
+                    {label}
+                  </text>
+                </g>
+              ));
+            })()}
           </svg>
           {selectedPoint && (
             <div style={{ marginTop: 8, padding: '8px 12px', borderRadius: 10, background: '#eff6ff', border: '1px solid #bfdbfe', color: '#1e3a8a', fontSize: 12.5, fontWeight: 600 }}>
-              <strong>{selectedPoint.label}:</strong> {selectedPoint.count} logged in / active events
+              <span style={{ color: '#1e3a8a', fontWeight: 800 }}>{selectedPoint.label}:</span> {selectedPoint.count} logged in / active events
             </div>
           )}
         </div>
@@ -573,6 +664,15 @@ export const AnalyticsDashboard: React.FC = () => {
           </table>
         </div>
       </div>
+      <ReportsAdvisorBot
+        bookedRooms={data.bookedRooms}
+        bookableRooms={data.bookableRooms}
+        availableRooms={data.availableRooms}
+        pendingApprovals={data.pendingApprovals}
+        verifiedRevenue={data.verifiedRevenue}
+        pendingPaymentAmount={data.pendingPaymentAmount}
+        bhkOccupancyPct={data.bhkOccupancyPct}
+      />
     </div>
   );
 };

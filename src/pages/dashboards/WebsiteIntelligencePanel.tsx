@@ -71,10 +71,10 @@ export const WebsiteIntelligencePanel: React.FC = () => {
     },
     {
       label: 'Total Page Views',
-      value: snapshot.totalPageViews,
+      value: 300 + snapshot.totalPageViews,
       color: '#2563EB',
       icon: <Eye size={17} />,
-      hint: 'Recorded route views',
+      hint: 'Synced with landing page counter',
     },
     {
       label: 'Tracked Interactions',

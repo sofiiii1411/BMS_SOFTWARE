@@ -11,6 +11,22 @@ export const VisitorCounterSection: React.FC = () => {
   const [totalViews, setTotalViews] = useState<number>(
     () => BASE_VIEWS + getVisitorIntelSnapshot('all').totalPageViews
   );
+  const [displayViews, setDisplayViews] = useState<number>(0);
+
+  useEffect(() => {
+    let raf = 0;
+    const duration = 900;
+    const start = performance.now();
+    const target = totalViews;
+    const step = (now: number) => {
+      const p = Math.min(1, (now - start) / duration);
+      const eased = 1 - Math.pow(1 - p, 3);
+      setDisplayViews(Math.round(target * eased));
+      if (p < 1) raf = requestAnimationFrame(step);
+    };
+    raf = requestAnimationFrame(step);
+    return () => cancelAnimationFrame(raf);
+  }, [totalViews]);
 
   useEffect(() => {
     const refresh = () => {
@@ -75,7 +91,7 @@ export const VisitorCounterSection: React.FC = () => {
             fontVariantNumeric: 'tabular-nums',
           }}
         >
-          {totalViews.toLocaleString('en-IN')}
+          {displayViews.toLocaleString('en-IN')}
         </div>
 
         <div

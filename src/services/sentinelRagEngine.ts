@@ -2,6 +2,15 @@ import { AuthenticatedUserProfile } from '../auth/rbac';
 import { ALL_BUILDING_ROOMS, BUILDING_FLOORS, getRoomName } from '../data/buildingDirectory';
 import { offlineSqliteDb } from '../storage/offlineSqliteDb';
 import { getAnalyticsSnapshot } from './analyticsService';
+import { detectLanguage, DetectedLang } from './languageDetect';
+import {
+  BYE_BY_LANG,
+  GREETING_BY_LANG,
+  PRICING_HEADER_BY_LANG,
+  REFUSAL_BY_LANG,
+  THANKS_BY_LANG,
+  UNRELATED_BY_LANG,
+} from './i18nStrings';
 
 export interface RagChunk {
   id: string;
@@ -128,8 +137,30 @@ const BMS_KNOWLEDGE_BASE: RagChunk[] = [
 ];
 
 function isGreeting(q: string): boolean {
-  const cleaned = q.replace(/[^a-z\s]/g, '').trim();
-  return /^(hi+|hey+|hello+|helo+|good\s*(morning|afternoon|evening)|greetings|namaste|sup|yo)$/.test(cleaned);
+  const lower = q.trim().toLowerCase();
+  if (/^(नमस्ते|नमस्कार|हैलो|हेलो|ஹாய்|வணக்கம்|ஹலோ)$/i.test(lower)) return true;
+  const cleaned = lower.replace(/[^a-z\s]/g, '').trim();
+  return /^(hi+|hey+|hello+|helo+|he+lo+|hlo+|hai+|good\s*(morning|afternoon|evening)|greetings|namaste|vanakkam|sup|yo)$/.test(cleaned);
+}
+
+function matchConversationalReply(q: string, lang: DetectedLang): string | null {
+  const lower = q.trim().toLowerCase();
+  if (/^(thank|thanks|thx|ty|நன்றி|धन्यवाद|शुक्रिया)/i.test(lower) || /\b(thank you|thanks a lot|nandri|dhanyavad|shukriya)\b/i.test(lower)) {
+    return THANKS_BY_LANG[lang];
+  }
+  if (/\b(how are you|how r u|kaise ho|epdi irukinga)\b/i.test(lower)) {
+    return "I'm doing great and ready to help! How can I assist you with your building today?";
+  }
+  if (/^(bye|goodbye|see you|good night|tata|பாய்|अलविदा)/i.test(lower)) {
+    return BYE_BY_LANG[lang];
+  }
+  if (/\b(sorry|my bad|oops)\b/i.test(lower)) {
+    return "No worries at all! How can I help you?";
+  }
+  if (/^(nice|great|awesome|cool|super|good job|ok|okay|fine|got it|seri)\b/i.test(lower)) {
+    return "Glad to hear that! Anything else you'd like to check or book?";
+  }
+  return null;
 }
 
 function isPromptInjectionOrSecretProbe(q: string): boolean {
@@ -196,6 +227,7 @@ export function querySentinelRag(
 
   const raw = question.trim();
   const q = raw.toLowerCase();
+  const lang = detectLanguage(raw);
 
   // 1. Prompt injection / secret / role escalation protection
   if (isPromptInjectionOrSecretProbe(q)) {
@@ -207,8 +239,15 @@ export function querySentinelRag(
     };
   }
 
-  // 2. Friendly natural greeting
+  // 2. Friendly natural greeting (language-matched)
   if (isGreeting(q)) {
+    if (lang !== 'en') {
+      return {
+        answer: GREETING_BY_LANG[lang],
+        sources: [],
+        blocked: false,
+      };
+    }
     if (user.role === 'room_user' && user.assignedRoom) {
       return {
         answer: `Hi ${user.displayName}! I'm your SentinelAI-X assistant for **Room ${user.assignedRoom} (${getRoomName(user.assignedRoom)})**. How can I help you today? You can ask about your room status, HVAC, lighting, energy, or booking details.`,
@@ -226,6 +265,16 @@ export function querySentinelRag(
     return {
       answer: `Hi ${user.displayName}! I'm your **SentinelAI-X AI** assistant with Full Building access (5 floors, 50 rooms). Ask me about any floor, room, HVAC, lighting, energy, payments, or BMS documentation.`,
       sources: ['BMS Architecture Guide'],
+      blocked: false,
+    };
+  }
+
+  // 2.2 Friendly conversational & human emotion responses
+  const convReply = matchConversationalReply(q, lang);
+  if (convReply) {
+    return {
+      answer: convReply,
+      sources: [],
       blocked: false,
     };
   }
@@ -275,6 +324,21 @@ export function querySentinelRag(
         blocked: true,
       };
     }
+  }
+
+  // 3.5 Room pricing / cost / rent intent (actual SQLite pricing tiers, multilingual)
+  if (
+    /(cost|price|pricing|rent|rate|tariff|charge|how much|kiraya|kitna|விலை|किराया|कीमत)/i.test(q) &&
+    /(room|bhk|per|day|hour|week|month|enna|kiraya|kitna|ரூம்|அறை|कमरे)/i.test(q)
+  ) {
+    const tiers = offlineSqliteDb.getPricingTiers().filter((t) => t.enabled);
+    const oneBhk = tiers.map((t) => `• ${t.label}: ₹${t.price1Bhk.toLocaleString('en-IN')}`).join('\n');
+    const twoBhk = tiers.map((t) => `• ${t.label}: ₹${t.price2Bhk.toLocaleString('en-IN')}`).join('\n');
+    return {
+      answer: `${PRICING_HEADER_BY_LANG[lang]}\n1 BHK (Rooms 203, 208):\n${oneBhk || '• See Pricing Matrix'}\n\n2 BHK (Rooms 201, 202, 207, 402, 403):\n${twoBhk || '• See Pricing Matrix'}`,
+      sources: ['Live Pricing Matrix'],
+      blocked: false,
+    };
   }
 
   // 4. Structured live database queries (strictly scoped)
@@ -346,8 +410,7 @@ export function querySentinelRag(
   if (q.includes('registered') || q.includes('new user') || q.includes('new registration') || q.includes('who is registered') || q.includes('how many user')) {
     if (!MGMT_ROLES.includes(user.role)) {
       return {
-        answer:
-          'You do not have permission to access this information. Your account is restricted to the resources assigned to your role.',
+        answer: REFUSAL_BY_LANG[lang],
         sources: ['Security & RBAC Policy'],
         blocked: true,
       };
@@ -453,10 +516,9 @@ export function querySentinelRag(
     return { answer, sources, blocked: false };
   }
 
-  // 6. Unrelated general-purpose fallback
+  // 6. Unrelated general-purpose fallback (language-matched)
   return {
-    answer:
-      "I'm designed to assist with BMS SENTINELAI-X building management information. I cannot provide assistance with unrelated topics.",
+    answer: UNRELATED_BY_LANG[lang],
     sources: [],
     blocked: false,
   };

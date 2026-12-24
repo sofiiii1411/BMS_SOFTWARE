@@ -5,6 +5,7 @@ import { useAuth } from '../auth/AuthContext';
 import { getDashboardPathForUser } from '../auth/rbac';
 import { ForgotPasswordModal } from './components/ForgotPasswordModal';
 import { RequestAccessModal } from './components/RequestAccessModal';
+import { LoginAiAssistant } from './components/LoginAiAssistant';
 import './login.css';
 
 export const LoginPage: React.FC = () => {
@@ -408,6 +409,7 @@ export const LoginPage: React.FC = () => {
           if (last) setEmail(last);
         }}
       />
+      <LoginAiAssistant />
     </div>
   );
 };

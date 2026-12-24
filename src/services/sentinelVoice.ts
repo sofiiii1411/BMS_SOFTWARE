@@ -1,4 +1,12 @@
+import { DetectedLang } from './languageDetect';
+
 export type VoiceLangCode = 'en-IN' | 'en-US' | 'ta-IN' | 'hi-IN';
+
+export function toSpeechLang(lang: DetectedLang): VoiceLangCode {
+  if (lang === 'ta') return 'ta-IN';
+  if (lang === 'hi') return 'hi-IN';
+  return 'en-IN';
+}
 
 export function cleanTextForSpeech(text: string): string {
   return text

@@ -128,14 +128,48 @@ export function getAnalyticsSnapshot(
   const pendingApprovals = scopedRequests.filter((r) => r.status === 'pending').length;
   const notBookableRooms = Math.max(0, totalRooms - bookableRooms);
 
-  const verifiedPayments = scopedPayments.filter((p) => p.status === 'successful');
-  const pendingPayments = scopedPayments.filter((p) => p.status === 'pending');
-  const failedPayments = scopedPayments.filter((p) => p.status === 'failed' || p.status === 'cancelled');
+  const normStatus = (s: string) => String(s || '').toLowerCase();
+  const verifiedPayments = scopedPayments.filter((p) => {
+    const st = normStatus(p.status);
+    return st === 'successful' || st === 'verified' || st === 'test_successful';
+  });
+  const pendingPayments = scopedPayments.filter((p) => {
+    const st = normStatus(p.status);
+    return st === 'pending' || st === 'waiting' || st === 'pending_verification';
+  });
+  const failedPayments = scopedPayments.filter((p) => {
+    const st = normStatus(p.status);
+    return st === 'failed' || st === 'cancelled';
+  });
 
-  const verifiedRevenue = verifiedPayments.reduce((s, p) => s + p.amountInr, 0);
-  const pendingPaymentAmount = pendingPayments.reduce((s, p) => s + p.amountInr, 0);
-  const avgBookingValue = verifiedPayments.length
-    ? Math.round(verifiedRevenue / verifiedPayments.length)
+  const pricingTiers = offlineSqliteDb.getPricingTiers();
+  const estimateRegPrice = (req: (typeof scopedRequests)[number]): number => {
+    const days = req.requested_duration_days || 1;
+    const tier =
+      pricingTiers.find((t) => t.hours === days * 24) ||
+      pricingTiers.find((t) => t.hours === 24) ||
+      pricingTiers[0];
+    const isOneBhk = req.roomNumber === 203 || req.roomNumber === 208;
+    return tier ? (isOneBhk ? tier.price1Bhk : tier.price2Bhk) : days * 2000;
+  };
+
+  const coveredRegIds = new Set(scopedPayments.map((p) => p.registrationId));
+  const fallbackVerifiedRegs = scopedRequests.filter(
+    (r) => r.status === 'approved' && !coveredRegIds.has(r.id)
+  );
+  const fallbackPendingRegs = scopedRequests.filter(
+    (r) => r.status === 'pending' && !coveredRegIds.has(r.id)
+  );
+
+  const verifiedRevenue =
+    verifiedPayments.reduce((s, p) => s + p.amountInr, 0) +
+    fallbackVerifiedRegs.reduce((s, r) => s + estimateRegPrice(r), 0);
+  const pendingPaymentAmount =
+    pendingPayments.reduce((s, p) => s + p.amountInr, 0) +
+    fallbackPendingRegs.reduce((s, r) => s + estimateRegPrice(r), 0);
+  const totalVerifiedCount = verifiedPayments.length + fallbackVerifiedRegs.length;
+  const avgBookingValue = totalVerifiedCount
+    ? Math.round(verifiedRevenue / totalVerifiedCount)
     : 0;
 
   return {
@@ -152,8 +186,8 @@ export function getAnalyticsSnapshot(
     bhkOccupancyPct: bookableRooms ? Math.round((bookedRooms / bookableRooms) * 100) : 0,
     verifiedRevenue,
     pendingPaymentAmount,
-    verifiedCount: verifiedPayments.length,
-    pendingCount: pendingPayments.length,
+    verifiedCount: totalVerifiedCount,
+    pendingCount: pendingPayments.length + fallbackPendingRegs.length,
     rejectedCount: failedPayments.length,
     avgBookingValue,
     systemUptimePct: 99.8,

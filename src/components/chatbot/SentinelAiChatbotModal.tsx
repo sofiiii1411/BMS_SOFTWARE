@@ -20,7 +20,8 @@ import {
 import { AuthenticatedUserProfile } from '../../auth/rbac';
 import { getRoomName } from '../../data/buildingDirectory';
 import { querySentinelRag } from '../../services/sentinelRagEngine';
-import { speakSentinelReply, stopSpeaking } from '../../services/sentinelVoice';
+import { speakSentinelReply, stopSpeaking, toSpeechLang } from '../../services/sentinelVoice';
+import { detectLanguage } from '../../services/languageDetect';
 
 interface SentinelAiChatbotModalProps {
   user: AuthenticatedUserProfile | null;
@@ -205,13 +206,17 @@ export const SentinelAiChatbotModal: React.FC<SentinelAiChatbotModalProps> = ({ 
       rec.onerror = (event: any) => {
         const code = event?.error || '';
         if (code === 'not-allowed' || code === 'service-not-allowed') {
-          setVoiceError('Please allow microphone access to use voice typing.');
+          setVoiceError('Please allow microphone access in your browser address bar to use voice typing.');
         } else if (code === 'audio-capture') {
           setVoiceError('No microphone was detected. Please connect a microphone.');
         } else if (code === 'no-speech') {
           setVoiceError('No speech detected. Please try again.');
+        } else if (code === 'network') {
+          setVoiceError('Voice typing requires an active internet connection in Chrome/Edge (network error).');
+        } else if (code === 'language-not-supported') {
+          setVoiceError('This language is not supported by your browser. Try EN-IN or EN-US.');
         } else if (code !== 'aborted') {
-          setVoiceError('Speech recognition is currently unavailable. Please try again.');
+          setVoiceError(`Speech recognition is unavailable (${code || 'unknown error'}). Please try Chrome or Edge.`);
         }
         cleanupAudio();
         setVoiceState('error');
@@ -298,7 +303,7 @@ export const SentinelAiChatbotModal: React.FC<SentinelAiChatbotModalProps> = ({ 
       setTyping(false);
       if (!voiceMuted) {
         setSpeakingId(aiMsg.id);
-        speakSentinelReply(aiMsg.text, voiceLang, () => setSpeakingId(null));
+        speakSentinelReply(aiMsg.text, toSpeechLang(detectLanguage(aiMsg.text)), () => setSpeakingId(null));
       }
     }, 180);
   };
@@ -570,7 +575,7 @@ export const SentinelAiChatbotModal: React.FC<SentinelAiChatbotModalProps> = ({ 
                             setSpeakingId(null);
                           } else {
                             setSpeakingId(m.id);
-                            speakSentinelReply(m.text, voiceLang, () => setSpeakingId(null));
+                            speakSentinelReply(m.text, toSpeechLang(detectLanguage(m.text)), () => setSpeakingId(null));
                           }
                         }}
                         style={{

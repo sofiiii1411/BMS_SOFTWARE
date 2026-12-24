@@ -792,3 +792,49 @@
     overflow-x: hidden;
   }
 }
+
+/* ===== Clean Multi-Page Print / PDF Export ===== */
+@media print {
+  @page {
+    size: A4 portrait;
+    margin: 12mm;
+  }
+
+  html,
+  body,
+  #root,
+  .bms-shell,
+  .bms-shell-main,
+  .bms-portal-shell,
+  .bms-portal-card {
+    height: auto !important;
+    min-height: 0 !important;
+    max-height: none !important;
+    overflow: visible !important;
+    display: block !important;
+    position: static !important;
+    background: #ffffff !important;
+    color: #0f172a !important;
+    box-shadow: none !important;
+  }
+
+  .bms-sb,
+  .bms-sidebar,
+  .bms-sb-backdrop,
+  button[aria-label="Open Building Reports Advisor"],
+  button[aria-label="Open AI Assistant"] {
+    display: none !important;
+  }
+
+  * {
+    -webkit-print-color-adjust: exact !important;
+    print-color-adjust: exact !important;
+  }
+
+  .bms-portal-card section,
+  .bms-portal-card table,
+  .bms-portal-card tr {
+    break-inside: avoid;
+    page-break-inside: avoid;
+  }
+}
