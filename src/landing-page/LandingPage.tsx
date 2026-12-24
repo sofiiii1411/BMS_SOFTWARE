@@ -6,7 +6,9 @@ import { FeaturesSection } from './components/FeaturesSection';
 import { BuildingStructureSection } from './components/BuildingStructureSection';
 import { HowItWorksSection } from './components/HowItWorksSection';
 import { FinalCtaSection } from './components/FinalCtaSection';
+import { VisitorCounterSection } from './components/VisitorCounterSection';
 import { FooterSection } from './components/FooterSection';
+import { FrontPageVoiceAssistant } from './components/FrontPageVoiceAssistant';
 import './landing.css';
 
 export const LandingPage: React.FC = () => {
@@ -52,7 +54,9 @@ export const LandingPage: React.FC = () => {
         <HowItWorksSection />
         <FinalCtaSection />
       </main>
+      <VisitorCounterSection />
       <FooterSection />
+      <FrontPageVoiceAssistant />
     </div>
   );
 };

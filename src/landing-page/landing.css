@@ -1475,24 +1475,30 @@
 
 @media (max-width: 640px) {
   .vm-container {
-    padding: 0 16px;
+    padding: 0 12px;
   }
 
   .vm-nav-inner {
-    gap: 8px;
+    gap: 6px;
+    justify-content: space-between;
   }
 
   .vm-nav-logo {
     gap: 6px;
-    font-size: 0.95rem;
-    flex-shrink: 0;
+    font-size: 0.9rem;
+    flex-shrink: 1;
+    min-width: 0;
   }
 
-  .vm-nav-logo .bms-brand-title {
+  .vm-nav-logo .bms-brand-title,
+  .vm-nav-logo .bms-brand-text {
     display: none;
   }
 
   .vm-nav-logo .bms-brand-icon {
+    width: 34px !important;
+    height: 34px !important;
+    flex-shrink: 0;
     background: transparent !important;
     border: none !important;
     box-shadow: none !important;
@@ -1501,12 +1507,14 @@
   .vm-nav-actions {
     gap: 6px;
     flex-shrink: 0;
+    align-items: center;
   }
 
   .vm-nav-actions .vm-btn {
     padding: 7px 10px;
     font-size: 11px;
     white-space: nowrap;
+    line-height: 1.1;
   }
 
   .vm-nav-toggle {

@@ -846,7 +846,35 @@ service cloud.firestore {
       allow delete: if hasRole('super_admin');
     }
 
-    // 8. Default Deny-All Fallback for any unmatched collection or subcollection
+    // 8. Global Public Website Counter (read-only count; atomic +1 increment only)
+    match /publicStats/websiteCounter {
+      allow read: if true;
+      allow create: if request.resource.data.keys().hasOnly(['totalViews', 'updatedAt']) &&
+        request.resource.data.totalViews is int &&
+        request.resource.data.totalViews == 1;
+      allow update: if request.resource.data.keys().hasOnly(['totalViews', 'updatedAt']) &&
+        request.resource.data.totalViews is int &&
+        request.resource.data.totalViews == resource.data.totalViews + 1;
+      allow delete: if false;
+    }
+
+    // 9. Global Website Analytics Events (write-only for visitors; read admin-only)
+    match /websiteAnalyticsEvents/{eventId} {
+      allow read: if hasAnyRole(['super_admin', 'building_manager']);
+      allow create: if request.resource.data.keys().hasOnly([
+          'type',
+          'path',
+          'device',
+          'browser',
+          'source',
+          'createdAt'
+        ]) &&
+        request.resource.data.type in ['visit', 'pageview', 'interaction'] &&
+        validStringLength(request.resource.data.path, 1, 200);
+      allow update, delete: if false;
+    }
+
+    // 10. Default Deny-All Fallback for any unmatched collection or subcollection
     match /{document=**} {
       allow read, write: if false;
     }

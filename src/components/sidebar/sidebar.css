@@ -767,3 +767,28 @@
 .bm-theme-dark .bms-portal-card span[style*='color: #64748b'] {
   color: #cbd5e1 !important;
 }
+
+/* Global Mobile & Tablet Responsiveness (320px - 900px) */
+@media (max-width: 640px) {
+  .bms-portal-shell {
+    padding: 10px !important;
+    min-width: 0;
+  }
+  .bms-portal-card {
+    padding: 14px 12px !important;
+    border-radius: 12px !important;
+    max-width: 100%;
+    overflow-x: hidden;
+  }
+  .bms-portal-card table {
+    display: block;
+    width: 100%;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+  }
+  .bms-shell-main {
+    min-width: 0;
+    max-width: 100vw;
+    overflow-x: hidden;
+  }
+}

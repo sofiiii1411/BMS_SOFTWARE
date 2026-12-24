@@ -7,11 +7,13 @@ import { LoginPage } from './login-page/LoginPage';
 import { DashboardPlaceholder } from './pages/dashboards/DashboardPlaceholder';
 import { BuildingManagementPage } from './pages/dashboards/BuildingManagementPage';
 import { UnauthorizedPage } from './pages/dashboards/UnauthorizedPage';
+import { VisitorTracker } from './components/analytics/VisitorTracker';
 
 export function App() {
   return (
     <AuthProvider>
       <BrowserRouter>
+        <VisitorTracker />
         <Routes>
           {/* Default Public Landing Page */}
           <Route path="/" element={<LandingPage />} />

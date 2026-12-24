@@ -1,6 +1,7 @@
 import { AuthenticatedUserProfile } from '../auth/rbac';
 import { ALL_BUILDING_ROOMS, BUILDING_FLOORS, getRoomName } from '../data/buildingDirectory';
 import { offlineSqliteDb } from '../storage/offlineSqliteDb';
+import { getAnalyticsSnapshot } from './analyticsService';
 
 export interface RagChunk {
   id: string;
@@ -57,7 +58,7 @@ const BMS_KNOWLEDGE_BASE: RagChunk[] = [
     source: 'Lighting Control Manual',
     content:
       'Smart lighting supports room-level ON/OFF, occupancy automation, and energy-saving schedules. Live relay states require connected lighting hardware; otherwise readings are marked unavailable or demo.',
-    keywords: ['light', 'lighting', 'lamp', 'bulb', 'on', 'off', 'dark', 'bright', 'brightness'],
+    keywords: ['light', 'lighting', 'lamp', 'bulb', 'dark', 'bright', 'brightness'],
     allowedRoles: ALL_ROLES,
   },
   {
@@ -229,6 +230,19 @@ export function querySentinelRag(
     };
   }
 
+  // 2.5 Self-awareness: "What can you do?" / "How can you help?"
+  if (/(what can you do|how can you help|what questions can i ask|your capabilities|help me)/i.test(q)) {
+    const tips = getSuggestedQuestionsForRole(user)
+      .slice(0, 5)
+      .map((s) => `• ${s}`)
+      .join('\n');
+    return {
+      answer: `I'm **SentinelAI**, your intelligent BMS assistant. Based on your **${user.role.replace('_', ' ')}** role, you can ask me:\n${tips}`,
+      sources: ['RBAC Session'],
+      blocked: false,
+    };
+  }
+
   // 3. Detect explicit cross-room / cross-floor unauthorized requests
   const roomMatches = q.match(/\b([1-5]0[1-9]|[1-5]10)\b/g)?.map(Number) ?? [];
   const floorMatches = q.match(/floor\s*([1-5])/g)?.map((s) => Number(s.replace(/\D/g, ''))) ?? [];
@@ -286,7 +300,81 @@ export function querySentinelRag(
     };
   }
 
-  if (q.includes('booking') || q.includes('payment') || q.includes('paid') || q.includes('receipt')) {
+  if (
+    q.includes('booking') ||
+    q.includes('booked') ||
+    q.includes('available') ||
+    q.includes('not booked') ||
+    q.includes('occupancy') ||
+    q.includes('occupied') ||
+    q.includes('evlo') ||
+    q.includes('kaali') ||
+    q.includes('காலியாக') ||
+    q.includes('எத்தனை')
+  ) {
+    const istNow = new Date().toLocaleString('en-IN', {
+      timeZone: 'Asia/Kolkata',
+      day: '2-digit',
+      month: 'short',
+      year: 'numeric',
+      hour: '2-digit',
+      minute: '2-digit',
+      second: '2-digit',
+      hour12: true,
+    });
+    const floorFilter =
+      user.role === 'floor_manager' && user.assignedFloor
+        ? user.assignedFloor
+        : floorMatches.length > 0
+        ? floorMatches[0]
+        : 'all';
+    const snap = getAnalyticsSnapshot(user, '30d', floorFilter);
+    const scopeLabel =
+      user.role === 'room_user' && user.assignedRoom
+        ? `Room ${user.assignedRoom}`
+        : floorFilter === 'all'
+        ? 'Building-wide (5 Floors)'
+        : `Floor ${floorFilter}`;
+
+    return {
+      answer: `**Room Booking Summary** (${scopeLabel})\n• Total bookable rooms: **${snap.bookableRooms}**\n• Booked rooms: **${snap.bookedRooms}**\n• Available rooms: **${snap.availableRooms}**\n• Pending bookings: **${snap.pendingApprovals}**\n• Occupancy: **${snap.bhkOccupancyPct}%**\n\n_Retrieved: ${istNow} IST_`,
+      sources: ['Live Booking Database'],
+      blocked: false,
+    };
+  }
+
+  if (q.includes('registered') || q.includes('new user') || q.includes('new registration') || q.includes('who is registered') || q.includes('how many user')) {
+    if (!MGMT_ROLES.includes(user.role)) {
+      return {
+        answer:
+          'You do not have permission to access this information. Your account is restricted to the resources assigned to your role.',
+        sources: ['Security & RBAC Policy'],
+        blocked: true,
+      };
+    }
+    const istNow = new Date().toLocaleString('en-IN', {
+      timeZone: 'Asia/Kolkata',
+      day: '2-digit',
+      month: 'short',
+      year: 'numeric',
+      hour: '2-digit',
+      minute: '2-digit',
+      second: '2-digit',
+      hour12: true,
+    });
+    const snap = getAnalyticsSnapshot(user, 'all', 'all');
+    const regList = snap.registrations
+      .slice(0, 8)
+      .map((r) => `• ${r.fullName} — Room ${r.roomNumber ?? 'N/A'} (${r.status.toUpperCase()})`)
+      .join('\n');
+    return {
+      answer: `**User Registration Summary**\n• Permanent accounts: **${snap.totalPermanentAccounts}**\n• New registrations: **${snap.totalNewRegistrations}**\n• Pending approvals: **${snap.pendingApprovals}**${regList ? `\n\n${regList}` : ''}\n\n_Retrieved: ${istNow} IST_`,
+      sources: ['Live User Database'],
+      blocked: false,
+    };
+  }
+
+  if (q.includes('payment') || q.includes('paid') || q.includes('receipt')) {
     const allPayments = offlineSqliteDb.getPaymentRecords();
     const scoped =
       user.role === 'room_user' && user.assignedRoom
@@ -334,10 +422,11 @@ export function querySentinelRag(
       ? `${lastTopic} ${q}`
       : q;
 
+  const STOP_WORDS = new Set(['the', 'is', 'in', 'at', 'on', 'of', 'to', 'what', 'how', 'today', 'and', 'for', 'are', 'with', 'can', 'you', 'me', 'my', 'show', 'tell', 'this', 'that', 'from']);
   const tokens = effectiveQuery
     .replace(/[^a-z0-9\s]/g, ' ')
     .split(/\s+/)
-    .filter((w) => w.length >= 2);
+    .filter((w) => w.length >= 3 && !STOP_WORDS.has(w));
 
   const authorizedChunks = BMS_KNOWLEDGE_BASE.filter((c) => isAuthorizedForChunk(user, c));
 
@@ -345,7 +434,8 @@ export function querySentinelRag(
     .map((chunk) => {
       let score = 0;
       for (const kw of chunk.keywords) {
-        if (effectiveQuery.includes(kw)) score += 3;
+        const escaped = kw.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+        if (new RegExp(`\\b${escaped}\\b`, 'i').test(effectiveQuery)) score += 3;
       }
       const hay = `${chunk.title} ${chunk.content}`.toLowerCase();
       for (const t of tokens) {
@@ -353,7 +443,7 @@ export function querySentinelRag(
       }
       return { chunk, score };
     })
-    .filter((x) => x.score >= 2)
+    .filter((x) => x.score >= 3)
     .sort((a, b) => b.score - a.score)
     .slice(0, 2);
 
@@ -366,7 +456,7 @@ export function querySentinelRag(
   // 6. Unrelated general-purpose fallback
   return {
     answer:
-      "I'm your SentinelAI BMS assistant. I can help you with building monitoring, room information, HVAC, energy and other functions available to your role.",
+      "I'm designed to assist with BMS SENTINELAI-X building management information. I cannot provide assistance with unrelated topics.",
     sources: [],
     blocked: false,
   };
