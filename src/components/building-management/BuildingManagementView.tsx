@@ -701,7 +701,36 @@ export const BuildingManagementView: React.FC<BuildingManagementViewProps> = ({
         </div>
       </div>
 
-      <div className="bm-content bm-content--iframe" ref={contentRef}>
+      <div className="bm-content bm-content--iframe" ref={contentRef} style={{ position: 'relative' }}>
+        {!isFullscreen && (
+          <button
+            type="button"
+            aria-label="Enter full view"
+            title="Full View"
+            onClick={() => contentRef.current?.requestFullscreen?.()}
+            style={{
+              position: 'absolute',
+              top: 12,
+              right: 12,
+              zIndex: 45,
+              display: 'inline-flex',
+              alignItems: 'center',
+              gap: 5,
+              padding: '7px 11px',
+              borderRadius: 999,
+              border: '1px solid rgba(255,255,255,0.45)',
+              background: 'rgba(15, 23, 42, 0.58)',
+              color: '#ffffff',
+              fontSize: 12,
+              fontWeight: 600,
+              cursor: 'pointer',
+              backdropFilter: 'blur(6px)',
+            }}
+          >
+            <Maximize2 size={14} />
+            <span>Full View</span>
+          </button>
+        )}
         {isFullscreen && (
           <button
             type="button"

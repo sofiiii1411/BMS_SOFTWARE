@@ -98,8 +98,10 @@ export function getOrCreateSessionId(): string {
 
 function detectDevice(): 'Desktop' | 'Mobile' | 'Tablet' {
   const ua = navigator.userAgent || '';
-  if (/iPad|Tablet/i.test(ua)) return 'Tablet';
-  if (/Mobi|Android|iPhone/i.test(ua)) return 'Mobile';
+  if (/iPad|Tablet|PlayBook|Silk/i.test(ua)) return 'Tablet';
+  if (/Macintosh/i.test(ua) && navigator.maxTouchPoints > 1) return 'Tablet';
+  if (/Mobi|Android|iPhone|iPod|BlackBerry|IEMobile|Opera Mini/i.test(ua)) return 'Mobile';
+  if ((navigator as any).userAgentData?.mobile === true) return 'Mobile';
   return 'Desktop';
 }
 
@@ -276,6 +278,31 @@ export function subscribeGlobalWebsiteCounter(
         if (typeof val === 'number' && Number.isFinite(val)) {
           onCount(val);
         }
+      }
+    },
+    () => {
+      // Ignore permission/offline errors safely; local fallback remains active
+    }
+  );
+}
+
+export function subscribeGlobalDeviceBreakdown(
+  onCounts: (counts: { Desktop: number; Mobile: number; Tablet: number }) => void
+): () => void {
+  if (!isFirebaseConfigured || !db) return () => {};
+  const eventsRef = collection(db, 'websiteAnalyticsEvents');
+  return onSnapshot(
+    eventsRef,
+    (snap) => {
+      const counts = { Desktop: 0, Mobile: 0, Tablet: 0 };
+      snap.forEach((docSnap) => {
+        const d = docSnap.data()?.device as string | undefined;
+        if (d === 'Desktop' || d === 'Mobile' || d === 'Tablet') {
+          counts[d] += 1;
+        }
+      });
+      if (counts.Desktop + counts.Mobile + counts.Tablet > 0) {
+        onCounts(counts);
       }
     },
     () => {

@@ -4,6 +4,7 @@ import { useAuth } from '../../auth/AuthContext';
 import {
   getVisitorIntelSnapshot,
   IntelDateRange,
+  subscribeGlobalDeviceBreakdown,
   subscribeVisitorIntel,
   VisitorIntelSnapshot,
 } from '../../services/visitorAnalytics';
@@ -30,6 +31,7 @@ export const WebsiteIntelligencePanel: React.FC = () => {
   const [snapshot, setSnapshot] = useState<VisitorIntelSnapshot>(() =>
     getVisitorIntelSnapshot('today')
   );
+  const [globalDevices, setGlobalDevices] = useState<{ Desktop: number; Mobile: number; Tablet: number } | null>(null);
 
   // Strictly restrict to entire-building administrators only
   const isAuthorized = user?.role === 'super_admin' || user?.role === 'building_manager';
@@ -39,19 +41,29 @@ export const WebsiteIntelligencePanel: React.FC = () => {
     const refresh = () => setSnapshot(getVisitorIntelSnapshot(range));
     refresh();
     const unsub = subscribeVisitorIntel(refresh);
+    const unsubDevices = subscribeGlobalDeviceBreakdown(setGlobalDevices);
     const poll = window.setInterval(refresh, 5_000);
     return () => {
       unsub();
+      unsubDevices();
       window.clearInterval(poll);
     };
   }, [isAuthorized, range]);
 
   if (!isAuthorized) return null;
 
+  const deviceBreakdown = globalDevices
+    ? [
+        { label: 'Desktop', count: globalDevices.Desktop, color: '#6D28D9' },
+        { label: 'Mobile', count: globalDevices.Mobile, color: '#0891B2' },
+        { label: 'Tablet', count: globalDevices.Tablet, color: '#D97706' },
+      ]
+    : snapshot.deviceBreakdown;
+
   const maxPageCount = Math.max(1, ...snapshot.topPages.map((p) => p.count));
   const totalDeviceCount = Math.max(
     1,
-    snapshot.deviceBreakdown.reduce((sum, d) => sum + d.count, 0)
+    deviceBreakdown.reduce((sum, d) => sum + d.count, 0)
   );
 
   const kpis = [
@@ -236,7 +248,7 @@ export const WebsiteIntelligencePanel: React.FC = () => {
             Device Distribution
           </h3>
           <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
-            {snapshot.deviceBreakdown.map((d) => {
+            {deviceBreakdown.map((d) => {
               const pct = Math.round((d.count / totalDeviceCount) * 100);
               return (
                 <div key={d.label}>

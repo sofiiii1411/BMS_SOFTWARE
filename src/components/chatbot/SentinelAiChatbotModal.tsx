@@ -4,6 +4,7 @@ import {
   Building2,
   CreditCard,
   Lightbulb,
+  Menu,
   MessageSquare,
   Mic,
   Plus,
@@ -90,6 +91,7 @@ export const SentinelAiChatbotModal: React.FC<SentinelAiChatbotModalProps> = ({ 
   const [voiceError, setVoiceError] = useState<string | null>(null);
   const [voiceMuted, setVoiceMuted] = useState<boolean>(false);
   const [speakingId, setSpeakingId] = useState<string | null>(null);
+  const [mobileSidebarOpen, setMobileSidebarOpen] = useState<boolean>(false);
   const [bars, setBars] = useState<number[]>(() => Array(24).fill(6));
 
   const recognitionRef = React.useRef<any>(null);
@@ -322,8 +324,49 @@ export const SentinelAiChatbotModal: React.FC<SentinelAiChatbotModalProps> = ({ 
         fontFamily: "'Inter', 'Manrope', -apple-system, BlinkMacSystemFont, sans-serif",
       }}
     >
+      <style>{`
+        .sai-chatbot-menu-btn { display: none; }
+        .sai-chatbot-backdrop { display: none; }
+        @media (max-width: 768px) {
+          .sai-chatbot-aside {
+            position: fixed !important;
+            top: 0;
+            left: 0;
+            bottom: 0;
+            z-index: 140;
+            width: min(260px, 82vw) !important;
+            transform: translateX(-100%);
+            transition: transform 0.22s ease;
+            box-shadow: 0 12px 32px rgba(15, 23, 42, 0.24);
+          }
+          .sai-chatbot-aside.is-open {
+            transform: translateX(0);
+          }
+          .sai-chatbot-backdrop.is-open {
+            display: block;
+            position: fixed;
+            inset: 0;
+            z-index: 135;
+            background: rgba(15, 23, 42, 0.42);
+          }
+          .sai-chatbot-menu-btn {
+            display: inline-flex !important;
+          }
+          .sai-chatbot-main {
+            width: 100% !important;
+          }
+          .sai-chatbot-scroll {
+            padding: 60px 14px 16px !important;
+          }
+        }
+      `}</style>
+      <div
+        className={`sai-chatbot-backdrop${mobileSidebarOpen ? ' is-open' : ''}`}
+        onClick={() => setMobileSidebarOpen(false)}
+      />
       {/* Left Sidebar (Canva AI Style) */}
       <aside
+        className={`sai-chatbot-aside${mobileSidebarOpen ? ' is-open' : ''}`}
         style={{
           width: 240,
           background: '#f5f3ff',
@@ -442,6 +485,7 @@ export const SentinelAiChatbotModal: React.FC<SentinelAiChatbotModalProps> = ({ 
 
       {/* Main Content Area */}
       <main
+        className="sai-chatbot-main"
         style={{
           flex: 1,
           background: '#ffffff',
@@ -451,6 +495,30 @@ export const SentinelAiChatbotModal: React.FC<SentinelAiChatbotModalProps> = ({ 
           minWidth: 0,
         }}
       >
+        {/* Top Left Mobile Sidebar Toggle */}
+        <button
+          type="button"
+          className="sai-chatbot-menu-btn"
+          aria-label="Open chat history"
+          onClick={() => setMobileSidebarOpen((o) => !o)}
+          style={{
+            position: 'absolute',
+            top: 14,
+            left: 14,
+            zIndex: 10,
+            width: 36,
+            height: 36,
+            borderRadius: 10,
+            border: '1px solid #e2e8f0',
+            background: '#ffffff',
+            color: '#334155',
+            alignItems: 'center',
+            justifyContent: 'center',
+            cursor: 'pointer',
+          }}
+        >
+          <Menu size={18} />
+        </button>
         {/* Top Right Voice Mute & Close Buttons */}
         <div style={{ position: 'absolute', top: 16, right: 20, display: 'inline-flex', alignItems: 'center', gap: 8, zIndex: 10 }}>
           <button
@@ -505,6 +573,7 @@ export const SentinelAiChatbotModal: React.FC<SentinelAiChatbotModalProps> = ({ 
 
         {/* Scrollable Chat / Greeting Area */}
         <div
+          className="sai-chatbot-scroll"
           style={{
             flex: 1,
             overflowY: 'auto',
