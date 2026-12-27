@@ -399,11 +399,13 @@ export const FrontPageVoiceAssistant: React.FC = () => {
       setVoiceErr('Voice typing requires Chrome or Edge.');
       return;
     }
+    stopSpeaking();
     const rec = new SpeechRec();
     rec.lang = 'en-IN';
     rec.interimResults = true;
-    rec.continuous = true;
-    let finalText = input.trim();
+    rec.continuous = false;
+    let finalText = '';
+    let latestInterim = '';
     rec.onresult = (e: any) => {
       let interim = '';
       for (let i = e.resultIndex; i < e.results.length; i++) {
@@ -414,7 +416,8 @@ export const FrontPageVoiceAssistant: React.FC = () => {
           interim += piece;
         }
       }
-      setInput(`${finalText} ${interim}`.replace(/\s+/g, ' ').trim());
+      latestInterim = interim.trim();
+      setInput(`${finalText} ${latestInterim}`.replace(/\s+/g, ' ').trim());
     };
     rec.onerror = (e: any) => {
       const code = e?.error || '';
@@ -423,7 +426,14 @@ export const FrontPageVoiceAssistant: React.FC = () => {
       else if (code !== 'aborted') setVoiceErr(`Mic error (${code || 'unknown'}).`);
       setListening(false);
     };
-    rec.onend = () => setListening(false);
+    rec.onend = () => {
+      setListening(false);
+      const spoken = (finalText || latestInterim).trim();
+      if (spoken) {
+        setInput('');
+        send(spoken);
+      }
+    };
     recRef.current = rec;
     setListening(true);
     try {

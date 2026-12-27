@@ -9,6 +9,7 @@ import {
 } from '../../data/buildingDirectory';
 import { offlineSqliteDb } from '../../storage/offlineSqliteDb';
 import { ROOM_HD_IMAGES } from '../../data/roomHdImages';
+import { OptimizedRoomImage } from './OptimizedRoomImage';
 import './buildingManagement.css';
 
 export type BuildingRouteState =
@@ -178,7 +179,7 @@ export const BuildingManagementView: React.FC<BuildingManagementViewProps> = ({
 
     return (
       <div
-        key={`${room.roomNumber}-${refreshTick}`}
+        key={room.roomNumber}
         className={`bm-room-card ${isActive ? 'is-active' : ''}`}
         style={{ padding: 0, overflow: 'hidden', cursor: 'pointer' }}
         onClick={() =>
@@ -190,14 +191,11 @@ export const BuildingManagementView: React.FC<BuildingManagementViewProps> = ({
         }
       >
         <div style={{ width: '100%', aspectRatio: '16 / 9', overflow: 'hidden', background: '#e2e8f0', position: 'relative' }}>
-          <img
-            src={backdropUrl}
+          <OptimizedRoomImage
+            roomNumber={room.roomNumber}
             alt={`Room ${room.roomNumber} - ${room.name}`}
-            loading="lazy"
-            style={{ width: '100%', height: '100%', objectFit: 'cover', display: 'block', imageRendering: 'auto' }}
-            onError={(e) => {
-              (e.currentTarget as HTMLImageElement).style.display = 'none';
-            }}
+            fallbackSrc={backdropUrl}
+            priority={room.roomNumber <= 104}
           />
           <span
             style={{

@@ -1,4 +1,4 @@
-const CACHE_NAME = 'sentinelai-x-shell-v6';
+const CACHE_NAME = 'sentinelai-x-shell-v7';
 const SHELL_ASSETS = [
   '/',
   '/index.html',

@@ -230,6 +230,7 @@ export const LoginAiAssistant: React.FC = () => {
       {open && (
         <div
           role="dialog"
+          className="login-ai-dialog"
           aria-label="AI Login Assistant"
           style={{
             position: 'fixed',
@@ -325,8 +326,25 @@ export const LoginAiAssistant: React.FC = () => {
         </div>
       )}
 
+      <style>{`
+        @media (max-width: 640px) {
+          .login-ai-launcher {
+            right: auto !important;
+            left: 50% !important;
+            transform: translateX(-50%) !important;
+            bottom: 72px !important;
+          }
+          .login-ai-dialog {
+            right: auto !important;
+            left: 50% !important;
+            transform: translateX(-50%) !important;
+            bottom: 136px !important;
+          }
+        }
+      `}</style>
       <button
         type="button"
+        className="login-ai-launcher"
         onClick={() => setOpen((o) => !o)}
         aria-label={open ? 'Close AI Login Assistant' : 'Open AI Login Assistant'}
         title="AI Login Assistant"

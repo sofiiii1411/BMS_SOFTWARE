@@ -933,6 +933,12 @@
   }
 }
 
+/* Lightweight skeleton shimmer for OptimizedRoomImage */
+@keyframes bmImgShimmer {
+  0% { background-position: 200% 0; }
+  100% { background-position: -200% 0; }
+}
+
 /* ===== Clean Multi-Page Print / PDF Export ===== */
 @media print {
   @page {

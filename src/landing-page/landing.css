@@ -1959,3 +1959,36 @@ footer {
     animation: none !important;
   }
 }
+
+/* iPad / Tablet Landscape (769px - 1180px): keep navbar links + INSTALL APP + SIGN IN all visible */
+@media (max-width: 1180px) and (min-width: 769px) {
+  .vm-container {
+    padding: 0 18px !important;
+  }
+  .vm-nav-inner,
+  .vm-header-inner,
+  .vm-navbar-inner {
+    gap: 10px !important;
+  }
+  .vm-root .bms-brand-text {
+    font-size: 14px !important;
+  }
+  .vm-nav-links,
+  .vm-nav ul,
+  header nav {
+    gap: 12px !important;
+  }
+  header nav a,
+  .vm-nav-links a {
+    font-size: 10.5px !important;
+    letter-spacing: 0.02em !important;
+    white-space: nowrap !important;
+  }
+  header button,
+  .vm-nav-actions button,
+  .vm-nav-actions a {
+    padding: 8px 12px !important;
+    font-size: 10.5px !important;
+    white-space: nowrap !important;
+  }
+}

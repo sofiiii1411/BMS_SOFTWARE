@@ -229,6 +229,8 @@
   justify-content: space-between;
   gap: 10px;
   padding: 16px;
+  min-width: 0;
+  overflow-wrap: anywhere;
   background: linear-gradient(145deg, #ffffff 0%, #f5f7ff 100%);
   border: 1px solid #dbe4ff;
   border-top: 3px solid #6366f1;
