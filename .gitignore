@@ -3,6 +3,9 @@ dist/
 .env
 .env.local
 .env.*.local
+.env.payment
+scripts/.sentinelpay-*.json
+responsive-test-screenshots/
 *.log
 
 Sentinel_Walkthrough/

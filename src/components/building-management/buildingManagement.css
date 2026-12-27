@@ -77,10 +77,14 @@
 
 .bm-content--iframe {
   overflow: hidden;
-  background: #070c11;
+  background: #ffffff;
   display: flex;
   align-items: center;
   justify-content: center;
+}
+
+.bm-theme-dark .bm-content--iframe {
+  background: #070c11;
 }
 
 @media (min-width: 1024px) {
